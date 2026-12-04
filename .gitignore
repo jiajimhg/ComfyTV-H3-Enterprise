@@ -1,0 +1,67 @@
+# =====================================================================
+# 安全白名单模式（默认忽略根目录下一切文件，严防密钥、模型、数据库与个人产物泄露！）
+# =====================================================================
+*
+
+# 1. 允许根目录说明、示例配置与一键同步脚本
+!.gitignore
+!README.md
+!使用说明_必读.md
+!google_enterprise_config.example.json
+!双击上传同步到GitHub.bat
+!双击从GitHub拉取更新.bat
+!首次绑定GitHub_另一台电脑用一次即可.bat
+
+# 2. 允许放行的目录层级（Git 白名单需要先放行父级目录，再递归拦截无关子目录）
+!ComfyUI/
+ComfyUI/*
+!ComfyUI/.gitignore
+!ComfyUI/custom_nodes/
+ComfyUI/custom_nodes/*
+!ComfyUI/user/
+ComfyUI/user/*
+!ComfyUI/user/default/
+ComfyUI/user/default/*
+
+# 3. 放行两个核心自定义节点插件与预置原生工作流模板
+!ComfyUI/custom_nodes/ComfyUI-Google-Enterprise/
+!ComfyUI/custom_nodes/ComfyUI-Google-Enterprise/**
+!ComfyUI/custom_nodes/ComfyTV/
+!ComfyUI/custom_nodes/ComfyTV/**
+!ComfyUI/user/default/workflows/
+!ComfyUI/user/default/workflows/*.json
+
+# 4. 严格排除插件内部依赖、缓存、备份、调试体积包与任何潜在私密配置
+**/__pycache__/
+**/*.pyc
+**/node_modules/
+**/.DS_Store
+**/*.zip
+**/*.log
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.db.lock
+**/*.map
+ComfyUI/custom_nodes/ComfyTV/comfytv.properties
+ComfyUI/custom_nodes/ComfyTV/runners/config.json
+ComfyUI/custom_nodes/ComfyTV/db-backup/
+ComfyUI/custom_nodes/ComfyTV/workflows_backup/
+ComfyUI/custom_nodes/ComfyTV/temp/
+ComfyUI/custom_nodes/ComfyTV/coverage/
+ComfyUI/custom_nodes/ComfyTV/htmlcov/
+ComfyUI/custom_nodes/ComfyTV/.pytest_cache/
+ComfyUI/custom_nodes/ComfyTV/e2e/dist/
+ComfyUI/custom_nodes/ComfyTV/test-results/
+ComfyUI/custom_nodes/ComfyTV/playwright-report/
+
+# 5. 双重保险：强制拉黑一切真实密钥与配置文件（即使误放进插件目录也绝不上传）
+google_enterprise_config.json
+**/google_enterprise_config.json
+*service_account*.json
+*vertex*.json
+project-*.json
+*.pem
+*.key
+.env
+.env.*

@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend (typecheck + test + build)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check (vue-tsc)
+        run: npm run typecheck
+
+      - name: Test with coverage (enforces thresholds)
+        run: npm run test:coverage
+
+      - name: Build (vite)
+        run: npm run build
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-html
+          path: coverage/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  python:
+    name: Python (pytest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install test deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-asyncio pytest-cov aiohttp sqlalchemy av pillow numpy pyyaml
+
+      - name: Run pytest (geometry coverage gate)
+        # The mesh3d algorithm tier importorskips torch and is skipped here (same
+        # pattern as the existing torch-gated tests); those files then stay out of
+        # the coverage report, so the CI gate covers the orchestration layer while
+        # a local torch run measures the full set with the same command.
+        run: python -m pytest -q --cov --cov-report=term-missing --cov-fail-under=80

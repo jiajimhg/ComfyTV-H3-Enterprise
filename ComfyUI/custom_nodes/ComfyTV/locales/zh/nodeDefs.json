@@ -1,0 +1,2487 @@
+{
+  "ComfyTV": {
+    "AssetAudioLoaderStage": {
+      "display_name": "从资产加载音频"
+    },
+    "AssetImageLoaderStage": {
+      "display_name": "从资产加载图片"
+    },
+    "AssetTextLoaderStage": {
+      "display_name": "从资产加载文本"
+    },
+    "AssetVideoLoaderStage": {
+      "display_name": "从资产加载视频"
+    },
+    "AudioClipStage": {
+      "display_name": "音频剪辑"
+    },
+    "AudioExtractBgStage": {
+      "display_name": "音频 · 仅背景声"
+    },
+    "AudioExtractVocalStage": {
+      "display_name": "音频 · 仅人声"
+    },
+    "AudioLoaderStage": {
+      "display_name": "加载音频"
+    },
+    "AudioStage": {
+      "display_name": "音乐阶段"
+    },
+    "AudioSplitStage": {
+      "display_name": "音频分割"
+    },
+    "AudioVideoDemuxAudioStage": {
+      "display_name": "分离 · 音轨"
+    },
+    "AudioVideoDemuxVideoStage": {
+      "display_name": "分离 · 静默视频"
+    },
+    "BridgeFromAudio": {
+      "display_name": "← ComfyTV 音频"
+    },
+    "BridgeFromImage": {
+      "display_name": "← ComfyTV 图像"
+    },
+    "BridgeFromMask": {
+      "display_name": "← ComfyTV 蒙版"
+    },
+    "BridgeFromText": {
+      "display_name": "← ComfyTV 文本"
+    },
+    "BridgeFromVideo": {
+      "display_name": "← ComfyTV 视频"
+    },
+    "BridgeToAudio": {
+      "display_name": "→ ComfyTV 音频"
+    },
+    "BridgeToImage": {
+      "display_name": "→ ComfyTV 图像"
+    },
+    "BridgeToImages": {
+      "display_name": "→ ComfyTV 多图"
+    },
+    "BridgeToText": {
+      "display_name": "→ ComfyTV 文本"
+    },
+    "BridgeToVideo": {
+      "display_name": "→ ComfyTV 视频"
+    },
+    "ColorGradeStage": {
+      "display_name": "调色"
+    },
+    "CompareStage": {
+      "display_name": "对比"
+    },
+    "CropStage": {
+      "display_name": "裁剪"
+    },
+    "CutoutStage": {
+      "display_name": "抠图"
+    },
+    "DirectorTimelineStage": {
+      "display_name": "导演时间线"
+    },
+    "EraseStage": {
+      "display_name": "擦除"
+    },
+    "GridSplitStage": {
+      "display_name": "宫格分割"
+    },
+    "ImageConcatStage": {
+      "display_name": "图片拼接"
+    },
+    "ImageEditStage": {
+      "display_name": "图像编辑"
+    },
+    "ImageLoaderStage": {
+      "display_name": "加载图片"
+    },
+    "ImagePickerStage": {
+      "display_name": "图片选择器"
+    },
+    "ImageStage": {
+      "display_name": "图像阶段"
+    },
+    "ImageVariationsStage": {
+      "display_name": "图像变体"
+    },
+    "InpaintStage": {
+      "display_name": "重绘"
+    },
+    "MaterialStage": {
+      "display_name": "材质球"
+    },
+    "SplitPartStage": {
+      "display_name": "部件分割"
+    },
+    "MirrorStage": {
+      "display_name": "镜像"
+    },
+    "MultiangleStage": {
+      "display_name": "多角度"
+    },
+    "OutpaintStage": {
+      "display_name": "扩图"
+    },
+    "PanoramaCurrentViewStage": {
+      "display_name": "全景 · 当前视角"
+    },
+    "PanoramaMultiViewStage": {
+      "display_name": "全景 · 多视角"
+    },
+    "PanoramaStage": {
+      "display_name": "全景图"
+    },
+    "ProjectStage": {
+      "display_name": "项目"
+    },
+    "RelightStage": {
+      "display_name": "打光"
+    },
+    "RotateStage": {
+      "display_name": "旋转"
+    },
+    "ShotImagesStage": {
+      "display_name": "分镜图集"
+    },
+    "SpeechStage": {
+      "display_name": "语音阶段"
+    },
+    "StoryboardStage": {
+      "display_name": "故事板"
+    },
+    "TextStage": {
+      "display_name": "文本阶段"
+    },
+    "TimelineVideoStage": {
+      "display_name": "时间线渲染"
+    },
+    "UpscaleStage": {
+      "display_name": "高清"
+    },
+    "VideoClipStage": {
+      "display_name": "视频剪辑"
+    },
+    "VideoConcatStage": {
+      "display_name": "视频拼接"
+    },
+    "VideoCropStage": {
+      "display_name": "视频裁剪"
+    },
+    "VideoExtractFrameStage": {
+      "display_name": "抽帧"
+    },
+    "VideoFramesStage": {
+      "display_name": "批量抽帧"
+    },
+    "VideoSpeedStage": {
+      "display_name": "视频变速"
+    },
+    "VideoRotateStage": {
+      "display_name": "视频旋转"
+    },
+    "VideoSplitStage": {
+      "display_name": "视频分割"
+    },
+    "VideoVolumeStage": {
+      "display_name": "音量调整"
+    },
+    "VideoMuxAudioStage": {
+      "display_name": "合成音轨"
+    },
+    "VideoLoaderStage": {
+      "display_name": "加载视频"
+    },
+    "VideoResizeStage": {
+      "display_name": "视频缩放"
+    },
+    "VideoStage": {
+      "display_name": "视频阶段"
+    },
+    "VideoSubtitleSelectEraseStage": {
+      "display_name": "扣选去字幕"
+    },
+    "VideoSubtitleSmartEraseStage": {
+      "display_name": "智能去字幕"
+    },
+    "VideoUpscaleStage": {
+      "display_name": "视频高清"
+    },
+    "Model3DStage": {
+      "display_name": "3D 模型阶段"
+    },
+    "ModelLoaderStage": {
+      "display_name": "加载 3D 模型"
+    },
+    "AssetModelLoaderStage": {
+      "display_name": "从资产加载 3D 模型"
+    },
+    "MeshOpStage": {
+      "display_name": "网格处理"
+    },
+    "MeshBakeMapsStage": {
+      "display_name": "网格烘焙贴图"
+    },
+    "MeshPrimitiveStage": {
+      "display_name": "网格基元"
+    },
+    "MeshBooleanStage": {
+      "display_name": "网格布尔"
+    },
+    "LineArtStage": {
+      "display_name": "3D 线稿"
+    },
+    "VideoColorStage": {
+      "display_name": "视频调色"
+    },
+    "VideoCurvesStage": {
+      "display_name": "视频曲线"
+    },
+    "VideoLUTStage": {
+      "display_name": "视频 LUT"
+    },
+    "VideoBlurSharpenStage": {
+      "display_name": "模糊/锐化"
+    },
+    "VideoDenoiseStage": {
+      "display_name": "视频降噪"
+    },
+    "VideoChromaKeyStage": {
+      "display_name": "色度抠像"
+    },
+    "VideoTransitionStage": {
+      "display_name": "视频转场"
+    },
+    "VideoLumaWipeStage": {
+      "display_name": "亮度擦除"
+    },
+    "VideoStabilizeStage": {
+      "display_name": "视频防抖"
+    },
+    "SceneDetectStage": {
+      "display_name": "场景检测"
+    },
+    "VideoInterpolateStage": {
+      "display_name": "光流补帧"
+    },
+    "VideoDeinterlaceStage": {
+      "display_name": "去隔行"
+    },
+    "VideoStylizeStage": {
+      "display_name": "视频风格化"
+    },
+    "VideoScopesStage": {
+      "display_name": "视频示波器"
+    },
+    "AudioDynamicsStage": {
+      "display_name": "音频动态"
+    },
+    "AudioEQStage": {
+      "display_name": "音频均衡器"
+    },
+    "AudioLoudnessStage": {
+      "display_name": "音频响度"
+    },
+    "AudioDenoiseStage": {
+      "display_name": "音频降噪"
+    },
+    "VideoCompositeStage": {
+      "display_name": "视频合成"
+    },
+    "VideoTransformStage": {
+      "display_name": "视频变换"
+    },
+    "CornerPinStage": {
+      "display_name": "四角定位"
+    },
+    "RotoMaskStage": {
+      "display_name": "Roto 遮罩"
+    },
+    "MotionTrackStage": {
+      "display_name": "运动跟踪"
+    },
+    "TitleStage": {
+      "display_name": "标题"
+    },
+    "SubtitleStage": {
+      "display_name": "字幕烧录"
+    },
+    "TimeRemapStage": {
+      "display_name": "时间重映射"
+    },
+    "SequenceStage": {
+      "display_name": "序列编排"
+    },
+    "VideoStabilizeV2Stage": {
+      "display_name": "专业防抖"
+    },
+    "PaintStrokeStage": {
+      "display_name": "笔刷修补"
+    },
+    "STMapStage": {
+      "display_name": "UV 重映射"
+    },
+    "MaskPropagateStage": {
+      "display_name": "遮罩传播"
+    },
+    "SubtitleGenStage": {
+      "display_name": "语音转字幕"
+    },
+    "HueCorrectStage": {
+      "display_name": "色相校正"
+    },
+    "GlowStage": {
+      "display_name": "辉光"
+    },
+    "GodRaysStage": {
+      "display_name": "光芒"
+    },
+    "PatternStage": {
+      "display_name": "图形生成"
+    },
+    "PIKStage": {
+      "display_name": "PIK 抠像"
+    },
+    "KeyerStage": {
+      "display_name": "通用键控"
+    },
+    "DespillStage": {
+      "display_name": "去溢色"
+    },
+    "ColorSuppressStage": {
+      "display_name": "压色"
+    },
+    "KeyMixStage": {
+      "display_name": "遮罩合成"
+    },
+    "MatteMonitorStage": {
+      "display_name": "遮罩质检"
+    },
+    "MatteMorphStage": {
+      "display_name": "遮罩形态学"
+    },
+    "FrameBlendStage": {
+      "display_name": "帧混合"
+    },
+    "FXChainStage": {
+      "display_name": "特效链"
+    },
+    "SelectiveColorStage": {
+      "display_name": "可选颜色"
+    },
+    "ChromaShiftStage": {
+      "display_name": "色度错位"
+    },
+    "PseudocolorStage": {
+      "display_name": "伪彩色"
+    },
+    "PosterizeStage": {
+      "display_name": "海报化"
+    },
+    "GrayWorldStage": {
+      "display_name": "自动白平衡"
+    },
+    "KenBurnsStage": {
+      "display_name": "静帧推拉"
+    },
+    "OldFilmStage": {
+      "display_name": "老电影"
+    },
+    "AnnotateStage": {
+      "display_name": "标注"
+    },
+    "AudioReactiveStage": {
+      "display_name": "音频反应"
+    },
+    "AudioMeterStage": {
+      "display_name": "电平表叠加"
+    },
+    "CDLStage": {
+      "display_name": "CDL 调色"
+    },
+    "HistogramEqStage": {
+      "display_name": "直方图均衡"
+    },
+    "Video360Stage": {
+      "display_name": "360 投影"
+    },
+    "ShapeMaskStage": {
+      "display_name": "形状蒙版"
+    },
+    "LensDistortStage": {
+      "display_name": "镜头畸变"
+    },
+    "ChromaticAberrationStage": {
+      "display_name": "色差"
+    },
+    "LensFlareStage": {
+      "display_name": "镜头光晕"
+    },
+    "ParticlesStage": {
+      "display_name": "粒子"
+    },
+    "ZDefocusStage": {
+      "display_name": "深度散景"
+    },
+    "FaceBlurStage": {
+      "display_name": "人脸打码"
+    },
+    "SpotRemoverStage": {
+      "display_name": "瑕疵移除"
+    },
+    "AudioDuckStage": {
+      "display_name": "音频闪避"
+    },
+    "SlitScanStage": {
+      "display_name": "狭缝扫描"
+    },
+    "FeedbackFXStage": {
+      "display_name": "反馈特效"
+    },
+    "StrobeStage": {
+      "display_name": "闪帧"
+    },
+    "ExpressionStage": {
+      "display_name": "表达式"
+    },
+    "Select0rStage": {
+      "display_name": "高级选色"
+    },
+    "ArtFXStage": {
+      "display_name": "艺术滤镜"
+    },
+    "GlitchFXStage": {
+      "display_name": "数字故障"
+    },
+    "KaleidoscopeStage": {
+      "display_name": "万花筒"
+    },
+    "WaveWarpStage": {
+      "display_name": "波浪扭曲"
+    },
+    "WaterStage": {
+      "display_name": "水面"
+    },
+    "LightGraffitiStage": {
+      "display_name": "光绘"
+    },
+    "Card3DStage": {
+      "display_name": "3D 卡片"
+    },
+    "RegrainStage": {
+      "display_name": "胶片颗粒"
+    },
+    "Video360StabilizeStage": {
+      "display_name": "360 稳定"
+    },
+    "ContactSheetStage": {
+      "display_name": "审片宫格"
+    },
+    "STMapGenStage": {
+      "display_name": "STMap 生成"
+    },
+    "AudioStemSplitStage": {
+      "display_name": "音源分轨"
+    },
+    "AudioNoiseReductionStage": {
+      "display_name": "谱门控降噪"
+    },
+    "AudioMIRStage": {
+      "display_name": "节拍与音符分析"
+    },
+    "ScoreStage": {
+      "display_name": "乐谱"
+    },
+    "ScoreToMidiStage": {
+      "display_name": "演奏引擎"
+    },
+    "SF2SynthStage": {
+      "display_name": "乐谱合成"
+    },
+    "ClickTrackStage": {
+      "display_name": "节拍器轨"
+    },
+    "ChordAccompStage": {
+      "display_name": "和弦伴奏"
+    },
+    "MuseReverbStage": {
+      "display_name": "Muse 混响 (FDN)"
+    },
+    "ScoreEditorStage": {
+      "display_name": "打谱器"
+    },
+    "MidiEditorStage": {
+      "display_name": "MIDI 编辑器"
+    }
+  },
+  "ComfyTV_AssetAudioLoaderStage": {
+    "display_name": "从资产加载音频",
+    "inputs": {},
+    "outputs": {
+      "0": {
+        "name": "音频"
+      }
+    }
+  },
+  "ComfyTV_AssetImageLoaderStage": {
+    "display_name": "从资产加载图片",
+    "inputs": {},
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_AssetTextLoaderStage": {
+    "display_name": "从资产加载文本",
+    "inputs": {},
+    "outputs": {
+      "0": {
+        "name": "文本"
+      }
+    }
+  },
+  "ComfyTV_AssetVideoLoaderStage": {
+    "display_name": "从资产加载视频",
+    "inputs": {},
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_AudioExtractBgStage": {
+    "display_name": "音频 · 仅背景声",
+    "inputs": {
+      "video": {
+        "name": "视频"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "音频"
+      }
+    }
+  },
+  "ComfyTV_AudioExtractVocalStage": {
+    "display_name": "音频 · 仅人声",
+    "inputs": {
+      "video": {
+        "name": "视频"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "音频"
+      }
+    }
+  },
+  "ComfyTV_AudioLoaderStage": {
+    "display_name": "加载音频",
+    "inputs": {},
+    "outputs": {
+      "0": {
+        "name": "音频"
+      }
+    }
+  },
+  "ComfyTV_AudioStage": {
+    "display_name": "音乐阶段",
+    "inputs": {
+      "main_prompt": {
+        "tooltip": "音频生成 tags"
+      },
+      "duration_s": {
+        "name": "时长 (秒)"
+      },
+      "lyrics": {
+        "name": "歌词"
+      },
+      "workflow": {
+        "name": "工作流"
+      },
+      "bpm": {
+        "name": "BPM",
+        "tooltip": "速度，每分钟节拍数（ACE-Step 1.5）。"
+      },
+      "timesignature": {
+        "name": "拍号",
+        "tooltip": "拍号——每小节的拍数（ACE-Step 1.5）。"
+      },
+      "keyscale": {
+        "name": "调式",
+        "tooltip": "调性与音阶，例如 'C major' / 'A minor'（ACE-Step 1.5）。"
+      },
+      "language": {
+        "name": "语言",
+        "tooltip": "歌词语言代码（ACE-Step 1.5）。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "音频"
+      }
+    }
+  },
+  "ComfyTV_AudioVideoDemuxAudioStage": {
+    "display_name": "分离 · 音轨",
+    "inputs": {
+      "video": {
+        "name": "视频"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "音频"
+      }
+    }
+  },
+  "ComfyTV_AudioVideoDemuxVideoStage": {
+    "display_name": "分离 · 静默视频",
+    "inputs": {
+      "video": {
+        "name": "视频"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_BridgeFromAudio": {
+    "display_name": "← ComfyTV 音频",
+    "inputs": {
+      "audio": {
+        "name": "音频"
+      }
+    },
+    "outputs": {}
+  },
+  "ComfyTV_BridgeFromImage": {
+    "display_name": "← ComfyTV 图像",
+    "inputs": {
+      "image": {
+        "name": "图像"
+      }
+    },
+    "outputs": {}
+  },
+  "ComfyTV_BridgeFromMask": {
+    "display_name": "← ComfyTV 蒙版",
+    "inputs": {
+      "image": {
+        "name": "图像"
+      }
+    },
+    "outputs": {}
+  },
+  "ComfyTV_BridgeFromText": {
+    "display_name": "← ComfyTV 文本",
+    "inputs": {
+      "text": {
+        "name": "文本"
+      }
+    },
+    "outputs": {}
+  },
+  "ComfyTV_BridgeFromVideo": {
+    "display_name": "← ComfyTV 视频",
+    "inputs": {
+      "video": {
+        "name": "视频"
+      }
+    },
+    "outputs": {}
+  },
+  "ComfyTV_BridgeToAudio": {
+    "display_name": "→ ComfyTV 音频",
+    "inputs": {
+      "audio": {
+        "name": "音频"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "音频"
+      }
+    }
+  },
+  "ComfyTV_BridgeToImage": {
+    "display_name": "→ ComfyTV 图像",
+    "inputs": {
+      "image": {
+        "name": "图像"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_BridgeToImages": {
+    "display_name": "→ ComfyTV 多图",
+    "inputs": {
+      "images": {
+        "name": "图像"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像组"
+      },
+      "1": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_BridgeToText": {
+    "display_name": "→ ComfyTV 文本",
+    "inputs": {
+      "text": {
+        "name": "文本"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "文本"
+      }
+    }
+  },
+  "ComfyTV_BridgeToVideo": {
+    "display_name": "→ ComfyTV 视频",
+    "inputs": {
+      "video": {
+        "name": "视频"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_ColorGradeStage": {
+    "display_name": "调色",
+    "inputs": {
+      "grade_state": {
+        "name": "调色状态"
+      },
+      "image": {
+        "name": "图像"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_CompareStage": {
+    "display_name": "对比",
+    "inputs": {
+      "image_a": {
+        "name": "图像 A"
+      },
+      "image_b": {
+        "name": "图像 B"
+      }
+    },
+    "outputs": {}
+  },
+  "ComfyTV_CropStage": {
+    "display_name": "裁剪",
+    "inputs": {
+      "crop_h": {
+        "name": "裁剪高度"
+      },
+      "crop_w": {
+        "name": "裁剪宽度"
+      },
+      "crop_x": {
+        "name": "裁剪 X"
+      },
+      "crop_y": {
+        "name": "裁剪 Y"
+      },
+      "image": {
+        "name": "图像"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_CutoutStage": {
+    "display_name": "抠图",
+    "inputs": {
+      "image": {
+        "name": "图像"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_DirectorTimelineStage": {
+    "display_name": "导演时间线",
+    "inputs": {
+      "audio": {
+        "name": "音频"
+      },
+      "frame_rate": {
+        "name": "帧率"
+      },
+      "image0": {
+        "name": "图像 #0"
+      },
+      "image1": {
+        "name": "图像 #1"
+      },
+      "image10": {
+        "name": "图像 #10"
+      },
+      "image11": {
+        "name": "图像 #11"
+      },
+      "image12": {
+        "name": "图像 #12"
+      },
+      "image13": {
+        "name": "图像 #13"
+      },
+      "image14": {
+        "name": "图像 #14"
+      },
+      "image15": {
+        "name": "图像 #15"
+      },
+      "image16": {
+        "name": "图像 #16"
+      },
+      "image17": {
+        "name": "图像 #17"
+      },
+      "image18": {
+        "name": "图像 #18"
+      },
+      "image19": {
+        "name": "图像 #19"
+      },
+      "image2": {
+        "name": "图像 #2"
+      },
+      "image20": {
+        "name": "图像 #20"
+      },
+      "image21": {
+        "name": "图像 #21"
+      },
+      "image22": {
+        "name": "图像 #22"
+      },
+      "image23": {
+        "name": "图像 #23"
+      },
+      "image3": {
+        "name": "图像 #3"
+      },
+      "image4": {
+        "name": "图像 #4"
+      },
+      "image5": {
+        "name": "图像 #5"
+      },
+      "image6": {
+        "name": "图像 #6"
+      },
+      "image7": {
+        "name": "图像 #7"
+      },
+      "image8": {
+        "name": "图像 #8"
+      },
+      "image9": {
+        "name": "图像 #9"
+      },
+      "images": {
+        "name": "图像"
+      },
+      "timeline_data": {
+        "name": "时间线数据"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "时间线"
+      }
+    }
+  },
+  "ComfyTV_EraseStage": {
+    "display_name": "擦除",
+    "inputs": {
+      "mask_data": {
+        "tooltip": "蒙版的 annotated path,由画笔 UI 上传后写入",
+        "name": "蒙版"
+      },
+      "image": {
+        "name": "图像"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_GridSplitStage": {
+    "display_name": "宫格分割",
+    "inputs": {
+      "border": {
+        "name": "边框"
+      },
+      "cols": {
+        "name": "列数"
+      },
+      "image": {
+        "name": "图像"
+      },
+      "outer_border": {
+        "name": "外边框"
+      },
+      "rows": {
+        "name": "行数"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像组"
+      },
+      "1": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_ImageConcatStage": {
+    "display_name": "图片拼接",
+    "inputs": {
+      "batch": {
+        "name": "图像组"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_ImageEditStage": {
+    "display_name": "图像编辑",
+    "inputs": {
+      "main_prompt": {
+        "tooltip": "编辑指令(必填)"
+      },
+      "images": {
+        "name": "图片"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_ImageLoaderStage": {
+    "display_name": "加载图片",
+    "inputs": {},
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_ImagePickerStage": {
+    "display_name": "图片选择器",
+    "inputs": {
+      "append_results": {
+        "name": "追加结果"
+      },
+      "batch": {
+        "name": "批次"
+      },
+      "pool": {
+        "name": "池"
+      },
+      "selected_index": {
+        "name": "选中索引"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_ImageStage": {
+    "display_name": "图像阶段",
+    "inputs": {
+      "aspect_ratio": {
+        "name": "宽高比"
+      },
+      "batch_size": {
+        "name": "批次大小"
+      },
+      "image0": {
+        "name": "图像 #0"
+      },
+      "image1": {
+        "name": "图像 #1"
+      },
+      "image10": {
+        "name": "图像 #10"
+      },
+      "image11": {
+        "name": "图像 #11"
+      },
+      "image2": {
+        "name": "图像 #2"
+      },
+      "image3": {
+        "name": "图像 #3"
+      },
+      "image4": {
+        "name": "图像 #4"
+      },
+      "image5": {
+        "name": "图像 #5"
+      },
+      "image6": {
+        "name": "图像 #6"
+      },
+      "image7": {
+        "name": "图像 #7"
+      },
+      "image8": {
+        "name": "图像 #8"
+      },
+      "image9": {
+        "name": "图像 #9"
+      },
+      "images": {
+        "name": "图像"
+      },
+      "resolution": {
+        "name": "分辨率"
+      },
+      "text0": {
+        "name": "文本 #0"
+      },
+      "text1": {
+        "name": "文本 #1"
+      },
+      "text2": {
+        "name": "文本 #2"
+      },
+      "text3": {
+        "name": "文本 #3"
+      },
+      "text4": {
+        "name": "文本 #4"
+      },
+      "text5": {
+        "name": "文本 #5"
+      },
+      "text6": {
+        "name": "文本 #6"
+      },
+      "text7": {
+        "name": "文本 #7"
+      },
+      "texts": {
+        "name": "文本"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像组"
+      },
+      "1": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_ImageVariationsStage": {
+    "display_name": "图像变体",
+    "inputs": {
+      "image": {
+        "name": "图像"
+      },
+      "variant_count": {
+        "name": "变体数量"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像组"
+      },
+      "1": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_InpaintStage": {
+    "display_name": "重绘",
+    "inputs": {
+      "mask_data": {
+        "tooltip": "蒙版的 annotated path,由画笔 UI 上传后写入",
+        "name": "蒙版"
+      },
+      "main_prompt": {
+        "tooltip": "重绘内容描述"
+      },
+      "images": {
+        "name": "图片"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_MirrorStage": {
+    "display_name": "镜像",
+    "inputs": {
+      "flip_horizontal": {
+        "name": "水平翻转"
+      },
+      "flip_vertical": {
+        "name": "垂直翻转"
+      },
+      "image": {
+        "name": "图像"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_MultiangleStage": {
+    "display_name": "多角度",
+    "inputs": {
+      "horizontal_angle": {
+        "tooltip": "相机水平角度",
+        "name": "水平角度"
+      },
+      "vertical_angle": {
+        "tooltip": "相机俯仰角度",
+        "name": "俯仰角度"
+      },
+      "zoom": {
+        "tooltip": "相机距离",
+        "name": "缩放"
+      },
+      "image": {
+        "name": "图像"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_OutpaintStage": {
+    "display_name": "扩图",
+    "inputs": {
+      "pad_left": {
+        "tooltip": "左扩",
+        "name": "左扩"
+      },
+      "pad_top": {
+        "tooltip": "上扩",
+        "name": "上扩"
+      },
+      "pad_right": {
+        "tooltip": "右扩",
+        "name": "右扩"
+      },
+      "pad_bottom": {
+        "tooltip": "下扩",
+        "name": "下扩"
+      },
+      "feathering": {
+        "tooltip": "羽化像素",
+        "name": "羽化"
+      },
+      "main_prompt": {
+        "tooltip": "提示词:描述整张图最终长什么样(主体+场景+风格+光照),不要写'扩展/延伸'这种指令式语句。留空使用工作流自带的通用描述。"
+      },
+      "image": {
+        "name": "图像"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_PanoramaCurrentViewStage": {
+    "display_name": "全景 · 当前视角",
+    "inputs": {
+      "aspect_ratio": {
+        "name": "宽高比"
+      },
+      "fov": {
+        "name": "视场角"
+      },
+      "panorama": {
+        "name": "全景"
+      },
+      "pitch": {
+        "name": "俯仰"
+      },
+      "resolution": {
+        "name": "分辨率"
+      },
+      "yaw": {
+        "name": "偏航"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_PanoramaMultiViewStage": {
+    "display_name": "全景 · 多视角",
+    "inputs": {
+      "aspect_ratio": {
+        "name": "宽高比"
+      },
+      "panorama": {
+        "name": "全景"
+      },
+      "resolution": {
+        "name": "分辨率"
+      },
+      "view_count": {
+        "name": "视角数量"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像组"
+      },
+      "1": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_PanoramaStage": {
+    "display_name": "全景图",
+    "inputs": {
+      "image": {
+        "name": "图像"
+      },
+      "manual_source": {
+        "name": "手动来源"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "全景"
+      }
+    }
+  },
+  "ComfyTV_ProjectStage": {
+    "display_name": "项目",
+    "inputs": {
+      "project_id": {
+        "name": "项目 ID"
+      },
+      "project_name": {
+        "name": "项目名称"
+      },
+      "schema_version": {
+        "name": "Schema 版本"
+      }
+    },
+    "outputs": {}
+  },
+  "ComfyTV_RelightStage": {
+    "display_name": "打光",
+    "inputs": {
+      "main_prompt": {
+        "tooltip": "自由文本的光照描述,原样从 light_prompt 输出透传。",
+        "name": "提示词"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "3D 灯光",
+        "tooltip": "灯光球场景渲染图(固定输出视角)。"
+      },
+      "1": {
+        "name": "灯光提示词",
+        "tooltip": "stage 提示词,原样透传。"
+      }
+    }
+  },
+  "ComfyTV_RotateStage": {
+    "display_name": "旋转",
+    "inputs": {
+      "angle": {
+        "name": "角度"
+      },
+      "image": {
+        "name": "图像"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_ShotImagesStage": {
+    "display_name": "分镜图集",
+    "inputs": {
+      "aspect_ratio": {
+        "name": "宽高比"
+      },
+      "image0": {
+        "name": "图像 #0"
+      },
+      "image1": {
+        "name": "图像 #1"
+      },
+      "image2": {
+        "name": "图像 #2"
+      },
+      "image3": {
+        "name": "图像 #3"
+      },
+      "image4": {
+        "name": "图像 #4"
+      },
+      "image5": {
+        "name": "图像 #5"
+      },
+      "image6": {
+        "name": "图像 #6"
+      },
+      "image7": {
+        "name": "图像 #7"
+      },
+      "images": {
+        "name": "图像"
+      },
+      "resolution": {
+        "name": "分辨率"
+      },
+      "storyboard": {
+        "name": "故事板"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像组"
+      },
+      "1": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_SpeechStage": {
+    "display_name": "语音阶段",
+    "inputs": {
+      "main_prompt": {
+        "tooltip": "要念出来的文本 —— 声音朗读的台词脚本。"
+      },
+      "voice": {
+        "tooltip": "命名预设音色 / 说话人(用于预设音色模型)。",
+        "name": "音色"
+      },
+      "language": {
+        "tooltip": "多语言模型的语言。选 'Auto' 交给 workflow/模型决定;名称要跟所选模型对得上(如 Kokoro 用 'Mandarin Chinese')。",
+        "name": "语言"
+      },
+      "speed": {
+        "tooltip": "语速(1.0 为自然语速)。",
+        "name": "语速"
+      },
+      "reference_text": {
+        "tooltip": "参考音频的文字稿(F5-TTS / GPT-SoVITS 需要)。",
+        "name": "参考文本"
+      },
+      "reference_audio": {
+        "tooltip": "可选:用于克隆音色的语音样本。",
+        "name": "参考音频"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "音频"
+      }
+    }
+  },
+  "ComfyTV_StoryboardStage": {
+    "display_name": "故事板",
+    "inputs": {
+      "characters": {
+        "name": "角色"
+      },
+      "shot_count": {
+        "name": "镜头数"
+      },
+      "storyboard_data": {
+        "name": "故事板数据"
+      },
+      "text0": {
+        "name": "文本 #0"
+      },
+      "text1": {
+        "name": "文本 #1"
+      },
+      "text2": {
+        "name": "文本 #2"
+      },
+      "text3": {
+        "name": "文本 #3"
+      },
+      "text4": {
+        "name": "文本 #4"
+      },
+      "text5": {
+        "name": "文本 #5"
+      },
+      "texts": {
+        "name": "文本"
+      },
+      "total_duration_s": {
+        "name": "总时长 (秒)"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "故事板"
+      }
+    }
+  },
+  "ComfyTV_TextStage": {
+    "display_name": "文本阶段",
+    "inputs": {
+      "image0": {
+        "name": "图像 #0"
+      },
+      "image1": {
+        "name": "图像 #1"
+      },
+      "image2": {
+        "name": "图像 #2"
+      },
+      "image3": {
+        "name": "图像 #3"
+      },
+      "image4": {
+        "name": "图像 #4"
+      },
+      "image5": {
+        "name": "图像 #5"
+      },
+      "image6": {
+        "name": "图像 #6"
+      },
+      "image7": {
+        "name": "图像 #7"
+      },
+      "images": {
+        "name": "图像"
+      },
+      "text0": {
+        "name": "文本 #0"
+      },
+      "text1": {
+        "name": "文本 #1"
+      },
+      "text2": {
+        "name": "文本 #2"
+      },
+      "text3": {
+        "name": "文本 #3"
+      },
+      "text4": {
+        "name": "文本 #4"
+      },
+      "text5": {
+        "name": "文本 #5"
+      },
+      "text6": {
+        "name": "文本 #6"
+      },
+      "text7": {
+        "name": "文本 #7"
+      },
+      "texts": {
+        "name": "文本"
+      },
+      "video0": {
+        "name": "视频 #0"
+      },
+      "video1": {
+        "name": "视频 #1"
+      },
+      "video2": {
+        "name": "视频 #2"
+      },
+      "video3": {
+        "name": "视频 #3"
+      },
+      "videos": {
+        "name": "视频"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "文本"
+      }
+    }
+  },
+  "ComfyTV_TimelineVideoStage": {
+    "display_name": "时间线渲染",
+    "inputs": {
+      "timeline": {
+        "name": "时间线"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_UpscaleStage": {
+    "display_name": "高清",
+    "inputs": {
+      "scale": {
+        "tooltip": "放大倍数",
+        "name": "放大倍数"
+      },
+      "image": {
+        "name": "图像"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_VideoClipStage": {
+    "display_name": "视频剪辑",
+    "inputs": {
+      "start_s": {
+        "tooltip": "起始时间（秒）",
+        "name": "起始 (秒)"
+      },
+      "end_s": {
+        "tooltip": "结束时间（秒）",
+        "name": "结束 (秒)"
+      },
+      "video": {
+        "name": "视频"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_VideoSpeedStage": {
+    "display_name": "视频变速"
+  },
+  "ComfyTV_VideoRotateStage": {
+    "display_name": "视频旋转"
+  },
+  "ComfyTV_VideoSplitStage": {
+    "display_name": "视频分割",
+    "outputs": {
+      "0": {
+        "name": "前段 A"
+      },
+      "1": {
+        "name": "后段 B"
+      }
+    }
+  },
+  "ComfyTV_AudioClipStage": {
+    "display_name": "音频剪辑",
+    "inputs": {
+      "audio": {
+        "name": "音频"
+      },
+      "video": {
+        "name": "视频"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "音频"
+      }
+    }
+  },
+  "ComfyTV_AudioSplitStage": {
+    "display_name": "音频分割",
+    "inputs": {
+      "audio": {
+        "name": "音频"
+      },
+      "video": {
+        "name": "视频"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "前段 A"
+      },
+      "1": {
+        "name": "后段 B"
+      }
+    }
+  },
+  "ComfyTV_VideoVolumeStage": {
+    "display_name": "音量调整"
+  },
+  "ComfyTV_VideoMuxAudioStage": {
+    "display_name": "合成音轨"
+  },
+  "ComfyTV_VideoFramesStage": {
+    "display_name": "批量抽帧"
+  },
+  "ComfyTV_VideoConcatStage": {
+    "display_name": "视频拼接",
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_VideoCropStage": {
+    "display_name": "视频裁剪",
+    "inputs": {
+      "h": {
+        "name": "高度"
+      },
+      "video": {
+        "name": "视频"
+      },
+      "w": {
+        "name": "宽度"
+      },
+      "x": {
+        "name": "X"
+      },
+      "y": {
+        "name": "Y"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_VideoExtractFrameStage": {
+    "display_name": "抽帧",
+    "inputs": {
+      "at_seconds": {
+        "name": "时间点 (秒)"
+      },
+      "position": {
+        "name": "位置"
+      },
+      "video": {
+        "name": "视频"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      }
+    }
+  },
+  "ComfyTV_VideoLoaderStage": {
+    "display_name": "加载视频",
+    "inputs": {},
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_VideoResizeStage": {
+    "display_name": "视频缩放",
+    "inputs": {
+      "height": {
+        "name": "高度"
+      },
+      "video": {
+        "name": "视频"
+      },
+      "width": {
+        "name": "宽度"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_VideoStage": {
+    "display_name": "视频阶段",
+    "inputs": {
+      "aspect_ratio": {
+        "name": "宽高比"
+      },
+      "audio": {
+        "name": "音频"
+      },
+      "duration_s": {
+        "name": "时长 (秒)"
+      },
+      "generate_audio": {
+        "name": "生成音频"
+      },
+      "image0": {
+        "name": "图像 #0"
+      },
+      "image1": {
+        "name": "图像 #1"
+      },
+      "image2": {
+        "name": "图像 #2"
+      },
+      "image3": {
+        "name": "图像 #3"
+      },
+      "image4": {
+        "name": "图像 #4"
+      },
+      "image5": {
+        "name": "图像 #5"
+      },
+      "image6": {
+        "name": "图像 #6"
+      },
+      "image7": {
+        "name": "图像 #7"
+      },
+      "images": {
+        "name": "图像"
+      },
+      "resolution": {
+        "name": "分辨率"
+      },
+      "text0": {
+        "name": "文本 #0"
+      },
+      "text1": {
+        "name": "文本 #1"
+      },
+      "text2": {
+        "name": "文本 #2"
+      },
+      "text3": {
+        "name": "文本 #3"
+      },
+      "text4": {
+        "name": "文本 #4"
+      },
+      "text5": {
+        "name": "文本 #5"
+      },
+      "texts": {
+        "name": "文本"
+      },
+      "video0": {
+        "name": "视频 #0"
+      },
+      "video1": {
+        "name": "视频 #1"
+      },
+      "video2": {
+        "name": "视频 #2"
+      },
+      "video3": {
+        "name": "视频 #3"
+      },
+      "videos": {
+        "name": "视频"
+      },
+      "workflow": {
+        "name": "工作流"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_VideoSubtitleSelectEraseStage": {
+    "display_name": "扣选去字幕",
+    "inputs": {
+      "region_h": {
+        "name": "区域高度"
+      },
+      "region_w": {
+        "name": "区域宽度"
+      },
+      "region_x": {
+        "name": "区域 X"
+      },
+      "region_y": {
+        "name": "区域 Y"
+      },
+      "video": {
+        "name": "视频"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_VideoSubtitleSmartEraseStage": {
+    "display_name": "智能去字幕",
+    "inputs": {
+      "video": {
+        "name": "视频"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_VideoUpscaleStage": {
+    "display_name": "视频高清",
+    "inputs": {
+      "scale": {
+        "tooltip": "放大倍数",
+        "name": "放大倍数"
+      },
+      "video": {
+        "name": "视频"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_AudioPickerStage": {
+    "display_name": "音频选择器",
+    "inputs": {
+      "append_results": {
+        "name": "追加结果"
+      },
+      "batch": {
+        "name": "批次"
+      },
+      "pool": {
+        "name": "池"
+      },
+      "selected_index": {
+        "name": "选中索引"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "音频"
+      }
+    }
+  },
+  "ComfyTV_VideoPickerStage": {
+    "display_name": "视频选择器",
+    "inputs": {
+      "append_results": {
+        "name": "追加结果"
+      },
+      "batch": {
+        "name": "批次"
+      },
+      "pool": {
+        "name": "池"
+      },
+      "selected_index": {
+        "name": "选中索引"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "视频"
+      }
+    }
+  },
+  "ComfyTV_Scene3DStage": {
+    "display_name": "3D 场景",
+    "outputs": {
+      "0": {
+        "name": "图像",
+        "tooltip": "最近一次截取的画面（所选通道）。"
+      },
+      "1": {
+        "name": "视频",
+        "tooltip": "最近一次录制的片段（所选通道，webm）。"
+      },
+      "2": {
+        "name": "图像组",
+        "tooltip": "最近一次截取的全部画面——每个场景相机一张。"
+      }
+    }
+  },
+  "ComfyTV_LayerEditorStage": {
+    "display_name": "图层编辑器",
+    "outputs": {
+      "0": {
+        "name": "图像",
+        "tooltip": "合成后的画面（所有可见图层）。"
+      },
+      "1": {
+        "name": "图像组",
+        "tooltip": "最近一次截取的逐层画面——每个可见图层一张。"
+      }
+    }
+  },
+  "ComfyTV_PosterStage": {
+    "display_name": "排版海报",
+    "inputs": {
+      "images": {
+        "name": "图组",
+        "tooltip": "接入的图片按槽位供海报元素取用；在卡片上双击图片框可改选图源。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像",
+        "tooltip": "渲染完成的海报。"
+      }
+    }
+  },
+  "ComfyTV_StoryboardEditorStage": {
+    "display_name": "故事板工作台",
+    "inputs": {
+      "storyboard": {
+        "name": "分镜",
+        "tooltip": "可选 — 连接 Storyboard 节点后可一键导入分镜为画板。"
+      },
+      "images": {
+        "name": "图组",
+        "tooltip": "可选 — 连接图组后可一键铺板（每张图一块板）。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像",
+        "tooltip": "封面画板的合成图。"
+      },
+      "1": {
+        "name": "图像组",
+        "tooltip": "每块画板一张合成图，按镜头顺序排列。"
+      },
+      "2": {
+        "name": "视频",
+        "tooltip": "最近一次导出的动画稿视频（按板时长串片）。"
+      }
+    }
+  },
+  "ComfyTV_Model3DStage": {
+    "display_name": "3D 模型阶段",
+    "inputs": {
+      "workflow": {
+        "name": "工作流"
+      },
+      "texts": {
+        "name": "文本"
+      },
+      "images": {
+        "name": "图像"
+      },
+      "models": {
+        "name": "模型"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "模型",
+        "tooltip": "生成的 3D 模型（GLB）。"
+      },
+      "1": {
+        "name": "图像",
+        "tooltip": "预览视口的当前画面截图——旋转视角后自动更新。"
+      }
+    }
+  },
+  "ComfyTV_ModelLoaderStage": {
+    "display_name": "加载 3D 模型",
+    "inputs": {},
+    "outputs": {
+      "0": {
+        "name": "模型"
+      },
+      "1": {
+        "name": "图像",
+        "tooltip": "预览视口的当前画面截图——旋转视角后自动更新。"
+      }
+    }
+  },
+  "ComfyTV_AssetModelLoaderStage": {
+    "display_name": "从资产加载 3D 模型",
+    "inputs": {},
+    "outputs": {
+      "0": {
+        "name": "模型"
+      },
+      "1": {
+        "name": "图像",
+        "tooltip": "预览视口的当前画面截图——旋转视角后自动更新。"
+      }
+    }
+  },
+  "ComfyTV_MeshBakeMapsStage": {
+    "display_name": "网格烘焙贴图",
+    "inputs": {
+      "model": {
+        "name": "模型",
+        "tooltip": "已 UV 展开的低模，贴图烘焙到它的 UV 上。"
+      },
+      "high_poly": {
+        "name": "高模",
+        "tooltip": "细节来源的高模（低模减面前的原网格）。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "模型"
+      },
+      "1": {
+        "name": "贴图",
+        "tooltip": "烘焙出的法线 / AO 贴图预览。"
+      }
+    }
+  },
+  "ComfyTV_MeshPrimitiveStage": {
+    "display_name": "网格基元",
+    "inputs": {},
+    "outputs": {
+      "0": {
+        "name": "模型"
+      },
+      "1": {
+        "name": "图像",
+        "tooltip": "预览视口的当前画面截图——旋转视角后自动更新。"
+      }
+    }
+  },
+  "ComfyTV_MeshBooleanStage": {
+    "display_name": "网格布尔",
+    "inputs": {
+      "model": {
+        "name": "模型 A"
+      },
+      "model_b": {
+        "name": "模型 B",
+        "tooltip": "差集运算会从模型 A 中减去此模型的体积。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "模型"
+      },
+      "1": {
+        "name": "图像",
+        "tooltip": "预览视口的当前画面截图——旋转视角后自动更新。"
+      }
+    }
+  },
+  "ComfyTV_MeshOpStage": {
+    "display_name": "网格处理",
+    "inputs": {
+      "model": {
+        "name": "模型"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "模型"
+      },
+      "1": {
+        "name": "图像",
+        "tooltip": "视口截图；UV 展开操作时为 UV 图集。"
+      }
+    }
+  },
+  "ComfyTV_LineArtStage": {
+    "display_name": "3D 线稿",
+    "inputs": {
+      "model": {
+        "name": "模型"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像",
+        "tooltip": "特征线渲染图——可直接作为 ControlNet lineart 条件图。"
+      }
+    }
+  },
+  "ComfyTV_VideoColorStage": {
+    "display_name": "视频调色"
+  },
+  "ComfyTV_VideoCurvesStage": {
+    "display_name": "视频曲线"
+  },
+  "ComfyTV_VideoLUTStage": {
+    "display_name": "视频 LUT"
+  },
+  "ComfyTV_VideoBlurSharpenStage": {
+    "display_name": "模糊/锐化"
+  },
+  "ComfyTV_VideoDenoiseStage": {
+    "display_name": "视频降噪"
+  },
+  "ComfyTV_VideoChromaKeyStage": {
+    "display_name": "色度抠像"
+  },
+  "ComfyTV_VideoTransitionStage": {
+    "display_name": "视频转场"
+  },
+  "ComfyTV_VideoLumaWipeStage": {
+    "display_name": "亮度擦除"
+  },
+  "ComfyTV_VideoStabilizeStage": {
+    "display_name": "视频防抖"
+  },
+  "ComfyTV_SceneDetectStage": {
+    "display_name": "场景检测"
+  },
+  "ComfyTV_VideoInterpolateStage": {
+    "display_name": "光流补帧"
+  },
+  "ComfyTV_VideoDeinterlaceStage": {
+    "display_name": "去隔行"
+  },
+  "ComfyTV_VideoStylizeStage": {
+    "display_name": "视频风格化"
+  },
+  "ComfyTV_VideoScopesStage": {
+    "display_name": "视频示波器"
+  },
+  "ComfyTV_AudioDynamicsStage": {
+    "display_name": "音频动态"
+  },
+  "ComfyTV_AudioEQStage": {
+    "display_name": "音频均衡器"
+  },
+  "ComfyTV_AudioLoudnessStage": {
+    "display_name": "音频响度"
+  },
+  "ComfyTV_AudioDenoiseStage": {
+    "display_name": "音频降噪"
+  },
+  "ComfyTV_VideoCompositeStage": {
+    "display_name": "视频合成"
+  },
+  "ComfyTV_VideoTransformStage": {
+    "display_name": "视频变换"
+  },
+  "ComfyTV_CornerPinStage": {
+    "display_name": "四角定位"
+  },
+  "ComfyTV_RotoMaskStage": {
+    "display_name": "Roto 遮罩"
+  },
+  "ComfyTV_MotionTrackStage": {
+    "display_name": "运动跟踪"
+  },
+  "ComfyTV_TitleStage": {
+    "display_name": "标题"
+  },
+  "ComfyTV_SubtitleStage": {
+    "display_name": "字幕烧录"
+  },
+  "ComfyTV_TimeRemapStage": {
+    "display_name": "时间重映射"
+  },
+  "ComfyTV_SequenceStage": {
+    "display_name": "序列编排"
+  },
+  "ComfyTV_VideoStabilizeV2Stage": {
+    "display_name": "专业防抖"
+  },
+  "ComfyTV_PaintStrokeStage": {
+    "display_name": "笔刷修补"
+  },
+  "ComfyTV_STMapStage": {
+    "display_name": "UV 重映射"
+  },
+  "ComfyTV_MaskPropagateStage": {
+    "display_name": "遮罩传播"
+  },
+  "ComfyTV_SubtitleGenStage": {
+    "display_name": "语音转字幕"
+  },
+  "ComfyTV_HueCorrectStage": {
+    "display_name": "色相校正"
+  },
+  "ComfyTV_GlowStage": {
+    "display_name": "辉光"
+  },
+  "ComfyTV_GodRaysStage": {
+    "display_name": "光芒"
+  },
+  "ComfyTV_PatternStage": {
+    "display_name": "图形生成"
+  },
+  "ComfyTV_PIKStage": {
+    "display_name": "PIK 抠像"
+  },
+  "ComfyTV_KeyerStage": {
+    "display_name": "通用键控"
+  },
+  "ComfyTV_DespillStage": {
+    "display_name": "去溢色"
+  },
+  "ComfyTV_ColorSuppressStage": {
+    "display_name": "压色"
+  },
+  "ComfyTV_KeyMixStage": {
+    "display_name": "遮罩合成"
+  },
+  "ComfyTV_MatteMonitorStage": {
+    "display_name": "遮罩质检"
+  },
+  "ComfyTV_MatteMorphStage": {
+    "display_name": "遮罩形态学"
+  },
+  "ComfyTV_FrameBlendStage": {
+    "display_name": "帧混合"
+  },
+  "ComfyTV_FXChainStage": {
+    "display_name": "特效链"
+  },
+  "ComfyTV_SelectiveColorStage": {
+    "display_name": "可选颜色"
+  },
+  "ComfyTV_ChromaShiftStage": {
+    "display_name": "色度错位"
+  },
+  "ComfyTV_PseudocolorStage": {
+    "display_name": "伪彩色"
+  },
+  "ComfyTV_PosterizeStage": {
+    "display_name": "海报化"
+  },
+  "ComfyTV_GrayWorldStage": {
+    "display_name": "自动白平衡"
+  },
+  "ComfyTV_KenBurnsStage": {
+    "display_name": "静帧推拉"
+  },
+  "ComfyTV_OldFilmStage": {
+    "display_name": "老电影"
+  },
+  "ComfyTV_AnnotateStage": {
+    "display_name": "标注"
+  },
+  "ComfyTV_AudioReactiveStage": {
+    "display_name": "音频反应"
+  },
+  "ComfyTV_AudioMeterStage": {
+    "display_name": "电平表叠加"
+  },
+  "ComfyTV_CDLStage": {
+    "display_name": "CDL 调色"
+  },
+  "ComfyTV_HistogramEqStage": {
+    "display_name": "直方图均衡"
+  },
+  "ComfyTV_Video360Stage": {
+    "display_name": "360 投影"
+  },
+  "ComfyTV_ShapeMaskStage": {
+    "display_name": "形状蒙版"
+  },
+  "ComfyTV_LensDistortStage": {
+    "display_name": "镜头畸变"
+  },
+  "ComfyTV_ChromaticAberrationStage": {
+    "display_name": "色差"
+  },
+  "ComfyTV_LensFlareStage": {
+    "display_name": "镜头光晕"
+  },
+  "ComfyTV_ParticlesStage": {
+    "display_name": "粒子"
+  },
+  "ComfyTV_ZDefocusStage": {
+    "display_name": "深度散景"
+  },
+  "ComfyTV_FaceBlurStage": {
+    "display_name": "人脸打码"
+  },
+  "ComfyTV_SpotRemoverStage": {
+    "display_name": "瑕疵移除"
+  },
+  "ComfyTV_AudioDuckStage": {
+    "display_name": "音频闪避"
+  },
+  "ComfyTV_SlitScanStage": {
+    "display_name": "狭缝扫描"
+  },
+  "ComfyTV_FeedbackFXStage": {
+    "display_name": "反馈特效"
+  },
+  "ComfyTV_StrobeStage": {
+    "display_name": "闪帧"
+  },
+  "ComfyTV_ExpressionStage": {
+    "display_name": "表达式"
+  },
+  "ComfyTV_Select0rStage": {
+    "display_name": "高级选色"
+  },
+  "ComfyTV_ArtFXStage": {
+    "display_name": "艺术滤镜"
+  },
+  "ComfyTV_GlitchFXStage": {
+    "display_name": "数字故障"
+  },
+  "ComfyTV_KaleidoscopeStage": {
+    "display_name": "万花筒"
+  },
+  "ComfyTV_WaveWarpStage": {
+    "display_name": "波浪扭曲"
+  },
+  "ComfyTV_WaterStage": {
+    "display_name": "水面"
+  },
+  "ComfyTV_LightGraffitiStage": {
+    "display_name": "光绘"
+  },
+  "ComfyTV_Card3DStage": {
+    "display_name": "3D 卡片"
+  },
+  "ComfyTV_RegrainStage": {
+    "display_name": "胶片颗粒"
+  },
+  "ComfyTV_Video360StabilizeStage": {
+    "display_name": "360 稳定"
+  },
+  "ComfyTV_ContactSheetStage": {
+    "display_name": "审片宫格"
+  },
+  "ComfyTV_STMapGenStage": {
+    "display_name": "STMap 生成"
+  },
+  "ComfyTV_AudioStemSplitStage": {
+    "display_name": "音源分轨"
+  },
+  "ComfyTV_AudioNoiseReductionStage": {
+    "display_name": "谱门控降噪"
+  },
+  "ComfyTV_AudioMIRStage": {
+    "display_name": "节拍与音符分析"
+  },
+  "ComfyTV_ScoreStage": {
+    "display_name": "乐谱"
+  },
+  "ComfyTV_ScoreToMidiStage": {
+    "display_name": "演奏引擎"
+  },
+  "ComfyTV_SF2SynthStage": {
+    "display_name": "乐谱合成"
+  },
+  "ComfyTV_ClickTrackStage": {
+    "display_name": "节拍器轨"
+  },
+  "ComfyTV_ChordAccompStage": {
+    "display_name": "和弦伴奏"
+  },
+  "ComfyTV_MuseReverbStage": {
+    "display_name": "Muse 混响 (FDN)"
+  },
+  "ComfyTV_ScoreEditorStage": {
+    "display_name": "打谱器"
+  },
+  "ComfyTV_MidiEditorStage": {
+    "display_name": "MIDI 编辑器"
+  }
+}

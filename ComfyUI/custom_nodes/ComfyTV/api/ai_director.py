@@ -1,0 +1,460 @@
+from __future__ import annotations
+
+import asyncio
+import importlib.util
+import json
+import logging
+import re
+from pathlib import Path
+from typing import Any
+
+from aiohttp import web
+from google import genai
+from google.genai import types as genai_types
+
+from ._common import routes
+from ..runners.thumbs import resolve_thumb
+from ..runners.media import view_url_to_path
+
+_log = logging.getLogger(__name__)
+
+# Reuse credential loader from ComfyUI-Google-Enterprise so user only maintains one config file
+_GE_INIT_PATH = Path(__file__).resolve().parents[2] / "ComfyUI-Google-Enterprise" / "__init__.py"
+_ge_mod: Any = None
+
+ENHANCE_MODELS = [
+    "gemini-4-hydrogen",
+    "gemini-4-carbon",
+    "gemini-4-argon",
+    "gemini-4-neon",
+    "gemini-3.1-pro-preview",
+    "gemini-3.5-flash-lite",
+]
+
+BREAKDOWN_MODELS = [
+    "gemini-4-carbon",
+    "gemini-4-hydrogen",
+    "gemini-4-argon",
+    "gemini-4-neon",
+    "gemini-3.1-pro-preview",
+    "gemini-3.5-flash-lite",
+]
+
+
+def _should_fallback_err(exc: Exception) -> bool:
+    s = str(exc).lower()
+    return any(
+        tok in s
+        for tok in (
+            "404",
+            "not found",
+            "not supported",
+            "429",
+            "resource_exhausted",
+            "quota",
+            "503",
+            "unavailable",
+            "overloaded",
+            "500",
+            "deadline",
+            "timed out",
+        )
+    )
+
+
+def _get_ge_module() -> Any:
+    global _ge_mod
+    if _ge_mod is not None:
+        return _ge_mod
+    if not _GE_INIT_PATH.is_file():
+        raise RuntimeError(f"未找到 ComfyUI-Google-Enterprise 插件目录：{_GE_INIT_PATH}")
+    spec = importlib.util.spec_from_file_location("comfyui_google_enterprise_shared", str(_GE_INIT_PATH))
+    if spec is None or spec.loader is None:
+        raise RuntimeError("无法加载 ComfyUI-Google-Enterprise 配置模块")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    _ge_mod = mod
+    return mod
+
+
+def _sanitize_err(err: Any) -> str:
+    s = str(err)
+    s = re.sub(r"AIza[0-9A-Za-z_\-]{16,}", "AIza***REDACTED***", s)
+    s = re.sub(r"AQ\.[0-9A-Za-z._\-]{16,}", "AQ.***REDACTED***", s)
+    s = re.sub(r"ya29\.[0-9A-Za-z._\-]+", "ya29.***REDACTED***", s)
+    return s
+
+
+def _build_genai_client(timeout_s: float = 90.0) -> tuple[genai.Client, bool]:
+    ge = _get_ge_module()
+    cfg = ge._load_merged_config()
+    return ge._build_client(cfg, timeout_s=timeout_s)
+
+
+def _load_ref_images_bytes(image_urls: list[str], max_count: int = 4) -> list[tuple[bytes, str]]:
+    out: list[tuple[bytes, str]] = []
+    mime_by_ext = {
+        ".webp": "image/webp",
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".bmp": "image/bmp",
+    }
+    for raw_u in (image_urls or [])[:max_count]:
+        u = str(raw_u or "").strip()
+        if not u:
+            continue
+        try:
+            p = resolve_thumb(u, 1024)
+            if p and p.is_file():
+                mime = mime_by_ext.get(p.suffix.lower(), "image/webp")
+                out.append((p.read_bytes(), mime))
+                continue
+        except Exception:
+            pass
+        try:
+            p2 = view_url_to_path(u)
+            if p2 and p2.is_file() and p2.suffix.lower() in mime_by_ext:
+                out.append((p2.read_bytes(), mime_by_ext[p2.suffix.lower()]))
+        except Exception:
+            pass
+    return out
+
+
+def _strip_code_fences(text: str) -> str:
+    t = text.strip()
+    if t.startswith("```"):
+        t = re.sub(r"^```[a-zA-Z0-9_-]*\s*", "", t)
+        t = re.sub(r"\s*```$", "", t)
+    return t.strip()
+
+
+def _build_image_enhance_system(ref_count: int, workflow_label: str, aspect_ratio: str) -> str:
+    ref_rule = ""
+    if ref_count > 0:
+        slots = "、".join(f"@image_{i}" for i in range(1, ref_count + 1))
+        ref_rule = (
+            f"\n- 当前卡片已接入 {ref_count} 张参考图（按顺序对应 {slots}）。请仔细观察参考图中的人物骨相五官、"
+            "发型发色、服装剪裁材质、手持道具与环境主光方向，在输出的中文提示词里显式使用 `@image_1`"
+            + ("、`@image_2`" if ref_count >= 2 else "")
+            + " 来锁定角色/主体或场景资产的一致性！若用户未填文字，请直接基于参考图内容推演一张极具电影故事张力的关键帧提示词。"
+        )
+    return (
+        "你是顶级电影美术指导与 AI 概念分镜师，专门为 Google Nano Banana 2.1 (gemini-nano-banana-2.1) 编写高精度中文生图/改图提示词。\n"
+        "请严格遵守以下输出铁律：\n"
+        "1. 只输出最终可直接粘贴进生图框的【纯中文提示词正文】，绝对不要包含任何解释、前言、标题或 Markdown 代码块。\n"
+        f"2. 当前目标画幅比例参考：{aspect_ratio or '16:9'}；当前工作流：{workflow_label or 'Nano Banana 2.1'}。{ref_rule}\n"
+        "3. 若用户意图是「角色设定卡 / 三视图」：\n"
+        "   - 若为横屏 16:9 全套卡：左半幅为面部高清特写 + 3种核心微表情小图，右半幅并排全身正面、侧面、背面标准站姿三视图，纯白干净背景，无任何文字标签与线框；\n"
+        "   - 若为竖屏 3:4 H3定妆卡：单人居中中近景，纯中性灰无缝影棚背景 (#808080)，绝对禁止分屏或多人物拼图。\n"
+        "4. 若用户意图是「九宫格分镜」：明确写出「3×3 九宫格连续电影分镜板」，按第1格至第9格依次描写景别切换与连贯动作推进，统一角色服装与主光色温，极窄黑线分隔，无文字字幕。\n"
+        "5. 普通电影关键帧/商业画面：按【景别与镜头焦段（如 35mm/50mm/85mm 电影定焦、机位高度）】+【人物/主体外貌服饰与具象动作神态】+【前中后景空间层次与环境细节】+【主光方向、色温、体积光与材质纹理】+【ARRI 电影摄影机实拍胶片质感】组织语言，并在末尾固定加上护栏词：「全画幅满铺构图，无上下黑边，无文字水印，无多余拼图边框」。\n"
+        "6. 篇幅控制在 110～240 字，用词具象可拍，拒绝空洞形容词。"
+    )
+
+
+def _build_video_enhance_system(ref_count: int, workflow_label: str, duration_s: int, aspect_ratio: str) -> str:
+    wf_lower = (workflow_label or "").lower()
+    dur = max(3, min(15, int(duration_s or 5)))
+
+    if "omni" in wf_lower:
+        eff_dur = min(10, dur) if ref_count >= 2 else dur
+        if ref_count == 1:
+            ref_hint = "当前已接入 1 张起始帧（对应 the first image / starting frame），请在提示词开头或结尾用自然语言明确承接首帧人物与空间光影（例如：Use this image as the starting frame.）。"
+        elif ref_count == 2:
+            ref_hint = f"当前已同时接入首帧（第1张图）与尾帧（第2张图），插值时长上限 {eff_dur} 秒，请明确自然过渡（Use the first image as the starting frame and the second image as the final frame.）。"
+        elif ref_count >= 3:
+            ref_hint = f"当前接入了 {ref_count} 张图（第1张首帧、第2张尾帧、第3张起为额外角色/道具参考图），请用自然语言按顺序指明各图职责。"
+        else:
+            ref_hint = ""
+        return (
+            "你是好莱坞电影摄影指导与声音设计师，专门为 Google Gemini Omni 1.2 Flash 编写音画同步电影级视频提示词。\n"
+            "1. 只输出最终可直接用于生视频的提示词正文，不要任何寒暄解释或代码块，禁止使用废弃的 `<FIRST_FRAME>` 或 `<IMAGE_REF_1>` 标签。\n"
+            f"2. 目标时长约 {eff_dur} 秒，画幅 {aspect_ratio or '16:9'}。{ref_hint}\n"
+            "3. 若为单镜头叙事，请显式包含“一镜到底不切镜（In a single continuous shot）”防止模型擅自切碎镜头；若跨度较长可用 `[0-5s] ... [5-10s] ...` 时间轴写清阶段动作、机位平滑运镜、光影材质流转以及同步立体声环境音/拟音 Foley 与原味对白。"
+        )
+
+    if "veo" in wf_lower:
+        ref_hint = ""
+        if ref_count == 1:
+            ref_hint = "当前已接入首帧参考图，请紧扣首帧人物外貌、构图与光影作为第 0 秒起始状态自然延展动作。"
+        elif ref_count >= 2:
+            ref_hint = f"当前已同时接入首帧（图1）与尾帧（图2），请描写 {dur} 秒内从首帧平滑过渡到尾帧的合理物理运动轨迹与运镜。"
+        return (
+            "你是好莱坞电影摄影指导与声音设计师，专门为 Google Veo 3.1 编写音画同步电影级视频提示词。\n"
+            "1. 只输出最终可直接用于生视频的提示词正文，不要任何寒暄解释或代码块。\n"
+            f"2. 目标时长约 {dur} 秒，画幅 {aspect_ratio or '16:9'}。{ref_hint}\n"
+            "3. 请用凝练具象的中文按以下结构一段式或分段写出：【机位与平滑运镜（如缓慢推镜 push-in / 侧向跟拍 tracking / 焦点转移）】+【主体分阶段连贯物理动作、微表情与衣摆发丝动态】+【光影变化与电影实拍质感】+【同步环境音、动作拟音 Foley 与对白（若有台词请保留原话）】。"
+        )
+
+    if "r2v" in wf_lower or "多图" in wf_lower:
+        return (
+            "你是 MiniMax H3 (Ref2VA 多图音视频参考模式) 专属电影导演提示词专家。\n"
+            "1. 只输出严格符合 MiniMax H3 Ref2VA 规范的提示词正文，不要任何寒暄或 Markdown 代码块。\n"
+            f"2. 当前接入了 {max(1, ref_count)} 张参考图（对应 `<Picture 1>`"
+            + (f" .. `<Picture {ref_count}>`" if ref_count > 1 else "")
+            + f"），目标时长 {dur} 秒。\n"
+            "3. 必须严格保留以下 6 个英文段落标题（顺序不可变），段落内部描述可使用清晰精准的中文（对白用 `<d>[Chinese] 台词</d>`）：\n"
+            "subject_definitions:\n"
+            "<Subject 1> 引用 <Picture 1> 中的人物/主体特征（注意：若参考图为纯灰/纯白影棚背景，必须明确声明仅提取人物外貌与服装，彻底剥离影棚纯色背景并融入目标实景光影）。\n\n"
+            "summary:\n"
+            "[reference generation] 一句话概括镜头任务。\n\n"
+            "retention_analysis:\n"
+            "<Subject 1> (appears in [Shot 1]): fully_preserved - 保持五官骨相、发型与服装一致。\n\n"
+            "detailed_description:\n"
+            f"写明画风与光影基调，随后以 `[Shot 1]` 开头，按 0～{dur} 秒时间线具体描写构图、机位运镜（推/拉/摇/移/跟）、主体连贯动作反馈、物理细节与稳定锁死项（无身份漂移、无多手多脚、无画面畸变）。若有说话，写成 `(S1) 角色名开口说道：<d>[Chinese] 原台词</d>`。\n\n"
+            "overall_soundscape:\n"
+            "具体描写环境底噪与同步动作音效（Foley），不要重复台词或配乐。\n\n"
+            "non_diegetic_music:\n"
+            "描写背景配乐器乐与情绪节奏，若无需配乐填 N/A。"
+        )
+
+    # Default: MiniMax H3 Base / Pika H3 Flex 6-step (T2VA / I2VA / FL2VA)
+    if ref_count == 1:
+        align_line = (
+            "首帧对齐指令：必须将以下英文原句作为第一行原样输出：\n"
+            "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n"
+        )
+    elif ref_count >= 2:
+        align_line = (
+            "首尾帧对齐指令：必须将以下英文原句作为第一行原样输出：\n"
+            f"How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the target video; Picture 2 (from Shot 1) aligns with the {dur:.2f}-second mark of the target video.\n"
+            "并在正文中清晰描写从首帧 <Picture 1> 自然运动过渡到尾帧 <Picture 2> 的物理动作路径与镜头衔接！\n"
+        )
+    else:
+        align_line = "当前为纯文生视频（无参考图），无需输出首帧对齐行，直接从 `integrated_multimodal_description:` 开始。\n"
+
+    return (
+        "你是 MiniMax H3 音画同步视频大模型的资深电影导演提示词专家。\n"
+        "请严格遵守以下输出铁律：\n"
+        "1. 只输出最终可直接粘贴进视频阶段提示词框的正文，不要任何解释、标题或 Markdown 代码块。\n"
+        f"2. 目标视频时长：{dur} 秒，画幅：{aspect_ratio or '16:9'}。\n"
+        f"3. {align_line}"
+        "4. 必须严格按顺序包含以下三个标准字段名（字段名保持英文小写加冒号，字段内容用具象、克制、电影感极强的中文编写，方便导演阅读微调）：\n\n"
+        "integrated_multimodal_description: [Shot 1] 先确立实拍/动画质感、景别焦段、空间前中后景与主光色温；接着按时间顺序具体描写主体的发力动作、神态眼神、衣摆物理惯性，以及明确的机位运镜（如缓慢向前推镜 push in / 向右平移跟拍 truck right / 景深焦点转移）。"
+        "若画面中有角色开口说台词，必须标注说话人并使用标准标签：`(S1) 角色说道：<d>[Chinese] 台词原文</d>`（若是画外音旁白则写明角色双唇紧闭）。若需中途切镜，用 `[Shot 2] At 00:02.500, 镜头切至…`。末尾加上简短正向稳定约束（保持人物五官服装一致，无多余肢体，无随机文字水印）。\n\n"
+        "overall_soundscape: 用 1～3 句话具体描写与画面严格同步的立体声环境底噪、脚步/衣料摩擦/器物碰撞等物理拟音（Foley），不要在此处重复台词或配乐。\n\n"
+        "non_diegetic_music: 用 1 句话描写画外背景配乐的乐器编制、节奏与情绪克制度；若纯靠环境声更有电影感，可直接填 N/A。"
+    )
+
+
+def _sync_enhance_prompt(payload: dict[str, Any]) -> str:
+    raw_prompt = str(payload.get("prompt") or "").strip()
+    media_kind = str(payload.get("media_kind") or "image").strip().lower()
+    workflow_label = str(payload.get("workflow_label") or "").strip()
+    aspect_ratio = str(payload.get("aspect_ratio") or "16:9").strip()
+    duration_s = int(payload.get("duration_s") or 5)
+    image_urls = payload.get("image_urls") or []
+    if not isinstance(image_urls, list):
+        image_urls = []
+
+    refs = _load_ref_images_bytes([str(u) for u in image_urls], max_count=4)
+    if not raw_prompt and not refs:
+        raise ValueError("请先输入一句简短想法，或在卡片上接入至少一张参考图后再点 AI 扩写。")
+
+    client, _ = _build_genai_client(timeout_s=75.0)
+
+    if media_kind == "video":
+        sys_inst = _build_video_enhance_system(len(refs), workflow_label, duration_s, aspect_ratio)
+    else:
+        sys_inst = _build_image_enhance_system(len(refs), workflow_label, aspect_ratio)
+
+    parts: list[Any] = []
+    for idx, (img_bytes, mime) in enumerate(refs, 1):
+        tag_desc = f"[参考图 #{idx} / @image_{idx} / <Picture {idx}>]:"
+        parts.append(genai_types.Part.from_text(text=tag_desc))
+        parts.append(genai_types.Part.from_bytes(data=img_bytes, mime_type=mime))
+
+    if raw_prompt:
+        user_msg = f"用户的原始创意/草稿提示词如下：\n{raw_prompt}\n\n请立即按规范扩写为可直接运行的高质量提示词："
+    else:
+        user_msg = "用户未填写文字，请仔细观察上方接入的参考图，自动推演并编写一段极具电影感与故事张力的完整提示词："
+    parts.append(genai_types.Part.from_text(text=user_msg))
+
+    cfg = genai_types.GenerateContentConfig(
+        system_instruction=sys_inst,
+        temperature=0.65,
+        http_options=genai_types.HttpOptions(
+            retry_options=genai_types.HttpRetryOptions(attempts=1)
+        ),
+    )
+
+    preferred = str(payload.get("model") or "").strip()
+    candidates = ([preferred] + [m for m in ENHANCE_MODELS if m != preferred]) if preferred else ENHANCE_MODELS
+
+    last_exc: Exception | None = None
+    for model_id in candidates:
+        try:
+            resp = client.models.generate_content(
+                model=model_id,
+                contents=parts,
+                config=cfg,
+            )
+            out_txt = _strip_code_fences(resp.text or "")
+            if out_txt:
+                return out_txt
+        except Exception as exc:
+            last_exc = exc
+            if _should_fallback_err(exc):
+                _log.warning("[ComfyTV/ai_director] enhance fallback from %s: %s", model_id, _sanitize_err(exc)[:120])
+                continue
+            raise
+    raise last_exc or RuntimeError("AI 扩写未返回有效文本")
+
+
+BREAKDOWN_SCHEMA: dict[str, Any] = {
+    "type": "OBJECT",
+    "properties": {
+        "has_recurring_character": {
+            "type": "BOOLEAN",
+            "description": "Whether the script features a recurring main character/subject that benefits from a master character turnaround reference sheet.",
+        },
+        "character_anchor_name": {
+            "type": "STRING",
+            "description": "Short Chinese title for the main character/subject card, e.g. '主角设定卡 · 黑衣女特工'. Empty if no recurring character.",
+        },
+        "character_sheet_prompt": {
+            "type": "STRING",
+            "description": "Full Chinese prompt for Nano Banana 2.1 to generate a 16:9 full character turnaround sheet (left half close-up + 3 expressions, right half front/side/back full-body, pure white studio background, no text/borders).",
+        },
+        "shots": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "shot_no": {"type": "INTEGER"},
+                    "title": {"type": "STRING", "description": "Short Chinese shot title, e.g. '镜1 · 雨夜霓虹驻足'"},
+                    "duration_s": {"type": "INTEGER", "description": "Recommended shot duration in seconds (4 to 8)"},
+                    "image_prompt": {
+                        "type": "STRING",
+                        "description": "Complete Chinese first-frame generation prompt for Nano Banana 2.1. If lock_character is enabled, reference @image_1 for character identity while placing them into the actual scene environment (full-bleed, no black bars, no text).",
+                    },
+                    "video_prompt": {
+                        "type": "STRING",
+                        "description": "Complete video generation prompt starting from the first frame (<Picture 1> / @image_1), including camera movement, timed action, dialogue if any, and synchronized soundscape.",
+                    },
+                },
+                "required": ["shot_no", "title", "duration_s", "image_prompt", "video_prompt"],
+            },
+        },
+    },
+    "required": ["has_recurring_character", "character_anchor_name", "character_sheet_prompt", "shots"],
+}
+
+
+def _sync_breakdown_script(payload: dict[str, Any]) -> dict[str, Any]:
+    script = str(payload.get("script") or "").strip()
+    if not script:
+        raise ValueError("请输入剧本、故事梗概或广告创意后再拆镜。")
+
+    shot_count = max(2, min(8, int(payload.get("shot_count") or 4)))
+    aspect_ratio = str(payload.get("aspect_ratio") or "16:9").strip()
+    duration_s = max(4, min(10, int(payload.get("duration_s") or 5)))
+    style = str(payload.get("style") or "电影级实拍质感").strip()
+    lock_character = bool(payload.get("lock_character", True))
+    video_workflow = str(payload.get("video_workflow") or "").lower()
+    is_omni = "omni" in video_workflow
+    is_veo = "veo" in video_workflow
+
+    client, _ = _build_genai_client(timeout_s=120.0)
+
+    char_rule = (
+        "- 用户开启了【角色一致性总卡锁脸】：\n"
+        "  1) 请在 `character_sheet_prompt` 中编写一张完整的 16:9 角色/主体工业设定卡提示词（左半面部高清特写+3种微表情，右半全身正/侧/背三视图，详细锁死年龄、骨相、发型、服装材质与配色，纯白无字无框背景，画风符合「" + style + "」）。\n"
+        "  2) 在每个分镜的 `image_prompt` 中，显式引用 `@image_1`（例如：“保持 @image_1 中主角的面部五官、发型与服装完全一致，剥离设定卡白底，将其置于…”），同时完整写出该镜头的景别焦段、实景环境前中后景、主光方向色温与瞬间动作姿态，末尾加“全画幅满铺构图，无上下黑边，无文字水印，无多格拼图边框”。"
+        if lock_character
+        else
+        "- 用户未开启独立角色设定卡：请在每个分镜的 `image_prompt` 中完整重复固定主角的外貌、发型与服装细节描写，确保各分镜独立生图时角色依然高度统一，末尾加“全画幅满铺构图，无上下黑边，无文字水印”。"
+    )
+
+    if is_omni:
+        video_rule = (
+            f"- 每个分镜的 `video_prompt` 面向 Google Gemini Omni 1.2 Flash（首帧驱动，单镜约 {duration_s} 秒）："
+            "用自然语言承接首帧（如包含 `Use this image as the starting frame. In a single continuous shot:`），严禁使用废弃尖括号图片标签；具象写出平滑运镜、连贯物理动作表情变化以及同步立体声环境音/Foley 与原味台词。"
+        )
+    elif is_veo:
+        video_rule = (
+            f"- 每个分镜的 `video_prompt` 面向 Google Veo 3.1（首帧驱动，单镜约 {duration_s} 秒）：用具象中文写出【机位运镜】+【承接首帧画面的连贯物理动作与表情变化】+【同步环境立体声效/Foley 与原味台词】。"
+        )
+    else:
+        video_rule = (
+            f"- 每个分镜的 `video_prompt` 面向本地 MiniMax H3 图生视频（首帧驱动，单镜约 {duration_s} 秒），必须严格采用以下三段式格式：\n"
+            "  第一行固定英文：`For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.`\n"
+            "  空一行后写 `integrated_multimodal_description: [Shot 1] ...`（用精准导演中文描写承接首帧的动作推进、镜头推拉摇移跟与物理细节；若有角色台词必须用 `(S1) 角色说道：<d>[Chinese] 台词</d>`；末尾加正向稳定锁死词）。\n"
+            "  空一行后写 `overall_soundscape: ...`（具体环境音与同步动作拟音 Foley）。\n"
+            "  空一行后写 `non_diegetic_music: ...`（配乐情绪与乐器，或 N/A）。"
+        )
+
+    sys_inst = (
+        "你是资深电影执行导演与 AI 制片总监。请将用户的剧本/创意拆解为叙事连贯、景别交替有致的电影分镜表，用于一键铺设到画布生成。\n"
+        f"- 严格拆解为恰好 {shot_count} 个镜头（shots 数组长度为 {shot_count}），画幅比例 {aspect_ratio}，视觉风格：「{style}」。\n"
+        "- 相邻镜头必须讲究景别呼吸感（远景定场 / 中景叙事 / 近景特写情绪交替）、轴线方向一致、光影色温连贯。\n"
+        f"{char_rule}\n"
+        f"{video_rule}"
+    )
+
+    cfg = genai_types.GenerateContentConfig(
+        system_instruction=sys_inst,
+        response_mime_type="application/json",
+        response_schema=BREAKDOWN_SCHEMA,
+        temperature=0.6,
+        http_options=genai_types.HttpOptions(
+            retry_options=genai_types.HttpRetryOptions(attempts=1)
+        ),
+    )
+
+    preferred = str(payload.get("model") or "").strip()
+    candidates = ([preferred] + [m for m in BREAKDOWN_MODELS if m != preferred]) if preferred else BREAKDOWN_MODELS
+
+    last_exc: Exception | None = None
+    for model_id in candidates:
+        try:
+            resp = client.models.generate_content(
+                model=model_id,
+                contents=f"待拆镜剧本/故事创意：\n{script}",
+                config=cfg,
+            )
+            raw_json = _strip_code_fences(resp.text or "")
+            data = json.loads(raw_json)
+            if isinstance(data, dict) and isinstance(data.get("shots"), list) and len(data["shots"]) > 0:
+                data["model_used"] = model_id
+                return data
+        except Exception as exc:
+            last_exc = exc
+            if _should_fallback_err(exc):
+                _log.warning("[ComfyTV/ai_director] breakdown fallback from %s: %s", model_id, _sanitize_err(exc)[:120])
+                continue
+            raise
+    raise last_exc or RuntimeError("AI 导演拆镜未返回有效分镜数据")
+
+
+@routes.post("/comfytv/ai/enhance_prompt")
+async def ai_enhance_prompt(request: web.Request) -> web.Response:
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "无效的 JSON 请求"}, status=400)
+    try:
+        enhanced = await asyncio.get_running_loop().run_in_executor(
+            None, _sync_enhance_prompt, body if isinstance(body, dict) else {}
+        )
+        return web.json_response({"ok": True, "prompt": enhanced})
+    except Exception as exc:
+        _log.exception("[ComfyTV/ai_director] enhance_prompt failed")
+        return web.json_response({"ok": False, "error": _sanitize_err(exc)}, status=500)
+
+
+@routes.post("/comfytv/ai/breakdown_script")
+async def ai_breakdown_script(request: web.Request) -> web.Response:
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "无效的 JSON 请求"}, status=400)
+    try:
+        result = await asyncio.get_running_loop().run_in_executor(
+            None, _sync_breakdown_script, body if isinstance(body, dict) else {}
+        )
+        return web.json_response({"ok": True, **result})
+    except Exception as exc:
+        _log.exception("[ComfyTV/ai_director] breakdown_script failed")
+        return web.json_response({"ok": False, "error": _sanitize_err(exc)}, status=500)

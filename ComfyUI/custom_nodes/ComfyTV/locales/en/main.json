@@ -1,0 +1,3225 @@
+{
+  "pentradoActions": {
+    "capture": "Capture",
+    "captureHint": "Composite the layers and send to the node output",
+    "saveToLibraryHint": "Export as PSD to the asset library"
+  },
+  "dialog": {
+    "confirm": "OK",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "v2": {
+    "meta": {
+      "fps": "{n} fps",
+      "silent": "no audio",
+      "mono": "mono",
+      "stereo": "stereo",
+      "channels": "{n} ch",
+      "frames": "{n} frames",
+      "genTime": "Generated in {t}"
+    },
+    "genopt": {
+      "resolution": "Resolution",
+      "ratio": "Aspect ratio",
+      "count": "Count",
+      "autoRatio": "Auto"
+    },
+    "panelCollapse": "Collapse the panel — keeps a one-line summary and Run",
+    "panelExpand": "Expand the panel",
+    "imageStageTitle": "Image · ImageStage",
+    "pickerTitle": "Pick · Image Picker",
+    "cropTitle": "Crop · Edit",
+    "ed": {
+      "rotate": "Rotate · Edit",
+      "mirror": "Mirror · Edit",
+      "grade": "Color Grade · Edit",
+      "compare": "Compare · Edit",
+      "gridSplit": "Grid Split · Edit",
+      "imageConcat": "Image Concat · Edit",
+      "wired": "wired",
+      "empty": "empty"
+    },
+    "stageHint": "Connect references, press ↑ to generate",
+    "pickerHint": "Connect an upstream batch, click to pick",
+    "pickerGridView": "Grid view",
+    "pickerSingleView": "Single view",
+    "cropHint": "Connect an upstream image to start cropping",
+    "batchCount": "{n}",
+    "batchPos": "{i}/{n}",
+    "refsCount": "{n} refs",
+    "poolCount": "{n} in pool",
+    "clear": "Clear",
+    "linkWorkflow": "Link workflow",
+    "videoColorTitle": "Color · Video FX",
+    "videoCurvesTitle": "Curves · Video FX",
+    "fxChainTitle": "FX Chain · Render",
+    "renderChain": "Render chain",
+    "outputLabel": "Output",
+    "livePreview": "Live",
+    "fxChainHint": "Connect an upstream video to preview the chain",
+    "scene3dTitle": "3D Scene · Editor",
+    "relightTitle": "Relight · Light ball",
+    "applying": "Applying…",
+    "appliedLive": "Applied · live downstream",
+    "dragToApply": "Drag the box to apply",
+    "loaderHint": "Drop a file here, or click to upload",
+    "loaderEmpty": "Nothing loaded",
+    "assetLoaderHint": "Click to pick from the asset library",
+    "assetLoaderEmpty": "No asset selected",
+    "params": "Params",
+    "generatorHint": "Press ↑ to generate",
+    "livePreviewLocalOnly": "Sampling preview is only available for local runs",
+    "change": "Change",
+    "upload": "Upload",
+    "renameHint": "Double-click to rename",
+    "removeItem": "Remove",
+    "moreActions": "More",
+    "fx": {
+      "lut": "LUT · Grade",
+      "selectiveColor": "Selective Color · Grade",
+      "cdl": "CDL · Grade",
+      "histogramEq": "Histogram EQ · Grade",
+      "awb": "Auto White Balance · Grade",
+      "pseudocolor": "Pseudocolor · Grade",
+      "hueCorrect": "Hue Correct · Grade",
+      "select0r": "Select0r · Grade",
+      "keyer": "Keyer · Key",
+      "pik": "PIK · Key",
+      "despill": "Despill · Key",
+      "colorSuppress": "Color Suppress · Key",
+      "matteMorph": "Matte Morph · Key",
+      "shapeMask": "Shape Mask · Key",
+      "lensDistort": "Lens Distort · Optics",
+      "chromaticAberration": "Chromatic Aberration · Optics",
+      "lensFlare": "Lens Flare · Optics",
+      "glow": "Glow · Optics",
+      "godRays": "God Rays · Optics",
+      "blurSharpen": "Blur & Sharpen · Restore",
+      "denoise": "Denoise · Restore",
+      "deinterlace": "Deinterlace · Restore",
+      "posterize": "Posterize · Look",
+      "oldFilm": "Old Film · Look",
+      "artFx": "Art FX · Look",
+      "glitch": "Glitch · Look",
+      "kaleidoscope": "Kaleidoscope · Look",
+      "waveWarp": "Wave Warp · Look",
+      "strobe": "Strobe · Look",
+      "feedback": "Feedback · Look",
+      "regrain": "Regrain · Look",
+      "stylize": "Quick Looks · Look",
+      "chromaShift": "Chroma Shift · Look",
+      "transform": "Transform · Geo",
+      "video360": "360 Video · Geo",
+      "card3d": "Card 3D · Geo",
+      "particles": "Particles · FX",
+      "water": "Water · FX",
+      "lightGraffiti": "Light Graffiti · FX",
+      "trim": "Trim · Cut",
+      "vcrop": "Crop · Cut",
+      "vsplit": "Split · Cut",
+      "concat": "Concat · Cut",
+      "speed": "Speed · Cut",
+      "rotate": "Rotate & Flip · Cut",
+      "volume": "Volume · Cut",
+      "muxAudio": "Mux Audio · Cut",
+      "resize": "Resize · Cut",
+      "frames": "Frames · Cut",
+      "extractFrame": "Extract Frame · Cut",
+      "timeRemap": "Time Remap · Cut",
+      "sequence": "Sequence · Cut",
+      "sceneDetect": "Scene Detect · Cut",
+      "chromaKey": "Chroma Key · Comp",
+      "composite": "Composite · Comp",
+      "cornerPin": "Corner Pin · Comp",
+      "rotoMask": "Roto Mask · Comp",
+      "keyMix": "Key Mix · Comp",
+      "matteMonitor": "Matte Monitor · Comp",
+      "maskPropagate": "Mask Propagate · Comp",
+      "paintStroke": "Paint Stroke · Comp",
+      "stmap": "STMap · Comp",
+      "stmapGen": "STMap Gen · Comp",
+      "zDefocus": "Z Defocus · Comp",
+      "frameBlend": "Frame Blend · Comp",
+      "transition": "Transition · Blend",
+      "lumaWipe": "Luma Wipe · Blend",
+      "stabilize": "Stabilize · Restore",
+      "stabilizePro": "Stabilize Pro · Restore",
+      "stabilize360": "360 Stabilize · Restore",
+      "interpolate": "Interpolate · Restore",
+      "faceBlur": "Face Blur · Restore",
+      "spotRemover": "Spot Remover · Restore",
+      "scopes": "Scopes · Monitor",
+      "contactSheet": "Contact Sheet · Monitor",
+      "audioMeter": "Audio Meter · Monitor",
+      "title": "Title · Text",
+      "subtitle": "Subtitle · Text",
+      "annotate": "Annotate · Text",
+      "kenBurns": "Ken Burns · FX",
+      "slitScan": "Slit Scan · FX"
+    },
+    "rich": {
+      "score": "Score · Music",
+      "scoreEditor": "Score Editor · Music",
+      "midiEditor": "MIDI Editor · Music",
+      "expression": "Expression · Anim",
+      "motionTrack": "Motion Track · Anim",
+      "pattern": "Pattern · Gen",
+      "panorama": "Panorama · 360",
+      "panoView": "Current View · 360",
+      "panoMulti": "Multi View · 360",
+      "storyboard": "Storyboard · Story",
+      "storyboardEditor": "Storyboard Studio · Story",
+      "layerEditor": "Layer Editor · Image",
+      "material": "Material · 3D",
+      "modelLoader": "Load Model · 3D",
+      "meshPrimitive": "Primitive · 3D",
+      "meshOp": "Mesh Ops · 3D",
+      "meshBake": "Bake Maps · 3D",
+      "meshBoolean": "Boolean · 3D",
+      "lineArt": "Line Art · Image",
+      "poster": "Poster · Image",
+      "splitPart": "Split Parts · Image",
+      "erase": "Erase · Paint",
+      "inpaint": "Inpaint · Paint",
+      "outpaint": "Outpaint · Paint",
+      "multiangle": "Multi-angle · Image",
+      "director": "Director · Cut"
+    },
+    "afx": {
+      "dynamics": "Compressor · Dyn",
+      "loudness": "Loudness · Dyn",
+      "duck": "Ducking · Dyn",
+      "eq": "EQ · Tone",
+      "saturate": "Saturate · Tone",
+      "modulation": "Modulation · Tone",
+      "echo": "Echo · Tone",
+      "stereo": "Stereo Field · Tone",
+      "timePitch": "Time & Pitch · Tone",
+      "denoise": "Denoise · Restore",
+      "noiseReduction": "Spectral Gate · Restore",
+      "repair": "Repair · Restore",
+      "convolve": "Convolve IR · Space",
+      "deconvolve": "Deconvolve · Space",
+      "museReverb": "Reverb · Space",
+      "mix": "Mixer · Mix",
+      "crossfade": "Crossfade · Mix",
+      "stemSplit": "Stem Split · Mix",
+      "demuxAudio": "Audio Track · Mix",
+      "demuxVideo": "Silent Video · Mix",
+      "clip": "Trim · Cut",
+      "split": "Split · Cut",
+      "analyze": "Analyze · Meter",
+      "mir": "Music Info · Meter",
+      "visualize": "Visualize · Meter",
+      "segmentExport": "Segments · Meter",
+      "reactive": "Reactive Keys · Meter",
+      "sweep": "Sweep · Synth",
+      "sf2": "SoundFont · Synth",
+      "clickTrack": "Click Track · Synth",
+      "chordAccomp": "Chords · Synth",
+      "scoreToMidi": "Score Player · Synth",
+      "demuxAudioHint": "Extract the audio track from the video",
+      "demuxVideoHint": "Strip the audio, keep the picture"
+    },
+    "customParams": {
+      "title": "Workflow params",
+      "add": "Add",
+      "addHint": "Attach a parameter exposed by the bound workflow",
+      "remove": "Remove parameter"
+    },
+    "custom": {
+      "title": "Custom Stage",
+      "expose": "Expose I/O",
+      "hint": "Pick a workflow, then choose which of its inputs and outputs this card exposes",
+      "noWorkflow": "Pick a workflow first",
+      "inputs": "Inputs",
+      "outputs": "Outputs",
+      "exposed": "Exposed",
+      "search": "Search nodes…",
+      "noCandidates": "This workflow has no exposable {what}",
+      "linked": "Wired",
+      "unlinked": "Not wired",
+      "required": "Required",
+      "optional": "Optional",
+      "label": "Label",
+      "batch": "Batch",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "loadFailed": "Could not load workflow: {detail}",
+      "saveFailed": "Save failed: {detail}",
+      "needsOutput": "Pick at least one output",
+      "kinds": {
+        "image": "image",
+        "images": "image batch",
+        "video": "video",
+        "audio": "audio",
+        "model": "3D model",
+        "text": "text",
+        "param": "param"
+      },
+      "summary": "{inputs} inputs · {outputs} outputs",
+      "moveUp": "Move up",
+      "asPrompt": "Feed from the card's main prompt ({'@'} references work there)",
+      "viaRef": "From asset reference",
+      "saveAs": "Save as…",
+      "saveAsHint": "Save these choices as a separate configuration of the same workflow",
+      "saveAsPrompt": "Name of the new configuration",
+      "asRandom": "Draw a fresh random value on every run (seed)",
+      "randomEachRun": "random on every run",
+      "moveDown": "Move down"
+    },
+    "ctl": {
+      "duration": "Duration (s)",
+      "generateAudio": "Generate audio",
+      "lyrics": "Lyrics",
+      "bpm": "BPM",
+      "timeSignature": "Time signature",
+      "keyScale": "Key",
+      "language": "Language",
+      "voice": "Voice",
+      "speed": "Speed",
+      "referenceText": "Reference transcript",
+      "variantCount": "Variant count"
+    },
+    "toolbar": {
+      "hd": "HD",
+      "expand": "Expand",
+      "angles": "Angles",
+      "relight": "Relight",
+      "redraw": "Redraw",
+      "erase": "Erase",
+      "cutout": "Cutout",
+      "grid": "Grid split",
+      "panorama": "Panorama",
+      "crop": "Crop",
+      "download": "Download",
+      "toVideo": "To Video",
+      "toVideoTip": "Spawn a Video Stage wired from this image (defaults to Pika H3 6-step FLF2V)",
+      "tailFrame": "Next Frame",
+      "tailFrameTip": "Spawn a Nano Banana 2.1 Image Stage wired from this image to predict the frame 5s later",
+      "charSheet": "Char Sheet",
+      "charSheetTip": "Extract a 16:9 full character turnaround & expression sheet from this image",
+      "extendImage": "End→Edit",
+      "extendImageTip": "Extract the last frame into a Nano Banana 2.1 Image Stage to refine before shooting the next clip"
+    }
+  },
+  "workflow": {
+    "uploadButton": "⬆ Upload workflow",
+    "imported": "Imported \"{label}\"",
+    "importFailed": "Workflow import failed",
+    "notJson": "That file isn't valid JSON",
+    "linkButton": "🔗 Link workflow"
+  },
+  "stage": {
+    "run": "Run",
+    "rerun": "Re-run",
+    "running": "Running…",
+    "cancel": "Cancel",
+    "preparingWorkflow": "Preparing workflow…",
+    "noWorkflowShort": "No workflow installed — use Upload / Link",
+    "noWorkflowInstalled": "No {kind} workflow is installed — import one with the card's Upload / Link buttons, or under ComfyTV → Stages in the sidebar.",
+    "promptNotBound": "\"{label}\" has no input bound to Stage prompt, so the card's prompt is ignored. In ComfyTV → Workflow, bind your prompt node's text to \"Stage prompt\".",
+    "outputDurationHint": "Generation time",
+    "section": {
+      "context": "Context",
+      "pool": "Pool",
+      "output": "Output ({type})",
+      "actions": "Actions"
+    },
+    "pool": {
+      "clear": "Clear",
+      "clearHint": "Empty the picker pool and reset the selection",
+      "confirmClear": "Clear pool?",
+      "confirm": "Yes",
+      "cancel": "No",
+      "modeAppend": "Mode: Append",
+      "modeReplace": "Mode: Replace",
+      "modeHint": "How new run results enter the pool (click to switch). Append: keep existing items and add new ones on top. Replace: keep only the latest batch. Identical images are kept once — the pool dedupes by image."
+    },
+    "empty": {
+      "no_output": "no output yet",
+      "generating": "generating…",
+      "pending_upstream": "upstream pending",
+      "unsupported_type": "unsupported type {type}"
+    },
+    "source": {
+      "upstream": "← upstream",
+      "pending": "… waiting"
+    },
+    "disconnect": "Disconnect",
+    "starting": "starting…",
+    "runByKind": {
+      "text": "Generate Text",
+      "image": "Generate Image",
+      "image-batch": "Generate Images",
+      "video": "Generate Video",
+      "audio": "Generate Audio",
+      "panorama": "Generate Panorama",
+      "storyboard": "Generate Storyboard",
+      "model": "Generate 3D Model",
+      "material": "Generate Material"
+    },
+    "action": {
+      "viewFull": "View full size",
+      "download": "Download",
+      "copyText": "Copy text",
+      "editText": "Edit text (downstream stages use it on their next run)",
+      "restoreText": "Restore the generated text",
+      "textEdited": "Edited",
+      "editTextFailed": "Could not save the text",
+      "saveTextAsset": "Save to asset library",
+      "renderMarkdown": "Render as Markdown",
+      "showRawText": "Show raw text",
+      "addTag": "Save to library / tag",
+      "removeFromPicker": "Remove from picker",
+      "close": "Close",
+      "loadAsset": "Load as asset node",
+      "prev": "Previous",
+      "next": "Next",
+      "pick": "Select this track"
+    },
+    "preparingWorkflowDetail": "Hang on — converting workflow to api JSON. Try Run again in a moment."
+  },
+  "error": {
+    "dismiss": "Dismiss",
+    "cancelled": "Cancelled",
+    "upstreamNotReady": "Upstream not ready",
+    "upstreamNotReadyDetail": "Upstream not ready: {list}. Run those stage(s) first so they produce a snapshot, then Run this stage again.",
+    "refMissing": "Reference no longer available",
+    "refMissingDetail": "{list}: the asset was removed from the library or its file is gone. Remove it from the reference strip and add it again, then Run.",
+    "droppedFromQueue": "Removed from the queue before it ran — the queue was cleared or the prompt was deleted.",
+    "workerDied": "Backend stopped without sending a result. The prompt worker likely died (CUDA OOM during cleanup is the usual cause). Restart ComfyUI to recover."
+  },
+  "eagle": {
+    "title": "Eagle Library",
+    "refresh": "Refresh",
+    "search": "Search name or tags…",
+    "loading": "Loading…",
+    "empty": "No items",
+    "loadMore": "Load more",
+    "disabledHint": "Eagle integration is disabled. Turn on “Enable Eagle integration” in Settings and pin the ComfyTV .library path.",
+    "pendingBanner": "{n} item(s) queued for Eagle (waiting for the pinned library to open)",
+    "flushNow": "Send now",
+    "flushing": "Sending…",
+    "mode": {
+      "api": "Online",
+      "disk": "Read-only",
+      "offline": "Offline",
+      "disabled": "Disabled"
+    },
+    "hint": {
+      "disk": "Eagle is closed or has another library open: reading the library from disk (read-only). Sends are queued and flushed automatically once the pinned library opens.",
+      "offline": "Eagle unreachable: the app is not running and the pinned library path does not exist. Check the library path in Settings."
+    },
+    "folder": {
+      "all": "All folders"
+    },
+    "ai": {
+      "label": "AI",
+      "tooltip": "AI semantic search (needs Eagle's AI Search plugin): search by meaning, not by name"
+    },
+    "similar": {
+      "action": "Find similar",
+      "banner": "Items similar to “{name}”",
+      "clear": "Clear",
+      "failed": "Similar search failed"
+    },
+    "import": {
+      "action": "Import into Assets",
+      "done": "Imported “{name}”",
+      "existed": "“{name}” is already in Assets",
+      "failed": "Import failed"
+    },
+    "send": {
+      "action": "Send to Eagle",
+      "sent": "Sent to Eagle: {name}",
+      "queued": "Eagle not ready — queued ({n} pending)",
+      "failed": "Send failed"
+    },
+    "flush": {
+      "done": "Flushed {n} item(s) to Eagle",
+      "failed": "{n} item(s) failed to flush"
+    }
+  },
+  "sidebar": {
+    "tab": {
+      "workflow": "Workflow",
+      "assets": "Assets",
+      "eagle": "Eagle",
+      "entries": "Entries",
+      "params": "Stages",
+      "presets": "Presets",
+      "resources": "Resources",
+      "servers": "Servers",
+      "collab": "Collab",
+      "settings": "Settings"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "hint": "Defaults come from comfytv.properties in the ComfyTV directory. Values saved here are stored in the database and take precedence.",
+    "modelRoutes": {
+      "desktop-account": "Desktop account",
+      "api-key": "API key"
+    },
+    "loading": "Loading…",
+    "save": "Save",
+    "saving": "Saving…",
+    "search": "Search settings…",
+    "noMatch": "No settings match",
+    "experimental": "Experimental",
+    "reset": "Reset to default",
+    "on": "On",
+    "off": "Off",
+    "status": {
+      "checking": "Checking…",
+      "online": "Connected",
+      "offline": "Offline"
+    },
+    "blender": {
+      "section": "Blender bridge"
+    },
+    "general": {
+      "section": "General"
+    },
+    "backup": {
+      "section": "Database backup",
+      "now": "Back up now",
+      "running": "Backing up…",
+      "ok": "Backup written to {path}",
+      "failed": "Backup failed: {error}"
+    },
+    "fields": {
+      "enable-v2": {
+        "label": "Enable ComfyTV V2 nodes",
+        "desc": "EXPERIMENTAL — expect rough edges. Renders migrated stages with the new content-first V2 shells. Requires ComfyUI's own Node 2.0 (Vue nodes) setting to be enabled first. Refresh the page after changing."
+      },
+      "v2-lod-scale": {
+        "label": "Poster mode below zoom",
+        "desc": "Below this canvas zoom, V2 cards collapse to a thumbnail with a play/open button; panels come back once you zoom in past it again.",
+        "options": {
+          "30": "30%",
+          "42": "42%",
+          "50": "50%",
+          "60": "60%"
+        }
+      },
+      "v2-lod-fill": {
+        "label": "Poster backdrop",
+        "desc": "What fills the card around a letterboxed thumbnail: the checkerboard used by image previews, or a dimmed copy of the same picture stretched to fill.",
+        "options": {
+          "checker": "Checkerboard",
+          "image": "Same picture, dimmed"
+        }
+      },
+      "auto-picker": {
+        "label": "Auto-attach picker on run",
+        "desc": "When an Image, Image Edit or Video stage runs with nothing connected to its output, add a Picker stage after it automatically."
+      },
+      "drop-files-as-loaders": {
+        "label": "Drop media files as asset loaders",
+        "desc": "Images, videos and audio dropped onto empty canvas are imported into the asset library and placed as ComfyTV asset loader nodes, instead of ComfyUI loading them (a PNG no longer opens the workflow saved in it). Drops onto a node and other files are left to ComfyUI."
+      },
+      "enable-db-backup": {
+        "label": "Automatic backup on startup",
+        "desc": "Back up the ComfyTV data directory (database + workflows) every time the server starts, before any migration runs."
+      },
+      "db-backup-max-count": {
+        "label": "Max backups to keep",
+        "desc": "When the number of snapshots exceeds this, the oldest ones are deleted."
+      },
+      "db-backup-path": {
+        "label": "Backup location",
+        "desc": "Leave empty to use the db-backup folder inside the ComfyTV directory. Snapshots are timestamped folders like 20260805-093000/comfytv.",
+        "placeholder": "e.g. D:\\backups\\comfytv"
+      },
+      "enable-mcp": {
+        "label": "Enable MCP server",
+        "desc": "Expose the ComfyTV MCP endpoint (/comfytv/mcp) so agents can read and drive the canvas. Off by default."
+      },
+      "enable-bot": {
+        "label": "Enable ComfyTV Bot",
+        "desc": "Show the embedded bot sidebar and its chat API. Requires the MCP server to be enabled."
+      },
+      "bot-model-claude-code": {
+        "label": "Claude Code model",
+        "desc": "Model passed to claude --model for bot turns. Accepts an alias (sonnet, opus, haiku) or a full model id. Blank = the CLI's own default.",
+        "placeholder": "CLI default"
+      },
+      "bot-model-codex": {
+        "label": "Codex model",
+        "desc": "Model passed to codex -m for bot turns. Blank = the CLI's own default.",
+        "placeholder": "CLI default"
+      },
+      "bot-model-qwen-code": {
+        "label": "Qwen Code model",
+        "desc": "Model passed to qwen -m for bot turns. Blank = the model selected in qwen's own settings.",
+        "placeholder": "CLI default"
+      },
+      "bot-model-local-llm": {
+        "label": "Local LLM model",
+        "desc": "Model id on the local endpoint. Blank = the first model the endpoint reports.",
+        "placeholder": "first available"
+      },
+      "bot-model-comfyui-llm": {
+        "label": "ComfyUI LLM model",
+        "desc": "EXPERIMENTAL — a toy provider, not meant for real use; pick Local LLM or one of the CLI providers instead. Text-encoder checkpoint from models/text_encoders used for bot turns (Qwen3 or Gemma family). Blank = the first generation-capable checkpoint found. Runs inside ComfyUI itself — no external server needed.",
+        "placeholder": "first available"
+      },
+      "bot-comfyui-llm-thinking": {
+        "label": "ComfyUI LLM thinking",
+        "desc": "EXPERIMENTAL — only affects the toy ComfyUI LLM provider. Let Qwen3 models reason in a hidden <think> block before answering. Noticeably smarter tool use, at the cost of extra generation time per turn."
+      },
+      "bot-local-llm-url": {
+        "label": "Local LLM endpoint",
+        "desc": "OpenAI-compatible base URL of a local model server (LM Studio, llama.cpp llama-server, vLLM, Ollama…). The Local LLM provider stays unavailable until this is set. Keyless local endpoints only — no API keys are ever stored.",
+        "placeholder": "http://127.0.0.1:1234/v1"
+      },
+      "bot-enable-comfy-mcp": {
+        "label": "Mount comfy-mcp",
+        "desc": "Also mount the official comfy-mcp server (read-only tool set: node catalog, workflow validation, model/template search) in bot sessions. Claude Code and Qwen Code only — Codex, DeepSeek Harness, Local LLM and ComfyUI LLM stay comfytv-only."
+      },
+      "bot-comfy-mcp-command": {
+        "label": "comfy-mcp command",
+        "desc": "Command that launches the comfy-mcp stdio server. Blank = find comfy-mcp on PATH.",
+        "placeholder": "comfy-mcp"
+      },
+      "bot-always-allow-runs": {
+        "label": "Always allow bot runs",
+        "desc": "Run stages immediately without an approval card (the default). Disable this to let chats switched to Ask mode pause for your approval before each run."
+      },
+      "bot-model-deepseek-harness": {
+        "label": "DeepSeek Harness model",
+        "desc": "The model also picks who pays: the desktop account or the API key. Blank = the first desktop-account model; it never falls back to the API key.",
+        "placeholder": "Desktop account default"
+      },
+      "bot-hermes-ssh-host": {
+        "label": "Hermes SSH host",
+        "desc": "Run Hermes on another machine over SSH (a host alias or user@host; key login only). ComfyTV opens a reverse tunnel so Hermes can reach this canvas. Blank = run the local hermes command.",
+        "placeholder": "spark"
+      },
+      "bot-hermes-profile": {
+        "label": "Hermes profile",
+        "desc": "The Hermes profile ComfyTV runs (hermes -p <name>). Use a profile made for ComfyTV, with no sudo password and a docker terminal backend — see the bot docs. Blank = Hermes's default profile.",
+        "placeholder": "comfytv"
+      },
+      "bot-model-hermes": {
+        "label": "Hermes model",
+        "desc": "Blank = the model configured in Hermes itself.",
+        "placeholder": "Hermes default"
+      },
+      "bot-model-codebuddy": {
+        "label": "CodeBuddy model",
+        "desc": "Blank = the model selected in CodeBuddy itself. The list appears after the first chat turn.",
+        "placeholder": "CodeBuddy default"
+      },
+      "bot-model-opencode": {
+        "label": "OpenCode model",
+        "desc": "Blank = the model selected in OpenCode itself. The menu lists the models of every provider connected in OpenCode.",
+        "placeholder": "OpenCode default"
+      },
+      "bot-model-antigravity": {
+        "label": "Antigravity model",
+        "desc": "Blank = the default model of your Antigravity account. The menu lists the account's models, each with its reasoning level.",
+        "placeholder": "Antigravity default"
+      },
+      "enable-skills": {
+        "label": "Enable Agent Skills",
+        "desc": "Serve installed skills to agents over MCP (skill tool + prompts) and to the embedded bot."
+      },
+      "enable-collab": {
+        "label": "Enable collaboration",
+        "desc": "EXPERIMENTAL — do not rely on this in production. Real-time multi-user presence and co-editing over the local network. When off, no collaboration code runs at all (no session, no websocket, no UI). Reload open pages after changing this."
+      },
+      "enable-eagle": {
+        "label": "Enable Eagle integration",
+        "desc": "Connect the local Eagle (eagle.cool) library to ComfyTV: an Eagle panel appears in the sidebar and assets can be sent to Eagle. Requires the Eagle desktop app."
+      },
+      "eagle-api-url": {
+        "label": "Eagle API URL",
+        "desc": "Address of Eagle's local API, default port 41595. Local access only, no token needed.",
+        "placeholder": "http://127.0.0.1:41595"
+      },
+      "eagle-library-path": {
+        "label": "Pinned library path",
+        "desc": "The .library directory dedicated to ComfyTV. Sends only happen while Eagle has this library open (queued otherwise); browsing falls back to reading the directory from disk. Empty = follow whatever library Eagle has open (not recommended).",
+        "placeholder": "e.g. Y:\\Eagle\\ComfyTV.library"
+      },
+      "eagle-send-folder": {
+        "label": "Send target folder",
+        "desc": "Eagle folder that manually sent items are filed into; created automatically if missing. Empty = library root. Auto-archive uses per-project folders instead."
+      },
+      "eagle-auto-send": {
+        "label": "Auto-archive outputs to Eagle",
+        "desc": "Automatically archive every stage output (image/video/audio) into Eagle: filed into a per-project folder, annotation carries the full generation params (prompt/model/…), tagged with the project name. Uses the queue — piles up while Eagle is closed, never blocks generation."
+      },
+      "blender-bridge-url": {
+        "label": "Blender bridge URL",
+        "desc": "EXPERIMENTAL — expect rough edges. Address of the blender-web bridge that the Blender Scene / Camera / Animation stages talk to. Start it with blender-for-comfytv.bat; the stages stay unavailable until it responds. Default port 7684, local only.",
+        "placeholder": "http://127.0.0.1:7684"
+      }
+    },
+    "agent": {
+      "section": "Agent & MCP"
+    },
+    "eagle": {
+      "section": "Eagle Integration"
+    },
+    "collab": {
+      "section": "Collaboration"
+    }
+  },
+  "servers": {
+    "title": "ComfyUI Servers",
+    "add": "Add",
+    "addTooltip": "Register another ComfyUI instance on your network so stages can run on it",
+    "empty": "No remote servers configured. Stages run on this machine. Add a server to unlock the per-stage server dropdown and run stages on several machines in parallel.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirm": "Delete server \"{label}\"? Stages currently pointed at it will fall back to running locally.",
+    "enable": "Enable",
+    "disable": "Disable",
+    "local": "Local (this machine)",
+    "runOn": "Run on",
+    "form": {
+      "label": "Name",
+      "labelPlaceholder": "e.g. GPU rig upstairs",
+      "host": "Host / IP",
+      "port": "Port",
+      "create": "Add server",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saveFailed": "Save failed — is the name already in use?"
+    },
+    "test": {
+      "action": "Test connection",
+      "testing": "Testing…",
+      "ok": "Connected",
+      "failed": "Connection failed"
+    },
+    "job": {
+      "started": "Running on {label}",
+      "failed": "Remote run failed",
+      "cancelled": "Remote run cancelled",
+      "fallbackLocal": "Selected server is gone or disabled — this stage will run locally."
+    },
+    "status": {
+      "online": "Online",
+      "offline": "Offline",
+      "unknown": "Checking…",
+      "idle": "Idle",
+      "queueShort": "Q {n}",
+      "queueDetail": "{running} running, {pending} pending",
+      "fromComfyTV": "{n} from ComfyTV"
+    },
+    "caps": {
+      "badge": "ComfyTV v{version}",
+      "comfyOnly": "ComfyUI only — ComfyTV not installed",
+      "missingNodes": "{n} nodes missing",
+      "missingTitle": "Nodes missing on this remote — upgrade its ComfyTV:"
+    },
+    "preflight": {
+      "blockedTitle": "Remote run blocked",
+      "warnTitle": "Remote resource check",
+      "runAnyway": "Run anyway",
+      "noComfyTV": "Remote \"{label}\" doesn't have ComfyTV installed — install ComfyTV there or run locally.",
+      "missingNode": "Remote \"{label}\" is missing node {node} — upgrade its ComfyTV.",
+      "missingResource": "Remote \"{label}\" is missing resource {file} — run anyway?",
+      "resourceMismatch": "Resource {file} has different content on remote \"{label}\" — run anyway?"
+    }
+  },
+  "stageManager": {
+    "title": "Stage Manager",
+    "refresh": "Refresh list",
+    "import": "Import",
+    "rescan": "Rescan",
+    "rescanTooltip": "Scan the workflow library on disk (comfytv/workflows/ in the ComfyUI user directory) for new, changed, or removed files — no backend restart needed",
+    "rescanFound": "Found {n} new workflow(s)",
+    "rescanNone": "No new workflows found",
+    "rescanNoneDetail": "Make sure the file is a .json inside comfytv/workflows/<kind>/ in the ComfyUI user directory (preset and .api.json sidecars don't count).",
+    "rescanFailed": "Rescan failed",
+    "setDefault": "Set as default",
+    "unsetDefault": "Unset default",
+    "defaultSet": "{label} is now the default workflow for this stage",
+    "defaultCleared": "{label} is no longer the default — the first listed workflow is used",
+    "defaultFailed": "Could not change the default workflow",
+    "setFavorite": "Add to favorites",
+    "unsetFavorite": "Remove from favorites (also unsets default)",
+    "favoriteFailed": "Could not change favorites",
+    "hide": "Hide from stage node",
+    "unhide": "Show on stage node",
+    "hiddenSet": "{label} is now hidden from the workflow dropdown on stage nodes",
+    "hiddenCleared": "{label} is shown in the workflow dropdown again",
+    "hiddenFailed": "Could not change workflow visibility",
+    "section": {
+      "workflows": "Workflows",
+      "params": "Parameters"
+    },
+    "emptyWorkflows": "No workflows registered for this stage yet — import one here, or drop a .json into comfytv/workflows/<kind>/ in the ComfyUI user directory and hit Rescan.",
+    "hint": "Workflows listed here are picked from the workflow dropdown on the matching stage node on the canvas.",
+    "badge": {
+      "linked": "linked",
+      "linkedHint": "Linked from ComfyUI's native workflow folder (not managed by ComfyTV)",
+      "fileMissing": "file missing",
+      "notGui": "not GUI format",
+      "notGuiHint": "Missing a top-level nodes array — open it in ComfyUI and re-save normally, not with Save (API Format)",
+      "noApi": "API not generated",
+      "noApiHint": "The API prompt is generated automatically the first time this workflow runs — normal for a freshly imported workflow.",
+      "new": "new",
+      "newHint": "Discovered in the most recent scan (startup or rescan)",
+      "builtin": "built-in",
+      "builtinHint": "Ships with ComfyTV (tracked in git). Workflows without this badge were imported or dropped in by a user.",
+      "default": "default",
+      "defaultHint": "Newly added stage nodes of this kind start with this workflow selected. Setting a default also favorites it and lists it first in the stage dropdown. If it is deleted or unlinked, the first listed workflow is used instead.",
+      "favorite": "favorite",
+      "favoriteHint": "Listed near the top of the stage dropdown, separated from other workflows by a line.",
+      "hidden": "hidden",
+      "hiddenHint": "Not offered in the workflow dropdown on stage nodes. Nodes that already selected it keep working."
+    }
+  },
+  "assets": {
+    "title": "Asset Library",
+    "empty": "No assets yet — add images, video, or audio to reuse them across projects.",
+    "emptyCategory": "No assets in this category yet.",
+    "add": "Add media",
+    "addTooltip": "Upload images, video, or audio into the library (or drag & drop them onto this panel)",
+    "uploading": "Uploading {done}/{total}…",
+    "uploadFailed": "Upload failed: {detail}",
+    "dropHint": "Drop files to add them to the library",
+    "search": "Search assets",
+    "noResults": "No assets match your search.",
+    "scanFolder": "Scan media folder",
+    "scanFolderHint": "Drop large files into this folder — they are adopted on scan without uploading",
+    "view": {
+      "settings": "Display settings",
+      "list": "List view",
+      "grid": "Grid view"
+    },
+    "media": {
+      "all": "All types",
+      "image": "Images",
+      "video": "Video",
+      "audio": "Audio",
+      "model": "3D models",
+      "text": "Text"
+    },
+    "category": {
+      "all": "All",
+      "none": "Uncategorized",
+      "new": "New category",
+      "newPrompt": "New category name:",
+      "rename": "Rename category",
+      "renamePrompt": "Category name:",
+      "delete": "Delete category",
+      "deleteConfirm": "Delete this category? It is removed from all assets; the assets and files on disk stay."
+    },
+    "card": {
+      "rename": "Rename",
+      "renamePrompt": "Asset name:",
+      "delete": "Remove from library",
+      "deleteConfirm": "Remove this asset from the library? The file on disk stays.",
+      "tags": "Edit tags",
+      "loadNode": "Add as node to canvas",
+      "makeProxy": "Generate preview proxy",
+      "more": "More options",
+      "playPreview": "Play",
+      "pausePreview": "Pause",
+      "fileMissing": "File missing",
+      "fileMissingHint": "The file on disk was deleted; the library entry remains — re-import it or remove the asset"
+    },
+    "tagPopover": {
+      "empty": "No categories yet.",
+      "create": "New category"
+    },
+    "select": {
+      "enter": "Select assets (Ctrl+click also works)",
+      "exit": "Exit selection",
+      "all": "Select all shown",
+      "missing": "Select only the shown assets whose file is missing ({count})",
+      "count": "{count} selected",
+      "tags": "Edit tags of selected",
+      "loadNodes": "Add selected as nodes to canvas",
+      "remove": "Remove selected from library",
+      "removeConfirm": "Remove {count} assets from the library? The files on disk stay."
+    }
+  },
+  "assetLoader": {
+    "empty": "No matching assets in the library yet — add some in the Assets panel.",
+    "pickHint": "Pick an asset from the library to use as this node's output.",
+    "selected": "Selected: {name}",
+    "fileMissing": "Selected asset {name} no longer exists on disk — re-import it or pick another",
+    "upload": "Upload files into the library and select the last one"
+  },
+  "stageParams": {
+    "section": "Parameters",
+    "add": "Add",
+    "addHint": "Attach a parameter defined in the ComfyTV sidebar",
+    "remove": "Detach from this node",
+    "sidebar": {
+      "title": "Stage Parameters",
+      "kind": "Stage",
+      "empty": "No parameters defined for this stage yet.",
+      "customKindNote": "Custom Stage workflows do not use stage parameters — expose the workflow's own widgets from the card's Expose I/O panel instead.",
+      "new": "New parameter",
+      "edit": "Edit parameter",
+      "save": "Save",
+      "label": "Label",
+      "type": "Type",
+      "default": "Default",
+      "options": "Options (comma-separated)",
+      "min": "Min",
+      "max": "Max",
+      "step": "Step",
+      "sliderHint": "Set both min & max to show a slider on the node (otherwise a number field).",
+      "multiline": "Multiline",
+      "placeholder": "Placeholder",
+      "create": "Create",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this parameter? Workflows binding to it will lose the binding.",
+      "system": "Built-in",
+      "labelRequired": "Label is required"
+    }
+  },
+  "promptHelper": {
+    "open": "Prompt Helper — Stage-separated Image & Video templates",
+    "badgeImage": "🎨 Image Stage Templates (Nano Banana 2.1)",
+    "badgeVideo": "🎬 Video Stage Templates (MiniMax H3 / Veo 3.1)",
+    "switchToImage": "Image Set",
+    "switchToVideo": "Video Set",
+    "switchScopeHint": "Auto-detected from current stage kind; click to preview the other set",
+    "usageHint": "Type a short subject first, then click a template to wrap it, or toggle tags below.",
+    "templates": "Templates",
+    "imageTemplates": "[Image] Character & Storyboard Templates",
+    "videoTemplates": "[Video] MiniMax H3 & Veo Director Templates",
+    "template": {
+      "charTurnaround16x9": "🎭 16:9 Full Character Turnaround",
+      "charH3Gray3x4": "🧍 3:4 H3 Gray-Backdrop Character Card",
+      "storyboardGrid": "🎞️ 3×3 Cinematic Storyboard Grid",
+      "tailFrame5s": "⏭️ Predict Tail Frame (+5s)",
+      "multiRefFusion": "👗 Multi-Ref Outfit/Scene Fusion",
+      "productSheet": "📦 Commercial Product Sheet",
+      "moodBoard": "🎨 Mood Board",
+      "upscale": "🔍 Lossless Detail Upscale",
+      "characterSheet": "🎭 Character Sheet",
+      "h3I2vStandard": "🎬 H3 I2V Audio-Video Standard",
+      "h3Flf2vBridge": "🔗 H3 First-Last Frame Bridge",
+      "h3CnDialogue": "🗣️ H3 Chinese Lip-Sync Dialogue",
+      "h3R2vLockface": "🧩 H3 Multi-Ref Identity Lock (R2V)",
+      "h3T2vMultishot": "🎥 H3 Two-Shot Cut Sequence",
+      "veo31Cinematic": "☁️ Veo 3.1 Cinematic Audio-Video"
+    },
+    "quickStart": "[Image] Cinematic Quick Starters",
+    "quick": {
+      "cinemaStill": "🎞️ Cinema Still",
+      "wuxia": "⚔️ Eastern Wuxia",
+      "scifi": "🌃 Cyberpunk Rain",
+      "portrait": "👤 85mm Portrait",
+      "wkwFilm": "🏮 Retro HK Film",
+      "anime": "✨ Anime Feature",
+      "product": "💎 Luxury Studio",
+      "fantasy": "🐉 Dark Fantasy",
+      "landscape": "🏔️ Landscape",
+      "food": "🍜 Food",
+      "architecture": "🏛️ Architecture"
+    },
+    "category": {
+      "quality": "Quality",
+      "lighting": "Lighting",
+      "mood": "Mood",
+      "style": "Style",
+      "imgFraming": "[Image] Framing & Composition",
+      "imgLighting": "[Image] Cinematic Lighting",
+      "imgGuardrail": "[Image] Full-Bleed Clean Guardrails",
+      "vidCamera": "[Video] Camera Movement",
+      "vidMotion": "[Video] Physics & Identity Lock",
+      "vidSound": "[Video] Foley & Soundscape"
+    },
+    "aiEnhance": "AI Enhance",
+    "aiVisionImage": "Vision Prompt",
+    "aiVisionVideo": "Vision Shot",
+    "aiEnhancing": "Enhancing…",
+    "aiEnhanceTip": "Expand draft prompt with Google Enterprise Gemini tailored to Image or Video stage",
+    "aiEnhanceVisionTip": "{n} reference image(s) detected — Gemini Vision will analyze them to write your prompt",
+    "aiUndoTip": "Undo AI enhance and restore previous draft",
+    "aiNeedInput": "Type a short idea or attach a reference image first"
+  },
+  "cameraPrompt": {
+    "open": "Cinematic camera — compile camera/lens/aperture into the prompt",
+    "camera": "Camera",
+    "lens": "Lens",
+    "focal": "Focal length",
+    "aperture": "Aperture",
+    "empty": "Pick a camera, lens, focal length or aperture to build a cinematic suffix.",
+    "insert": "Insert into prompt",
+    "clear": "Clear"
+  },
+  "imageRefs": {
+    "title": "Asset references",
+    "empty": "No reference assets — click + to pin one from the library.",
+    "add": "Add reference asset",
+    "batchItem": "Batch image #{n}",
+    "pinBatch": "Pin this batch — it appears in every Asset references panel without wiring",
+    "pinnedToast": "Batch pinned ({n} images)",
+    "pinEmpty": "Nothing to pin — the batch is empty.",
+    "refreshBatch": "Re-snapshot from the source stage's current output",
+    "unpinBatch": "Unpin this batch",
+    "refreshFailed": "Refresh failed — source stage not found or has no batch output.",
+    "remove": "Remove",
+    "warnOverflow": "The workflow binds only {total} reference image(s) — the last {count} on this stage won't be consumed.",
+    "warnNoSlots": "This workflow has no image input that can receive reference images — they'll be ignored at run.",
+    "missing": "unavailable: asset removed or file missing"
+  },
+  "mediaStrip": {
+    "wired": "Wired input",
+    "wiredFrom": "Wired from {title}"
+  },
+  "promptAssets": {
+    "addTooltip": "Insert an image asset from the library — it will be sent as a reference image at run",
+    "search": "Search assets…",
+    "upload": "Upload images into the library and use them here",
+    "tabBatch": "Batch",
+    "tabLibrary": "Library",
+    "close": "Close",
+    "empty": "No matching assets — add some in the sidebar Assets tab.",
+    "missing": "asset #{id} was removed from the library — this chip is ignored at run",
+    "slotTitle": "Reference image slot",
+    "slotShort": "→ reference slot #{n}",
+    "slotWired": "wired",
+    "slotClaimed": "taken",
+    "slotEmpty": "This workflow has no reference-image slots bound yet — bind a LoadImage to \"Upstream image #N\" in the sidebar workflow config first."
+  },
+  "validator": {
+    "kind": {
+      "image": "image",
+      "video": "video",
+      "audio": "audio",
+      "text": "text",
+      "model": "3D model"
+    },
+    "unused": "\"{label}\" doesn't consume {kind} input — this connection will be ignored at run time.",
+    "extra": "\"{label}\" only consumes {max} {kind} input(s) — this extra connection will be ignored at run time.",
+    "needImage": "\"{label}\" requires an image — add a reference with ＋ on the card, or wire one in.",
+    "needImageN": "\"{label}\" needs image {n} — add a reference with ＋ or wire one in ({ready}/{total} ready).",
+    "needInput": "\"{label}\" requires a {kind} input — wire one into this slot.",
+    "needInputN": "\"{label}\" requires {needed} {kind} inputs — wire one into this slot ({wired}/{needed} wired so far)."
+  },
+  "bindTo": {
+    "useValue": "(use this value)",
+    "prompt": "Stage prompt",
+    "width": "Stage width",
+    "height": "Stage height",
+    "length": "Stage video length",
+    "upstream": {
+      "image": "Upstream image",
+      "video": "Upstream video",
+      "audio": "Upstream audio",
+      "text": "Upstream text",
+      "model": "Upstream 3D model"
+    },
+    "maskedImage": "Upstream image + painted mask (alpha)",
+    "option": {
+      "seed": "Stage seed",
+      "batch_size": "Stage batch size",
+      "duration_s": "Stage duration (s)",
+      "generate_audio": "Stage generate audio",
+      "lyrics": "Stage lyrics",
+      "bpm": "Stage BPM",
+      "timesignature": "Stage time signature",
+      "keyscale": "Stage key / scale",
+      "voice": "Stage voice / speaker",
+      "language": "Stage language",
+      "speed": "Stage speaking speed",
+      "reference_text": "Stage reference transcript",
+      "max_length": "Stage LLM max output length",
+      "scale": "Stage scale",
+      "pad_left": "Stage pad left",
+      "pad_top": "Stage pad top",
+      "pad_right": "Stage pad right",
+      "pad_bottom": "Stage pad bottom",
+      "feathering": "Stage feathering",
+      "mask_data": "Stage mask (painter output)"
+    }
+  },
+  "configSidebar": {
+    "title": "Workflow Config",
+    "empty": "Select a stage node on the canvas to edit its workflow config. Imported workflows are picked from the node's workflow dropdown — see the Stages tab for the full list.",
+    "noWorkflowPicked": "This stage's workflow combo is empty — pick one first.",
+    "loading": "Loading…",
+    "noExposedWidgets": "This workflow has no editable widgets, or hasn't been prepared yet — pick it on any stage first so the browser can analyze it.",
+    "pickWorkflowFirst": "Pick this workflow on any stage first to populate widget metadata (the browser-side graphToPrompt has to run).",
+    "customExposed": "Exposed by the card as",
+    "customExposedPrompt": "main prompt",
+    "customOutputsHint": "Outputs are chosen in the card's Expose I/O panel.",
+    "bindTo": "Bind to:",
+    "exportPreset": "Export preset.json",
+    "exportPresetTooltip": "Download the current bindings as a *_preset.json file. Drop it next to the workflow JSON in workflows/<kind>/ to ship these defaults to other users.",
+    "exportPresetFailed": "Export failed: {detail}",
+    "resetToPreset": "↻ Reset to shipped preset",
+    "resetToPresetTooltip": "Wipe all bindings + meta for this workflow and re-apply its shipped _preset.json from disk. Your own edits will be lost.",
+    "resetToPresetConfirm": "Reset all bindings for this workflow to the shipped preset? Your edits will be lost.",
+    "resetToPresetFailed": "Reset failed: {detail}",
+    "conversionMayHaveFailed": "ComfyTV may have failed to convert this workflow. Export an API-format JSON from ComfyUI (Save (API Format)) and upload it here — name it as the matching .api.json next to the workflow.",
+    "uploadApi": "Upload API JSON",
+    "uploadApiTooltip": "Attach a Save (API Format) export to this workflow. It's stored as <name>.api.json next to the workflow and used directly, skipping conversion.",
+    "uploadApiOk": "API prompt saved ({n} nodes) — workflow ready.",
+    "uploadApiFailed": "Upload failed: {detail}",
+    "uploadApiNotJson": "Not valid JSON.",
+    "reconvertApi": "Regenerate API",
+    "reconvertApiTooltip": "Convert the workflow file to an API prompt again. Use it after updating ComfyUI, ComfyTV or custom nodes when this workflow fails to run.",
+    "reconvertApiOk": "API prompt regenerated ({n} nodes).",
+    "reconvertApiFailed": "Regenerate failed: {detail}",
+    "resultNode": "Node",
+    "resultAutoDetect": "(auto-detect)",
+    "resultHintAuto": "Auto-detected from save / preview nodes. Pick a node to override which one produces this stage's output.",
+    "resultHintSet": "This node's output is used as the stage result.",
+    "resultType": {
+      "label": "As",
+      "text": "Text / value (slot 0)",
+      "file": "Saved file (image / video / audio)",
+      "batch": "Saved image batch"
+    },
+    "bindingRequired": "Required",
+    "outputs": "Outputs",
+    "useNodeOutput": "(use node output)",
+    "outputsTakenOver": "All outputs are bound to the stage — these values are not used.",
+    "mentionStyle": {
+      "label": "Refs",
+      "natural": "Natural text (image 1)",
+      "minimaxTags": "<Picture n> tags (MiniMax H3)",
+      "qwenTags": "<image n> tags (Qwen Image 2.1)",
+      "flux3Tags": "<ref_image n> tags (FLUX.3, zero-based)",
+      "hint": "How image mentions in the stage prompt are rendered for this workflow's model."
+    },
+    "section": {
+      "widgets": "Widgets",
+      "notes": "Workflow notes",
+      "description": "Description",
+      "result": "Result",
+      "properties": "Workflow properties"
+    },
+    "linkedSource": "Linked from ComfyUI",
+    "linkedSourceHint": "This workflow lives in ComfyUI's own library. Edit it there and save — changes sync automatically.",
+    "linkBroken": "Link broken",
+    "linkBrokenHint": "The source workflow is missing from ComfyUI's library (moved, renamed, or deleted). Re-create it or unlink.",
+    "unlink": "Unlink",
+    "unlinkConfirm": "Unlink \"{label}\"? The ComfyUI workflow file is kept — only the ComfyTV reference is removed.",
+    "unlinkFailed": "Unlink failed: {detail}",
+    "searchNodes": "Search nodes…",
+    "groupAll": "All",
+    "groupUngrouped": "Ungrouped",
+    "noMatchingNodes": "No nodes match the current filter."
+  },
+  "project": {
+    "label": "Current Project",
+    "shared_suffix": "(shared)",
+    "id_prefix": "id:",
+    "refresh": "Refresh project list",
+    "create": "New project",
+    "delete": "Delete this project (files on disk stay)",
+    "delete_confirm": "Delete this project? DB rows will be cleared; files on disk stay.",
+    "create_prompt": "New project name:",
+    "create_default": "Project {n}",
+    "status": {
+      "refreshing": "refreshing…",
+      "refresh_failed": "refresh failed",
+      "create_failed": "create failed",
+      "deleted": "deleted",
+      "delete_failed": "delete failed",
+      "load_failed": "Failed to load project list"
+    }
+  },
+  "execution": {
+    "running": "running: node #{nodeId}",
+    "queued": "queued"
+  },
+  "actions": {
+    "image": {
+      "edit": {
+        "label": "Edit Image",
+        "tooltip": "Edits that change size or need rich UI (HD / outpaint / inpaint / erase / cutout / crop)"
+      },
+      "panorama": {
+        "label": "Panorama",
+        "tooltip": "Turn this image into a panorama and explore viewpoints"
+      },
+      "multiangle": {
+        "label": "Multi-angle",
+        "tooltip": "Re-render this image from a different camera angle"
+      },
+      "relight": {
+        "label": "Relight",
+        "tooltip": "Spawn a Relight light-source node plus an image stage preset to the relight workflow — place 3D lights or pick a reference image, then run the image stage"
+      },
+      "material": {
+        "label": "Material",
+        "tooltip": "Spawn a Material node wired to this image — Run estimates PBR parameters (color, roughness, transparency…) from the picture via a local VLM"
+      },
+      "preset": {
+        "label": "Presets",
+        "tooltip": "Size-preserving, no-rich-UI preset transforms (multi-view / grid / scene progression)"
+      }
+    },
+    "video": {
+      "extend": {
+        "label": "Extend",
+        "tooltip": "Extract this clip's last frame and spawn a new VideoStage using it as the I2V start frame — write a prompt for the continuation"
+      },
+      "change": {
+        "label": "Edit Video",
+        "tooltip": "Modify an existing video: clip / HD / subtitle erase / audio separation"
+      }
+    },
+    "audio": {
+      "change": {
+        "label": "Edit Audio",
+        "tooltip": "Process this audio: trim / dynamics / EQ / denoise / mix / analysis"
+      }
+    },
+    "text": {
+      "refine": {
+        "label": "Refine",
+        "tooltip": "Continue rewriting in a new TextStage"
+      }
+    },
+    "panorama": {
+      "view-current": {
+        "label": "Current View",
+        "tooltip": "Extract the current viewport as a single image"
+      },
+      "view-four": {
+        "label": "4 Views",
+        "tooltip": "Extract 4 viewpoints as an image batch"
+      },
+      "view-twelve": {
+        "label": "12 Views",
+        "tooltip": "Extract 12 viewpoints as an image batch"
+      }
+    },
+    "storyboard": {
+      "gen-shots": {
+        "label": "Generate Shot Images",
+        "tooltip": "Spawn a Shot Images stage wired to this storyboard — iterates the shot list and renders one image per shot"
+      }
+    },
+    "model": {
+      "product-shot": {
+        "label": "Product Shot",
+        "tooltip": "Spawn an image-edit stage preset to Qwen Edit 2511, wired to this 3D capture — keeps the subject's colors and materials while turning the render into a studio product photo; edit the prompt to taste"
+      }
+    }
+  },
+  "stagePresets": {
+    "custom": "Custom",
+    "save": "Save preset",
+    "saveTitle": "Save preset",
+    "nameLabel": "Preset name",
+    "delete": "Delete preset",
+    "deleteTitle": "Delete preset",
+    "deleteConfirm": "Delete preset \"{name}\"?",
+    "renameTitle": "Rename preset",
+    "reset": "Reset to defaults",
+    "builtin": "Built-in preset",
+    "saveFailed": "Failed to save preset",
+    "nameReserved": "This name is reserved by a built-in preset",
+    "panel": {
+      "title": "Stage Presets",
+      "empty": "No presets yet. Use the save button on a stage node to create one.",
+      "rename": "Rename preset"
+    }
+  },
+  "stageGroups": {
+    "title": "Stage Groups",
+    "save": "Save selected",
+    "saveTitle": "Save as Stage Group",
+    "nameLabel": "Group name",
+    "empty": "Select a few stages on the canvas and click Save selected. Click a group or drag it onto the canvas to insert the whole set.",
+    "insertHint": "Click to insert at the canvas center, or drag to a spot on the canvas",
+    "rename": "Rename",
+    "renameTitle": "Rename Stage Group",
+    "delete": "Delete",
+    "deleteTitle": "Delete Stage Group",
+    "deleteConfirm": "Delete Stage Group \"{name}\"?",
+    "overwriteTitle": "Overwrite Stage Group",
+    "overwriteConfirm": "A Stage Group named \"{name}\" already exists. Replace it with the selected stages?"
+  },
+  "resources": {
+    "panel": {
+      "title": "Resources",
+      "empty": "No files yet. Upload one to use it in stages."
+    },
+    "kind": {
+      "lut": "LUTs",
+      "font": "Fonts",
+      "soundfont": "Soundfonts"
+    },
+    "upload": "Upload file",
+    "rename": "Rename",
+    "renameTitle": "Rename resource",
+    "nameLabel": "Display name",
+    "remove": "Remove from library",
+    "removeTitle": "Remove resource",
+    "removeConfirm": "Remove \"{name}\" from the library? The file stays on disk.",
+    "missing": "Missing"
+  },
+  "skills": {
+    "section": "Skills",
+    "hint": "Skills are SKILL.md instruction packs served to agents via MCP. Import a .zip containing one skill folder; files live under user/comfytv/skills.",
+    "import": "Import skill (.zip)",
+    "empty": "No skills installed",
+    "remove": "Delete",
+    "removeTitle": "Delete skill",
+    "removeConfirm": "Delete skill \"{name}\" from disk? This cannot be undone.",
+    "source": {
+      "builtin": "built-in",
+      "user": "user"
+    }
+  },
+  "presets": {
+    "imageVariant": {
+      "multi-cam-9": {
+        "label": "Multi-cam 9-grid",
+        "tooltip": "9 camera angles arranged in a grid"
+      },
+      "story-4": {
+        "label": "Story Progression (4)",
+        "tooltip": "4 consecutive narrative shots"
+      },
+      "face-3view": {
+        "label": "Face 3-view",
+        "tooltip": "Face: front / side / 45°"
+      },
+      "product-3view": {
+        "label": "Product 3-view",
+        "tooltip": "Product: front / side / back"
+      },
+      "character-3view": {
+        "label": "Character 3-view",
+        "tooltip": "Full-body character: front / side / back"
+      },
+      "storyboard-25": {
+        "label": "25-grid Storyboard",
+        "tooltip": "25 consecutive storyboard shots"
+      },
+      "cinematic-light": {
+        "label": "Cinematic Lighting",
+        "tooltip": "Apply cinematic lighting and color grade"
+      },
+      "frame-3s": {
+        "label": "Project +3s",
+        "tooltip": "Project the scene 3 seconds later"
+      },
+      "frame-5s": {
+        "label": "Project +5s",
+        "tooltip": "Project the scene 5 seconds later"
+      }
+    },
+    "imageEdit": {
+      "hd": {
+        "label": "HD",
+        "tooltip": "Upscale to a higher resolution (output is larger)"
+      },
+      "outpaint": {
+        "label": "Outpaint",
+        "tooltip": "Extend the canvas outward (output is larger)"
+      },
+      "inpaint": {
+        "label": "Inpaint",
+        "tooltip": "Regenerate a masked region"
+      },
+      "erase": {
+        "label": "Erase",
+        "tooltip": "Remove a masked region"
+      },
+      "cutout": {
+        "label": "Cutout",
+        "tooltip": "Extract the subject with a transparent background"
+      },
+      "crop": {
+        "label": "Crop",
+        "tooltip": "Crop to a bounding box"
+      },
+      "rotate": {
+        "label": "Rotate",
+        "tooltip": "Rotate by an angle (browser-side, no GPU)"
+      },
+      "mirror": {
+        "label": "Mirror",
+        "tooltip": "Flip horizontally / vertically (browser-side)"
+      },
+      "colorGrade": {
+        "label": "Color Grade",
+        "tooltip": "Real-time GLSL color grading (browser-side, GPU)"
+      },
+      "grid": {
+        "label": "Grid Split",
+        "tooltip": "Slice into an R×C grid of tiles (browser-side) → image batch"
+      },
+      "concat": {
+        "label": "Image Concat",
+        "tooltip": "Join several images side by side, stacked or in a grid (browser-side)"
+      },
+      "ken-burns": {
+        "label": "Ken Burns",
+        "tooltip": "Animated zoom & pan into a video"
+      }
+    },
+    "videoChange": {
+      "clip": {
+        "label": "Clip",
+        "tooltip": "Clip / trim — pick start and end times"
+      },
+      "crop": {
+        "label": "Crop",
+        "tooltip": "Spatial crop — keep a rectangle (x, y, w, h) of every frame"
+      },
+      "resize": {
+        "label": "Resize",
+        "tooltip": "Scale video to a target width × height (use -1 to auto-derive from aspect)"
+      },
+      "extract-frame": {
+        "label": "Extract Frame",
+        "tooltip": "Pull a single frame out as an image (first / last / middle / custom seconds)"
+      },
+      "split": {
+        "label": "Split",
+        "tooltip": "Cut the clip in two at a point — outputs part A and part B"
+      },
+      "speed": {
+        "label": "Speed",
+        "tooltip": "Speed up / slow down (0.25x–4x) or reverse playback"
+      },
+      "rotate": {
+        "label": "Rotate / Flip",
+        "tooltip": "Rotate by 90° steps and/or mirror horizontally / vertically"
+      },
+      "volume": {
+        "label": "Volume",
+        "tooltip": "Adjust audio gain with optional fade in / fade out"
+      },
+      "mux-audio": {
+        "label": "Mux Audio",
+        "tooltip": "Replace or mix in a new audio track (wire an audio upstream too)"
+      },
+      "concat": {
+        "label": "Concat",
+        "tooltip": "Join multiple videos in order — wire more clips into the new node"
+      },
+      "frames": {
+        "label": "Extract Frames",
+        "tooltip": "Mark multiple timestamps and pull them all out as an image batch"
+      },
+      "hd": {
+        "label": "HD",
+        "tooltip": "Upscale"
+      },
+      "subtitle-smart": {
+        "label": "Auto Subtitle Erase",
+        "tooltip": "Auto-detect and remove subtitles"
+      },
+      "subtitle-select": {
+        "label": "Region Subtitle Erase",
+        "tooltip": "Manually box a region to erase (needs region-selector UI)"
+      },
+      "audio-vocal": {
+        "label": "Vocals Only",
+        "tooltip": "Voice separation — vocals only"
+      },
+      "audio-bg": {
+        "label": "Background Only",
+        "tooltip": "Voice separation — instrumental / ambient"
+      },
+      "demux": {
+        "label": "Demux A/V",
+        "tooltip": "Split into audio track + silent video (two nodes spawned)"
+      },
+      "color": {
+        "label": "Color",
+        "tooltip": "Grade: exposure, temperature, hue/sat and 3-way color wheels"
+      },
+      "curves": {
+        "label": "Curves",
+        "tooltip": "Master/R/G/B tone curves"
+      },
+      "lut": {
+        "label": "LUT",
+        "tooltip": "Apply a .cube 3D LUT"
+      },
+      "blur-sharpen": {
+        "label": "Blur / Sharpen",
+        "tooltip": "Gaussian/box/bilateral blur or unsharp-mask sharpen"
+      },
+      "denoise": {
+        "label": "Denoise",
+        "tooltip": "Spatio-temporal denoise / deband"
+      },
+      "chroma-key": {
+        "label": "Chroma Key",
+        "tooltip": "Green/blue-screen key → alpha WebM or b/w matte"
+      },
+      "transition": {
+        "label": "Transition",
+        "tooltip": "Cross-transition two clips (55 xfade patterns)"
+      },
+      "stabilize": {
+        "label": "Stabilize",
+        "tooltip": "Remove camera shake (deshake)"
+      },
+      "scene-detect": {
+        "label": "Scene Detect",
+        "tooltip": "Find hard cuts, one thumbnail per scene"
+      },
+      "interpolate": {
+        "label": "Interpolate",
+        "tooltip": "Optical-flow retime to higher fps or smooth slow-mo"
+      },
+      "stylize": {
+        "label": "Stylize",
+        "tooltip": "Vignette / grain / pixelize / sepia / old film"
+      },
+      "scopes": {
+        "label": "Scopes",
+        "tooltip": "Waveform / vectorscope / histogram of a frame"
+      },
+      "transform": {
+        "label": "Transform",
+        "tooltip": "Keyframable move/scale/rotate with motion blur"
+      },
+      "composite": {
+        "label": "Composite",
+        "tooltip": "Layer another clip on top — 39 blend modes"
+      },
+      "corner-pin": {
+        "label": "Corner Pin",
+        "tooltip": "Perspective-pin the frame by its four corners"
+      },
+      "roto-mask": {
+        "label": "Roto Mask",
+        "tooltip": "Draw a Bezier shape → feathered matte video"
+      },
+      "motion-track": {
+        "label": "Motion Track",
+        "tooltip": "Track a point; feed the track into Transform/Composite"
+      },
+      "title": {
+        "label": "Title",
+        "tooltip": "Burn a styled title with fades"
+      },
+      "subtitles": {
+        "label": "Subtitles",
+        "tooltip": "Burn SRT/VTT subtitles into the clip"
+      },
+      "time-remap": {
+        "label": "Time Remap",
+        "tooltip": "Keyframed speed ramps (slow-mo ↔ fast) on one curve"
+      },
+      "sequence": {
+        "label": "Sequence",
+        "tooltip": "Order clips with per-segment trim and transitions"
+      },
+      "stabilize-pro": {
+        "label": "Stabilize Pro",
+        "tooltip": "Two-pass vid.stab-grade stabilization"
+      },
+      "paint": {
+        "label": "Paint",
+        "tooltip": "Clone / blur / color brush repair strokes"
+      },
+      "uv-remap": {
+        "label": "UV Remap",
+        "tooltip": "STMap/IDistort displacement via a UV map"
+      },
+      "mask-propagate": {
+        "label": "Mask Propagate",
+        "tooltip": "Track a first-frame mask through the clip"
+      },
+      "speech-to-text": {
+        "label": "Auto Subtitles",
+        "tooltip": "Speech-to-text workflow → SRT for the Subtitles stage"
+      },
+      "hue-correct": {
+        "label": "Hue Correct",
+        "tooltip": "Hue-domain curves: sat/lum/RGB gains and suppression"
+      },
+      "glow": {
+        "label": "Glow",
+        "tooltip": "Isolate highlights + multi-level bloom"
+      },
+      "god-rays": {
+        "label": "God Rays",
+        "tooltip": "Radial transform-stack light rays"
+      },
+      "motion-track-solve": {
+        "label": "Track & Solve",
+        "tooltip": "Multi-point track solved to Transform / Corner Pin"
+      },
+      "pik-keyer": {
+        "label": "PIK Keyer",
+        "tooltip": "Image-based greenscreen keying with a clean plate"
+      },
+      "keyer": {
+        "label": "Keyer",
+        "tooltip": "Luma / color / screen keyer with soft ramps"
+      },
+      "despill": {
+        "label": "Despill",
+        "tooltip": "Remove green/blue spill from keyed footage"
+      },
+      "color-suppress": {
+        "label": "Color Suppress",
+        "tooltip": "Suppress a color channel or its complement"
+      },
+      "key-mix": {
+        "label": "Key Mix",
+        "tooltip": "A over B through an external mask"
+      },
+      "matte-monitor": {
+        "label": "Matte Monitor",
+        "tooltip": "Stretch semi-transparent alpha for QC"
+      },
+      "matte-morph": {
+        "label": "Matte Morphology",
+        "tooltip": "Erode / dilate / open / close a matte"
+      },
+      "frame-blend": {
+        "label": "Frame Blend",
+        "tooltip": "Blend frame windows or shutter samples"
+      },
+      "selective-color": {
+        "label": "Selective Color",
+        "tooltip": "Nine-zone secondary color correction"
+      },
+      "chroma-shift": {
+        "label": "Chroma Shift",
+        "tooltip": "Red/blue channel offset fringing"
+      },
+      "pseudocolor": {
+        "label": "Pseudocolor",
+        "tooltip": "False-color palette mapping"
+      },
+      "posterize": {
+        "label": "Posterize",
+        "tooltip": "Color quantization via ELBG clustering"
+      },
+      "colorspace": {
+        "label": "Colorspace",
+        "tooltip": "Convert between bt601/bt709/bt2020"
+      },
+      "gray-world": {
+        "label": "Auto WB",
+        "tooltip": "Gray-world automatic white balance"
+      },
+      "old-film": {
+        "label": "Old Film",
+        "tooltip": "Jitter, flicker and scratch lines"
+      },
+      "annotate": {
+        "label": "Annotate",
+        "tooltip": "Boxes, grids, border fills and scrolling"
+      },
+      "audio-reactive": {
+        "label": "Audio Reactive",
+        "tooltip": "Band energy envelope → keyframe curves"
+      },
+      "audio-meter": {
+        "label": "Audio Meter",
+        "tooltip": "Burn a live volume meter onto the video"
+      },
+      "fx-chain": {
+        "label": "FX Chain",
+        "tooltip": "Chain multiple FX specs into one render pass"
+      }
+    },
+    "audioChange": {
+      "clip": {
+        "label": "Trim",
+        "tooltip": "Trim the audio on a waveform timeline"
+      },
+      "split": {
+        "label": "Split",
+        "tooltip": "Cut the audio in two at a point"
+      },
+      "dynamics": {
+        "label": "Compressor",
+        "tooltip": "Compressor / gate / limiter / de-esser"
+      },
+      "loudness": {
+        "label": "Loudness",
+        "tooltip": "Normalize loudness (EBU R128 and friends)"
+      },
+      "duck": {
+        "label": "Ducking",
+        "tooltip": "Duck this track under a sidechain voice"
+      },
+      "eq": {
+        "label": "EQ",
+        "tooltip": "Parametric equalizer with an interactive curve"
+      },
+      "saturate": {
+        "label": "Saturate",
+        "tooltip": "Warmth, drive and soft clipping"
+      },
+      "modulation": {
+        "label": "Modulation",
+        "tooltip": "Chorus, flanger, phaser, vibrato, tremolo"
+      },
+      "echo": {
+        "label": "Echo",
+        "tooltip": "Delay and echo presets"
+      },
+      "stereo": {
+        "label": "Stereo Field",
+        "tooltip": "Pan, width and mid-side tools"
+      },
+      "time-pitch": {
+        "label": "Time & Pitch",
+        "tooltip": "Change speed and pitch independently"
+      },
+      "denoise": {
+        "label": "Denoise",
+        "tooltip": "Broadband noise removal filters"
+      },
+      "noise-reduction": {
+        "label": "Spectral Gate",
+        "tooltip": "Spectral gating noise reduction, optional noise print"
+      },
+      "repair": {
+        "label": "Repair",
+        "tooltip": "De-click, de-clip and hum removal"
+      },
+      "convolve": {
+        "label": "Convolve IR",
+        "tooltip": "Convolution reverb from an impulse response"
+      },
+      "deconvolve": {
+        "label": "Deconvolve",
+        "tooltip": "Recover an impulse response from a sweep recording"
+      },
+      "muse-reverb": {
+        "label": "Reverb",
+        "tooltip": "Algorithmic FDN reverb"
+      },
+      "mix": {
+        "label": "Mixer",
+        "tooltip": "Mix up to four tracks with gain and pan"
+      },
+      "crossfade": {
+        "label": "Crossfade",
+        "tooltip": "Crossfade two tracks with curve control"
+      },
+      "stem-split": {
+        "label": "Stem Split",
+        "tooltip": "Separate vocals, drums, bass and accompaniment"
+      },
+      "analyze": {
+        "label": "Analyze",
+        "tooltip": "Loudness, stats and silence analysis report"
+      },
+      "mir": {
+        "label": "Music Info",
+        "tooltip": "Detect beats, onsets and notes as labels"
+      },
+      "visualize": {
+        "label": "Visualize",
+        "tooltip": "Render a waveform or spectrum image"
+      },
+      "segment-export": {
+        "label": "Segments",
+        "tooltip": "Detect segments and export them as files"
+      },
+      "reactive": {
+        "label": "Reactive Keys",
+        "tooltip": "Turn the beat into animation keyframes"
+      }
+    }
+  },
+  "shotCell": {
+    "pick": "Pick {tag}",
+    "refine": "Refine {tag}"
+  },
+  "poster": {
+    "edit": "Layout",
+    "editTooltip": "Edit layout: drag / resize elements on the canvas",
+    "snapTooltip": "Snap: align to other elements and canvas edges/centers while dragging (hold Alt to bypass)",
+    "addTooltip": "Add an element (text / image / shape)",
+    "addText": "+ Text",
+    "addImage": "+ Image",
+    "addShape": "+ Shape",
+    "deleteTooltip": "Delete this element",
+    "fontToggle": "Font: title / body",
+    "fontTitleShort": "T",
+    "fontBodyShort": "B",
+    "fontTitle": "Title font",
+    "fontBody": "Body font",
+    "alignLeft": "L",
+    "alignCenter": "C",
+    "alignRight": "R",
+    "alignJustify": "J",
+    "colorPrimary": "Pri",
+    "colorAccent": "Acc",
+    "colorMuted": "Mut",
+    "colorBg": "Bg",
+    "colorPrimaryTitle": "Primary color",
+    "colorAccentTitle": "Accent color",
+    "colorBgTitle": "Background color",
+    "imgAdjustTooltip": "Adjust image: drag to pan, slider to zoom (click again to return to the box)",
+    "imgDragHint": "✥ drag to pan the image",
+    "slotTitle": "Image source · {label}",
+    "slotN": "Image #{n}",
+    "shapeTitle": "Shape / fill / stroke",
+    "shapeRect": "Rectangle",
+    "shapeEllipse": "Ellipse",
+    "shapeLine": "Line",
+    "fillAccent": "Fill: accent",
+    "fillPrimary": "Fill: primary",
+    "fillBg": "Fill: background",
+    "fillNone": "Fill: none",
+    "strokeAccent": "Stroke: accent",
+    "strokePrimary": "Stroke: primary",
+    "strokeNone": "Stroke: none",
+    "sizeCustom": "Custom",
+    "previewFailed": "Preview failed: {detail}",
+    "alignEdgeLeft": "⇤",
+    "alignEdgeHCenter": "⇹",
+    "alignEdgeRight": "⇥",
+    "alignEdgeTop": "⤒",
+    "alignEdgeVCenter": "⇳",
+    "alignEdgeBottom": "⤓",
+    "distHSpread": "↔ even",
+    "distVSpread": "↕ even",
+    "distHGap": "↔ gaps",
+    "distVGap": "↕ gaps",
+    "gridTooltip": "Snap grid (12 columns) — also a snapping target",
+    "addGuideV": "Add a vertical guide (drag to place, drag off-canvas to delete)",
+    "addGuideH": "Add a horizontal guide (drag to place, drag off-canvas to delete)",
+    "rotateTooltip": "Drag the round handle to rotate (Shift = 15° steps)"
+  },
+  "videoTrim": {
+    "frameStepHint": "Drag to position · ←/→ steps one frame",
+    "noInputVideo": "No input video — connect a video upstream",
+    "loading": "Loading…",
+    "loadError": "Failed to load video",
+    "playSelection": "Play selection",
+    "pause": "Pause",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "start": "In",
+    "end": "Out",
+    "reset": "Reset",
+    "resetTooltip": "Select the whole video",
+    "trimming": "Trimming…",
+    "trimmed": "Clip trimmed — ready for downstream",
+    "adjustThenRun": "Drag the handles to pick a range, then Run"
+  },
+  "videoConcat": {
+    "noInputs": "No input videos — connect videos upstream",
+    "needTwo": "Connect at least two videos to concat",
+    "dragToReorder": "Drag tiles to set the concat order",
+    "concatenating": "Concatenating…",
+    "done": "Videos concatenated — ready for downstream",
+    "readyToRun": "{n} clips in order — Run to concat"
+  },
+  "videoSpeed": {
+    "speed": "Speed",
+    "reverse": "Reverse",
+    "reverseTip": "Play the clip backwards (applied on Run)",
+    "reverseNote": "Reverse is applied on Run — preview plays forward",
+    "processing": "Processing…",
+    "done": "Speed applied — ready for downstream",
+    "adjustThenRun": "Pick a speed (preview plays at it), then Run"
+  },
+  "videoRotate": {
+    "rotateLeft": "Rotate 90° counter-clockwise",
+    "rotateRight": "Rotate 90° clockwise",
+    "flipH": "Flip horizontally",
+    "flipV": "Flip vertically",
+    "processing": "Processing…",
+    "done": "Transform applied — ready for downstream",
+    "adjustThenRun": "Rotate / flip (preview is live), then Run"
+  },
+  "videoSplit": {
+    "splitPoint": "Cut",
+    "splitting": "Splitting…",
+    "done": "Split done — A and B ready for downstream",
+    "adjustThenRun": "Drag the handle to place the cut, then Run"
+  },
+  "audioTrim": {
+    "frameStepHint": "Drag to position · ←/→ nudges 10 ms",
+    "noInputAudio": "No input audio — connect an audio or video upstream",
+    "loading": "Loading…",
+    "loadError": "Failed to load audio",
+    "playSelection": "Play selection",
+    "pause": "Pause",
+    "start": "In",
+    "end": "Out",
+    "reset": "Reset",
+    "resetTooltip": "Select the whole audio",
+    "trimming": "Trimming…",
+    "trimmed": "Audio trimmed — ready for downstream",
+    "adjustThenRun": "Drag the handles to pick a range, then Run"
+  },
+  "audioSplit": {
+    "splitPoint": "Cut",
+    "splitting": "Splitting…",
+    "done": "Split done — A and B ready for downstream",
+    "adjustThenRun": "Drag the handle to place the cut, then Run"
+  },
+  "videoVolume": {
+    "volume": "Vol",
+    "fadeIn": "Fade in",
+    "fadeOut": "Fade out",
+    "previewCapNote": "Preview caps at 100% — extra gain is applied on Run",
+    "processing": "Processing…",
+    "done": "Audio adjusted — ready for downstream",
+    "adjustThenRun": "Set volume / fades (preview is live ≤100%), then Run"
+  },
+  "videoMux": {
+    "audioTrack": "Audio",
+    "noAudio": "No audio input — connect one upstream",
+    "replace": "Replace",
+    "mix": "Mix",
+    "offset": "Offset",
+    "needBoth": "Connect both a video and an audio upstream",
+    "processing": "Muxing…",
+    "done": "Audio muxed — ready for downstream",
+    "adjustThenRun": "Pick replace/mix and offset, then Run"
+  },
+  "videoFrames": {
+    "marks": "{n} marks",
+    "addMark": "Mark at playhead",
+    "uniform": "Uniform marks",
+    "clear": "Clear",
+    "removeMarkTip": "Remove mark at {t}s",
+    "addFirst": "Scrub to a frame and add marks, then Run",
+    "readyToRun": "{n} frames marked — Run to extract",
+    "processing": "Extracting…",
+    "done": "Frames extracted — ready for downstream"
+  },
+  "videoExtractFrame": {
+    "first": "First",
+    "middle": "Middle",
+    "last": "Last",
+    "custom": "Custom",
+    "usePlayhead": "Use playhead",
+    "adjustThenRun": "Pick first/middle/last, or scrub and click Use playhead, then Run",
+    "processing": "Extracting…",
+    "done": "Frame extracted — ready for downstream"
+  },
+  "videoResize": {
+    "source": "Source",
+    "processing": "Resizing…",
+    "done": "Resized — ready for downstream",
+    "adjustThenRun": "Set target size or pick a preset, then Run"
+  },
+  "videoCrop": {
+    "play": "Play",
+    "cropping": "Cropping…",
+    "cropped": "Video cropped — ready for downstream",
+    "adjustThenRun": "Frame the crop rectangle, then Run"
+  },
+  "imageCrop": {
+    "noInputImage": "No input image — connect an image upstream",
+    "cropPreviewAlt": "Crop preview",
+    "loading": "Loading…",
+    "ratio": "Ratio",
+    "custom": "Custom",
+    "lockRatio": "Lock aspect ratio",
+    "unlockRatio": "Unlock aspect ratio",
+    "applying": "Applying crop…",
+    "applied": "Crop applied — ready for downstream",
+    "adjustToApply": "Drag the rectangle or pick a ratio to apply"
+  },
+  "panorama": {
+    "empty": "No panorama yet — upload an HDRI / equirect image or click Run with an upstream image",
+    "uploading": "Uploading…",
+    "upload": "Upload panorama",
+    "clearUpload": "Clear upload",
+    "clearUploadTooltip": "Drop the manual source — Run will then derive from upstream again",
+    "manualSourceBadge": "manual",
+    "loadError": "Failed to load panorama"
+  },
+  "imageCompare": {
+    "before": "Before",
+    "after": "After",
+    "noImages": "Connect two images to compare (A / B)"
+  },
+  "storyboard": {
+    "shots": "Shots",
+    "addShot": "Add shot",
+    "empty": "No shots yet — Run to generate from the premise, or add shots manually",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "remove": "Remove shot",
+    "regenerate": "Regenerate this shot via the LLM (keeps the rest)",
+    "noRef": "no reference",
+    "uploadRef": "Upload reference image",
+    "clearRef": "Clear reference",
+    "promptPlaceholder": "Describe this shot…",
+    "cols": {
+      "scene_purpose": "Purpose",
+      "character": "Character",
+      "character_desc": "Character notes",
+      "shot_size": "Shot size",
+      "action": "Action",
+      "emotion": "Emotion",
+      "scene_tags": "Scene",
+      "lighting": "Lighting",
+      "sfx": "SFX",
+      "dialogue": "Dialogue",
+      "image_prompt": "Image prompt",
+      "motion_prompt": "Motion prompt"
+    },
+    "regenerateFailed": "Regenerate shot failed"
+  },
+  "storyboardEditor": {
+    "boards": "Boards",
+    "addBoard": "Add board",
+    "deleteBoard": "Delete board",
+    "moveLeft": "Move left",
+    "moveRight": "Move right",
+    "importUpstream": "Import shots",
+    "imported": "Imported {count} shots",
+    "noUpstreamData": "Upstream storyboard is empty — run the Storyboard node first",
+    "play": "Play animatic",
+    "stop": "Stop",
+    "onionPrev": "Onion skin: previous board",
+    "onionNext": "Onion skin: next board",
+    "newShot": "New shot",
+    "duration": "Duration",
+    "defaultDuration": "Default",
+    "tabBoard": "Board",
+    "tabLayers": "Layers",
+    "refImage": "Reference image",
+    "noRef": "No reference",
+    "uploadRef": "Upload",
+    "clearRef": "Clear",
+    "addRefToCanvas": "Add to canvas",
+    "fields": {
+      "scenePurpose": "Description",
+      "dialogue": "Dialogue",
+      "action": "Action",
+      "notes": "Notes",
+      "character": "Character",
+      "shotSize": "Shot size",
+      "imagePrompt": "Image prompt",
+      "motionPrompt": "Motion prompt"
+    },
+    "importScript": "Import script",
+    "exportAnimatic": "Export animatic",
+    "exportPdf": "Export PDF",
+    "animaticReady": "Animatic rendered - video output is ready for downstream",
+    "animaticFailed": "Animatic export failed",
+    "pdfFailed": "PDF export failed",
+    "psdFailed": "PSD export failed",
+    "exportPsdHint": "Export all boards as Photoshop artboards in one PSD",
+    "exportPsdAnim": "Anim PSD",
+    "exportPsdAnimHint": "Export boards as a Photoshop frame animation PSD",
+    "noScenesFound": "No scenes found in the script (Fountain format; use an {'@'} prefix for character names)",
+    "importImages": "Import images",
+    "importUpstreamImages": "Import batch",
+    "duplicateBoard": "Duplicate board (D)",
+    "dragDuration": "Drag left/right to adjust duration",
+    "suggestDurationHint": "Duration estimated from the dialogue - click to apply",
+    "guideCenter": "Center guide",
+    "guideThirds": "Rule-of-thirds guide",
+    "guideGrid": "Grid guide",
+    "flipH": "Flip board horizontally (Shift+H)",
+    "flipV": "Flip board vertically (Shift+V)",
+    "captions": "Captions (C) - overlay dialogue in playback and exports",
+    "loop": "Loop playback",
+    "gifReady": "GIF rendered - download started",
+    "gifFailed": "GIF export failed",
+    "zipEmpty": "No board images to bundle",
+    "hotkeysHint": ", . boards · N new · D duplicate · P play · O onion · / new shot"
+  },
+  "timeline": {
+    "keyframes": "Keyframes",
+    "connectImages": "Connect images upstream to use as shots",
+    "addSegment": "Add as a shot",
+    "clickKeyframe": "Click a keyframe above to add a shot",
+    "addAudio": "Add audio track",
+    "noAudio": "Connect audio upstream to add a track",
+    "segmentPrompt": "Shot prompt",
+    "promptPlaceholder": "What happens in this shot…",
+    "length": "Length",
+    "fps": "FPS",
+    "shots": "shots"
+  },
+  "director": {
+    "clips": "Clips",
+    "addClip": "Add clip",
+    "empty": "Click + to add the first clip",
+    "chain": "Chain",
+    "chainTooltip": "Feed each clip's last frame into the next clip as an image reference",
+    "chainMode": {
+      "off": "off",
+      "prepend": "prepend frame",
+      "replace": "replace refs"
+    },
+    "clipPrompt": "Clip prompt",
+    "workflow": "Workflow",
+    "sharedRefsHint": "The reference pool for the whole piece. In each clip's prompt, {'@'} the ones that clip should use; a clip with no {'@'} mentions sends the whole pool automatically.",
+    "kind": {
+      "image": "image",
+      "video": "video",
+      "audio": "audio"
+    },
+    "refNotConsumed": "\"{workflow}\" doesn't consume {kind} references — they will be ignored at run time",
+    "refOverLimit": "This workflow consumes at most {n} of these — extra ones will be ignored",
+    "transition": "Transition in",
+    "transitionTooltip": "How this clip blends from the previous one",
+    "workflowDefault": "(default workflow)",
+    "promptPlaceholder": "What happens in this clip…",
+    "duration": "Duration (s)",
+    "rerunClip": "Regenerate this clip now — other clips reuse their cached results",
+    "enabled": "On",
+    "deleteClip": "Delete clip",
+    "duplicateClip": "Duplicate clip",
+    "cached": "Cached — will not regenerate",
+    "generated": "Generated this run",
+    "previewClip": "Preview this clip",
+    "clipPreview": "Clip preview",
+    "play": "Play preview",
+    "pause": "Pause",
+    "playDisabled": "Nothing to preview yet — run the director first",
+    "filmPreview": "Film preview",
+    "clipsPreview": "Rough cut (per-clip, film not assembled yet)"
+  },
+  "gridSplit": {
+    "connectImage": "Connect an image to split",
+    "pickGrid": "Pick a grid preset or set rows × cols",
+    "splitting": "Slicing into {n} tiles…",
+    "done": "Split into {n} tiles — ready for downstream",
+    "rows": "Rows",
+    "cols": "Cols",
+    "border": "Border",
+    "outerBorder": "Outer border"
+  },
+  "imageConcat": {
+    "connectImages": "Connect images or an image batch to concat",
+    "noInputs": "No input images — connect images upstream",
+    "dragToReorder": "Drag tiles to set the concat order",
+    "composing": "Joining {n} images…",
+    "done": "Joined into {w} × {h} — ready for downstream",
+    "layout": {
+      "horizontal": "Row",
+      "vertical": "Column",
+      "grid": "Grid"
+    },
+    "cols": "Cols",
+    "gap": "Gap",
+    "outerGap": "Outer gap",
+    "bg": "Fill",
+    "transparent": "None",
+    "white": "White",
+    "black": "Black"
+  },
+  "panoramaView": {
+    "connectPanorama": "Connect a panorama upstream",
+    "orbitToCapture": "Drag to look around — releasing captures the view",
+    "capturing": "Capturing viewport…",
+    "captured": "Viewport captured — ready for downstream",
+    "aspect": "Aspect",
+    "resolution": "Resolution",
+    "viewCount": "View count",
+    "adjustCountToCapture": "Move the slider to capture views",
+    "capturingCount": "Capturing {i}/{n}…",
+    "capturedN": "Captured {n} views — ready for downstream"
+  },
+  "rotate": {
+    "angle": "Angle",
+    "applying": "Applying rotation…",
+    "applied": "Rotation applied — ready for downstream",
+    "adjustToApply": "Slide or click a quick angle to apply"
+  },
+  "colorGrade": {
+    "effect": "Effect",
+    "reset": "Reset",
+    "resetCurve": "Reset curve",
+    "on": "On",
+    "off": "Off",
+    "applying": "Applying grade…",
+    "applied": "Grade applied — ready for downstream",
+    "adjustToApply": "Adjust sliders to apply",
+    "noInputImage": "Connect an image to grade",
+    "effects": {
+      "brightnessContrast": "Brightness / Contrast",
+      "colorAdjustment": "Color Adjustment",
+      "colorBalance": "Color Balance",
+      "hueSaturation": "Hue / Saturation",
+      "imageLevels": "Levels",
+      "colorCurves": "Curves"
+    },
+    "params": {
+      "brightness": "Brightness",
+      "contrast": "Contrast",
+      "temperature": "Temperature",
+      "tint": "Tint",
+      "vibrance": "Vibrance",
+      "saturation": "Saturation",
+      "shadowsR": "Shadows R",
+      "shadowsG": "Shadows G",
+      "shadowsB": "Shadows B",
+      "midtonesR": "Midtones R",
+      "midtonesG": "Midtones G",
+      "midtonesB": "Midtones B",
+      "highlightsR": "Highlights R",
+      "highlightsG": "Highlights G",
+      "highlightsB": "Highlights B",
+      "preserveLuminosity": "Preserve luminosity",
+      "mode": "Range",
+      "colorspace": "Space",
+      "hue": "Hue",
+      "lightness": "Lightness",
+      "overlap": "Overlap",
+      "channel": "Channel",
+      "inputBlack": "In black",
+      "inputWhite": "In white",
+      "gamma": "Gamma",
+      "outputBlack": "Out black",
+      "outputWhite": "Out white",
+      "curveMaster": "RGB",
+      "curveRed": "Red",
+      "curveGreen": "Green",
+      "curveBlue": "Blue"
+    },
+    "options": {
+      "hsMode": {
+        "master": "Master",
+        "reds": "Reds",
+        "yellows": "Yellows",
+        "greens": "Greens",
+        "cyans": "Cyans",
+        "blues": "Blues",
+        "magentas": "Magentas",
+        "colorize": "Colorize"
+      },
+      "colorspace": {
+        "hsl": "HSL",
+        "hsv": "HSV"
+      },
+      "channel": {
+        "rgb": "RGB",
+        "r": "Red",
+        "g": "Green",
+        "b": "Blue"
+      }
+    }
+  },
+  "mirror": {
+    "horizontal": "Horizontal flip",
+    "vertical": "Vertical flip",
+    "applying": "Applying mirror…",
+    "applied": "Mirror applied — ready for downstream",
+    "adjustToApply": "Toggle flips to apply"
+  },
+  "painter": {
+    "tool": "Tool",
+    "brush": "Brush",
+    "eraser": "Eraser",
+    "fill": "Fill",
+    "rect": "Rectangle",
+    "ellipse": "Ellipse",
+    "label": "Numbered label",
+    "size": "Size",
+    "color": "Color",
+    "opacity": "Opacity",
+    "hardness": "Hardness",
+    "clear": "Clear"
+  },
+  "camera": {
+    "horizontal": "H",
+    "vertical": "V",
+    "zoom": "Z",
+    "resetToDefaults": "Reset to defaults",
+    "azimuth": {
+      "frontView": "front view",
+      "frontRightQuarterView": "front-right quarter view",
+      "rightSideView": "right side view",
+      "backRightQuarterView": "back-right quarter view",
+      "backView": "back view",
+      "backLeftQuarterView": "back-left quarter view",
+      "leftSideView": "left side view",
+      "frontLeftQuarterView": "front-left quarter view"
+    },
+    "elevation": {
+      "lowAngleShot": "low-angle shot",
+      "eyeLevelShot": "eye-level shot",
+      "elevatedShot": "elevated shot",
+      "highAngleShot": "high-angle shot"
+    },
+    "distance": {
+      "wideShot": "wide shot",
+      "mediumShot": "medium shot",
+      "closeUp": "close-up"
+    }
+  },
+  "relight": {
+    "presets": "Presets",
+    "preset": {
+      "threePoint": "Three-point",
+      "rembrandt": "Rembrandt",
+      "butterfly": "Butterfly",
+      "rim": "Rim / backlight",
+      "side": "Side light"
+    }
+  },
+  "lightBall": {
+    "directional": "Directional",
+    "point": "Point",
+    "spot": "Spot",
+    "addLight": "Add light",
+    "removeLight": "Remove light",
+    "noLights": "Add a light to get started.",
+    "color": "Color",
+    "intensity": "Intensity",
+    "range": "Range",
+    "innerCone": "Inner cone",
+    "outerCone": "Outer cone",
+    "showGizmos": "Show gizmos",
+    "hideGizmos": "Hide gizmos",
+    "transformNone": "None",
+    "transformPosition": "Light pos",
+    "transformTarget": "Target",
+    "outputView": "Output view",
+    "lockCamera": "Lock camera",
+    "unlockCamera": "Unlock camera"
+  },
+  "outpaint": {
+    "left": "Left",
+    "top": "Top",
+    "right": "Right",
+    "bottom": "Bottom",
+    "reset": "Reset",
+    "output": "Output",
+    "noInputImage": "Wire an image to begin"
+  },
+  "fileSlot": {
+    "releaseToUpload": "Release to upload",
+    "clickOrDrag": "Click or drag {kind}",
+    "remove": "Remove {kind}",
+    "image": "image",
+    "video": "video"
+  },
+  "mention": {
+    "promptPlaceholder": "Prompt — type {'@'} to insert a saved fragment",
+    "newTag": "new",
+    "create": "+ Create",
+    "newFragment": "new fragment",
+    "createFragment": "+ Create fragment",
+    "invalidLabel": "Invalid label — start with a letter / underscore (Chinese is fine), then letters / digits / _ / -",
+    "noEntries": "No entries yet — type a label to create one",
+    "contentPlaceholder": "Content this {'@'}-token expands to. (For characters / other kinds, use the ComfyTV button → Entries dialog.)",
+    "save": "Save (Ctrl+Enter)",
+    "parse": "Recognize pasted references (e.g. {'@'}图片#0 / {'@'}image #0) and turn them into chips",
+    "promptBadge": "expands",
+    "imageSlots": "Connected inputs",
+    "imageChip": "image {n}",
+    "imageExpand": "image {n}",
+    "videoChip": "video {n}",
+    "videoExpand": "video {n}",
+    "audioChip": "audio {n}",
+    "audioExpand": "audio {n}",
+    "imageItemTitle": "Sent at run as \"{text}\" · {note}",
+    "imageTooltipMissing": "Position {n} is empty right now — this token is dropped at run"
+  },
+  "entries": {
+    "title": "Entries",
+    "movedNotice": "Entry management has moved to the ComfyTV left sidebar — open the \"Entries\" tab there.",
+    "movedNoticeDeprecation": "This dialog will be removed in the next release.",
+    "import": "Import",
+    "importTooltip": "Import entries from a JSON backup — rows identical to an existing entry are skipped, everything else is added as new",
+    "export": "Export",
+    "exportTooltip": "Export all entries of this project as a JSON backup",
+    "exportEmpty": "No entries to export.",
+    "importResult": "Imported {added} new, skipped {dup} duplicate and {invalid} invalid.",
+    "importError": "Import failed: not a valid entries JSON file.",
+    "refHelpPre": "Reference any entry in a stage's prompt with",
+    "refHelpPost": "Unknown tokens stay literal.",
+    "colLabel": "Label",
+    "colContent": "Content",
+    "deleteTitle": "Delete {'@'}{label}",
+    "confirmDelete": "Delete {'@'}{label}? Existing {'@'}{label} tokens will fall back to literal text.",
+    "labelError": "Start with a letter / underscore (Chinese is fine), then letters / digits / _ / -",
+    "emptyKind": "No {kind} yet. Click + Add below.",
+    "labelPlaceholder": "label",
+    "save": "Save",
+    "addKind": "+ Add {kind}",
+    "promptHelp": "Prompt assets are inserted EXPANDED into the prompt (text + slot chips), not as a tag. They may reference slots ({'@'}image_N / {'@'}video_N / {'@'}audio_N) but no other entries.",
+    "promptRefsError": "Prompt assets can't reference other entries — remove: {tokens}"
+  },
+  "promptUpstream": {
+    "connected": "{n} connected text input(s) will be appended to this prompt at run",
+    "pending": "(upstream not run yet)"
+  },
+  "promptSave": {
+    "open": "Save this prompt as a reusable asset (Entries → Prompts)",
+    "hint": "Slot references ({'@'}image_N …) are kept; references to other entries are not allowed.",
+    "labelPlaceholder": "asset name",
+    "save": "Save prompt",
+    "entryRefsError": "Remove entry references before saving: {tokens}"
+  },
+  "promptEntries": {
+    "open": "Browse saved entries and insert into the prompt",
+    "insert": "Insert",
+    "empty": "No entries yet — save one with the bookmark button, or manage them in the Entries sidebar tab.",
+    "searchPlaceholder": "Search label or content…",
+    "noMatch": "No entries match."
+  },
+  "collab": {
+    "editName": "Edit your display name",
+    "you": "you",
+    "offline": "Collaboration is connecting…",
+    "alone": "No one else is online.",
+    "stale": "stale",
+    "badgeOnline": "{count} online",
+    "badgeEditing": "co-editing · {count}",
+    "badgeTooltip": "ComfyTV collaboration — see the ComfyTV sidebar",
+    "toastTitle": "ComfyTV collaboration",
+    "someoneStarted": "Someone started co-editing this project. Join from the ComfyTV sidebar.",
+    "start": "start co-editing",
+    "joinEdit": "join co-editing",
+    "joinEditConfirm": "Joining will REPLACE this tab's canvas with the shared graph. Unsaved local changes will be lost. Continue?",
+    "coEditing": "co-editing",
+    "liveSession": "Co-editing in progress",
+    "emptyCanvas": "No stages on the shared canvas yet."
+  },
+  "menu": {
+    "openEntryManager": "ComfyTV — open entry manager",
+    "entriesTitle": "ComfyTV Entries",
+    "entriesButtonTooltip": "ComfyTV — entries (fragments / characters / …)",
+    "configSidebarTooltip": "ComfyTV — workflow config & asset library",
+    "botSidebarTooltip": "ComfyTV Bot - chat with an agent that drives the canvas"
+  },
+  "valuePreview": {
+    "moreShots": "+ {n} more",
+    "emptyTimeline": "empty timeline",
+    "fromUpstream": "From the connected upstream batch — remove it upstream, not here"
+  },
+  "run": {
+    "stagesRunPerNode": "ComfyTV stages run individually — use each node's Run button. Nothing to run with the global Run here."
+  },
+  "nodeCategories": {
+    "ComfyTV": "ComfyTV",
+    "Project": "Project",
+    "Generate": "Generate",
+    "Compose": "Compose",
+    "Panorama": "Panorama",
+    "Image": "Image",
+    "Video": "Video",
+    "Audio": "Audio",
+    "Input": "Input",
+    "Bridge": "Bridge"
+  },
+  "workflowLink": {
+    "title": "Link a ComfyUI workflow",
+    "intro": "Link a workflow from ComfyUI's own library. Edit it normally in ComfyUI and save — ComfyTV picks up your changes automatically.",
+    "searchPlaceholder": "Search workflows…",
+    "loading": "Loading workflows…",
+    "empty": "No workflows found in ComfyUI's library.",
+    "loadFailed": "Couldn't list workflows: {detail}",
+    "link": "Link",
+    "linking": "Linking…",
+    "linkedBadge": "Linked",
+    "linkedToast": "Linked \"{label}\"",
+    "linkFailed": "Link failed",
+    "unlink": "Unlink",
+    "unlinking": "Unlinking…",
+    "unlinkedToast": "Unlinked \"{label}\"",
+    "unlinkFailed": "Unlink failed",
+    "sourceLabel": "Source",
+    "sourceLocal": "This machine",
+    "introRemote": "Browse the remote machine's ComfyUI workflow library. Pull copies the original graph-format workflow into ComfyTV's local library — configure its bindings here, then run it on any server.",
+    "pull": "Pull",
+    "pulling": "Pulling…",
+    "repull": "Pull again",
+    "pulledBadge": "Pulled",
+    "pulledToast": "Pulled \"{label}\"",
+    "pullFailed": "Pull failed"
+  },
+  "openInComfy": {
+    "open": "Open in ComfyUI",
+    "tooltip": "Open this workflow in a new ComfyUI tab",
+    "failed": "Couldn't open in ComfyUI: {detail}"
+  },
+  "scene3d": {
+    "undo": "Undo",
+    "redo": "Redo",
+    "position": "Pos",
+    "rotation": "Rot",
+    "scale": "Scale",
+    "animationClip": "Clip",
+    "speed": "Speed",
+    "startOffset": "Offset",
+    "loop": "Loop",
+    "color": "Color",
+    "intensity": "Intensity",
+    "range": "Range",
+    "innerCone": "Inner cone",
+    "outerCone": "Outer cone",
+    "target": "Target",
+    "cube": "Cube",
+    "sphere": "Sphere",
+    "cylinder": "Cylinder",
+    "plane": "Plane",
+    "directional": "Directional",
+    "point": "Point",
+    "spot": "Spot",
+    "addCharacter": "Character",
+    "addObject": "Object",
+    "addLight": "Light",
+    "lightPresets": "Light presets",
+    "preset_studio": "Studio",
+    "preset_outdoor": "Outdoor",
+    "preset_dramatic": "Dramatic",
+    "preset_none": "No lights",
+    "removeObject": "Remove selected",
+    "fitToScene": "Fit to scene",
+    "fitToSceneHint": "Rescale the model to scene size, center it and rest it on the ground",
+    "noSelection": "Add a character, object or light to start.",
+    "gizmoNone": "No gizmo",
+    "gizmoTranslate": "Move",
+    "gizmoRotate": "Rotate",
+    "gizmoScale": "Scale",
+    "cameraPreset": "Camera",
+    "freeCamera": "Free camera",
+    "playPause": "Play / pause",
+    "timelineLoop": "Loop playback",
+    "shotsTrack": "Shots",
+    "addShot": "Shot",
+    "shotCamera": "Camera",
+    "shotLock": "Lock target",
+    "shotLockNone": "None (free)",
+    "shotDuration": "Frames",
+    "shotMoveUp": "Move earlier",
+    "shotMoveDown": "Move later",
+    "addPath": "Add path",
+    "addPathHint": "Lay a walk path; drag anchors in the viewport to shape it",
+    "removePath": "Remove path",
+    "addPrompt": "Prompt",
+    "promptEmpty": "(empty)",
+    "promptStart": "Start",
+    "promptEnd": "End",
+    "promptPlaceholder": "Prompt for this frame range (feeds downstream generation)",
+    "autoPrompts": "Auto-generate",
+    "autoPromptsHint": "Generate camera-language prompts (shot size, angle, lens, move) for every shot",
+    "planView": "Plan view",
+    "floorOnly": "Floor only",
+    "tintColor": "Tint",
+    "presetFovScale": "FOV scale",
+    "presetPathScale": "Path scale",
+    "presetYaw": "Yaw",
+    "presetRoll": "Roll",
+    "presetReverse": "Reverse",
+    "presetOffset": "Offset (XYZ)",
+    "resetTuning": "Reset",
+    "width": "Width",
+    "height": "Height",
+    "channel": "Channel",
+    "channelOption": {
+      "color": "Image",
+      "depth": "Depth",
+      "normal": "Normal",
+      "openpose": "OpenPose",
+      "id": "ID Matte"
+    },
+    "fps": "FPS",
+    "frameCount": "Frames",
+    "capture": "Capture",
+    "record": "Record",
+    "recording": "Recording…",
+    "captureFailed": "Capture failed",
+    "recordFailed": "Recording failed",
+    "webcodecsUnsupported": "Video recording needs WebCodecs (VideoEncoder), which this browser lacks.",
+    "noDurationToRecord": "Nothing to record: add a camera preset, an animated character, or set a frame count.",
+    "failedToInit": "Failed to initialize the 3D scene editor.",
+    "failedToLoadAssets": "Failed to load 3D scene assets.",
+    "lightGizmoHint": "Lights use dedicated handles: orbit rings for directional, position/target arrows for point and spot.",
+    "showGrid": "Grid",
+    "showRoom": "Grid room",
+    "background": "Background",
+    "addCamera": "Camera",
+    "addModel": "Model",
+    "failedToLoadModelAsset": "Failed to load the 3D model asset.",
+    "cameraFov": "FOV",
+    "lookThrough": "Look through this camera",
+    "exitLookThrough": "Back to free camera",
+    "outputCamera": "Render camera",
+    "closePipPreview": "Close camera preview",
+    "sectionOutput": "Output",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit fullscreen",
+    "environment": "Environment",
+    "lookThroughGizmoHint": "Exit the camera view to move this camera — you're looking through it.",
+    "cameraPresetGizmoHint": "This camera follows a preset path — dragging (move) adjusts the path offset; rotation is baked (tune with yaw/roll).",
+    "switchToPipView": "Look through this camera",
+    "renameHint": "Double-click to rename",
+    "hideObject": "Hide",
+    "showObject": "Show"
+  },
+  "modelPreview": {
+    "loading": "Loading model…",
+    "loadFailed": "Failed to load model"
+  },
+  "modelLoader": {
+    "upload": "Upload",
+    "uploading": "Uploading…",
+    "empty": "No 3D models in input/3d yet — upload one to get started.",
+    "pickHint": "Select a 3D model…"
+  },
+  "modelBinder": {
+    "noModel": "Pick or upload a model above first",
+    "pickHint": "Click the model to select a part, then click a material to bind it",
+    "selected": "Part: {part}",
+    "unbind": "Unbind"
+  },
+  "meshPrimitive": {
+    "kind": {
+      "cube": "Cube",
+      "sphere": "Sphere",
+      "cylinder": "Cylinder",
+      "cone": "Cone",
+      "plane": "Plane",
+      "torus": "Torus"
+    },
+    "width": "Width",
+    "height": "Height",
+    "depth": "Depth",
+    "radius": "Radius",
+    "radiusTop": "Top radius",
+    "radiusBottom": "Bottom radius",
+    "tube": "Tube",
+    "widthSegments": "Width segments",
+    "heightSegments": "Height segments",
+    "depthSegments": "Depth segments",
+    "radialSegments": "Radial segments",
+    "tubularSegments": "Tubular segments",
+    "openEnded": "Open ended",
+    "phiStart": "Phi start",
+    "phiLength": "Phi length",
+    "thetaStart": "Theta start",
+    "thetaLength": "Theta length",
+    "arc": "Arc"
+  },
+  "lineArt": {
+    "noInputModel": "Wire in a 3D model to render line art",
+    "model": "Model",
+    "result": "Line art",
+    "orbitHint": "Orbit to frame the view — the render uses this camera",
+    "width": "Width",
+    "height": "Height",
+    "thickness": "Line width",
+    "silhouette": "Silhouette",
+    "crease": "Creases",
+    "creaseAngle": "Crease angle",
+    "boundary": "Boundaries",
+    "occlusion": "Occlusion",
+    "invert": "Black on white",
+    "on": "On",
+    "off": "Off",
+    "processing": "Rendering line art…",
+    "done": "Done — see the viewport above",
+    "frameThenRun": "Frame the view, then run"
+  },
+  "meshOps": {
+    "operation": "Operation",
+    "op": {
+      "decimate": "Decimate",
+      "remesh": "Remesh",
+      "weld": "Weld",
+      "fill_holes": "Fill Holes",
+      "smooth_normals": "Smooth Normals",
+      "subdivide": "Subdivide",
+      "unwrap": "UV Unwrap",
+      "export": "Export"
+    },
+    "noInputModel": "Connect a 3D model to process",
+    "source": "Source",
+    "result": "Result",
+    "uvAtlas": "UV Atlas",
+    "processing": "Processing mesh…",
+    "done": "Done — result shown above",
+    "adjustThenRun": "Adjust parameters, then Run",
+    "targetFaces": "Target faces",
+    "placementMode": "Placement",
+    "featureEdgeWeight": "Feature edge weight",
+    "featureEdgeAngle": "Feature edge angle",
+    "voxelResolution": "Voxel resolution",
+    "signMode": "Distance field",
+    "smoothIters": "Smoothing",
+    "projectBack": "Project back",
+    "weldTolerance": "Weld tolerance",
+    "maxPerimeter": "Max hole perimeter",
+    "maxHoleVerts": "Max hole verts",
+    "creaseAngle": "Crease angle",
+    "segmenter": "Segmenter",
+    "atlasResolution": "Atlas resolution",
+    "padding": "Chart padding",
+    "bakedMaps": "Baked maps",
+    "bakeNormal": "Normal map",
+    "bakeAo": "Ambient occlusion",
+    "mapResolution": "Map resolution",
+    "cageDistance": "Cage distance",
+    "aoSamples": "AO samples",
+    "aoStrength": "AO strength",
+    "exportFormat": "Format",
+    "primitiveKind": "Primitive",
+    "primitiveSize": "Size",
+    "segments": "Segments",
+    "booleanOp": "Operation",
+    "subdivideIters": "Iterations",
+    "runToGenerate": "Set parameters, then Run to generate",
+    "needTwoModels": "Connect two models (A and B) to combine",
+    "placeThenRun": "Pick A or B, drag the gizmo to place it, then Run",
+    "modelsConnected": "{n}/2 connected",
+    "target": {
+      "a": "Model A",
+      "b": "Model B"
+    },
+    "gizmo": {
+      "translate": "Move",
+      "rotate": "Rotate",
+      "scale": "Scale",
+      "reset": "Reset"
+    },
+    "channel": {
+      "material": "Material",
+      "clay": "Clay",
+      "normal": "Normals",
+      "wire": "Wireframe",
+      "uv": "UV"
+    },
+    "on": "On",
+    "off": "Off",
+    "opt": {
+      "midpoint": "Midpoint",
+      "qem": "QEM optimal",
+      "udf": "UDF (robust)",
+      "sdf": "SDF (clean)",
+      "pec": "PEC (GPU)",
+      "adaptive": "Adaptive (CPU)",
+      "glb": "GLB",
+      "obj": "OBJ",
+      "stl": "STL",
+      "cube": "Cube",
+      "sphere": "Sphere",
+      "cylinder": "Cylinder",
+      "cone": "Cone",
+      "plane": "Plane",
+      "torus": "Torus",
+      "union": "Union",
+      "difference": "Difference",
+      "intersect": "Intersect"
+    }
+  },
+  "splitPart": {
+    "noInputImage": "Connect an image to annotate parts",
+    "tool": {
+      "point-pos": "+ point",
+      "point-neg": "− point",
+      "box": "Box"
+    },
+    "newGroup": "New part",
+    "clear": "Clear",
+    "chipBox": "Box {n}",
+    "chipPoints": "Part {n} ({count} pts)",
+    "hint": "Click to add points to the active part (right-click = exclude); drag with Box to mark a part per box. Or leave empty and type a concept for the text workflow."
+  },
+  "materialStage": {
+    "presets": "Presets",
+    "preset": {
+      "plasticGlossy": "Glossy plastic",
+      "plasticMatte": "Matte plastic",
+      "metalPolished": "Polished metal",
+      "metalBrushed": "Brushed metal",
+      "glassClear": "Clear glass",
+      "glassFrosted": "Frosted glass",
+      "rubber": "Rubber",
+      "ceramic": "Ceramic"
+    },
+    "color": "Color",
+    "param": {
+      "metalness": "Metalness",
+      "roughness": "Roughness",
+      "transmission": "Transmission",
+      "opacity": "Opacity",
+      "clearcoat": "Clearcoat",
+      "ior": "IOR"
+    }
+  },
+  "loaderDrop": {
+    "mismatchTitle": "Wrong file type",
+    "typeMismatch": "This node only loads {kind}.",
+    "assetTypeMismatch": "This node loads {expected}, but the dropped asset is {actual}.",
+    "failedTitle": "ComfyTV upload",
+    "uploadFailed": "Upload failed: {detail}"
+  },
+  "fxChain": {
+    "title": "FX Chain",
+    "empty": "Chain FX nodes along the video wire into this node",
+    "noPreview": "no live preview",
+    "delivery": "Delivery",
+    "dColorspace": "Colorspace",
+    "dSize": "Resolution (short side)",
+    "dFps": "Frame rate",
+    "dCodec": "Codec",
+    "dQuality": "Quality",
+    "sourceOpt": "Source",
+    "qDraft": "Draft",
+    "qStandard": "Standard",
+    "qHigh": "High"
+  },
+  "fxPreview": {
+    "run": "Preview clip",
+    "stale": "Params changed — preview again",
+    "window": "Real-filter preview · {s}s",
+    "failed": "Preview failed — try again"
+  },
+  "fx": {
+    "processing": "Processing…",
+    "done": "Done — ready for downstream",
+    "adjustThenRun": "Adjust parameters, then Run",
+    "fullscreen": "Full size",
+    "exitFullscreen": "Exit full size",
+    "chainMode": "Adjust freely — an FX Chain node downstream renders once",
+    "makeProxy": "PROXY?",
+    "makeProxyHint": "Large source — generate a lightweight proxy for smooth preview (Run still uses the original)",
+    "needsTwoInputs": "Wire two videos into A and B",
+    "needsAudioOrVideo": "Wire an audio or video input",
+    "previewNote": "Preview is approximate — Run renders precisely",
+    "mode": "Mode",
+    "method": "Method",
+    "effect": "Effect",
+    "scope": "Scope",
+    "preset": "Preset",
+    "transition": "Transition",
+    "amount": "Amount",
+    "size": "Size",
+    "strength": "Strength",
+    "edgePreserve": "Edge keep",
+    "exposure": "Exposure",
+    "black": "Black",
+    "temperature": "Temp (K)",
+    "tempMix": "Temp mix",
+    "hue": "Hue",
+    "saturation": "Saturation",
+    "vibrance": "Vibrance",
+    "shadows": "Shadows",
+    "midtones": "Midtones",
+    "highlights": "Highlights",
+    "preserveLightness": "Preserve lightness",
+    "resetWheels": "Reset wheels",
+    "master": "Master",
+    "red": "Red",
+    "green": "Green",
+    "blue": "Blue",
+    "resetCurve": "Reset curve",
+    "curveHint": "Click to add · drag to move · right-click deletes",
+    "keyColor": "Key color",
+    "pickFromVideo": "Pick from frame",
+    "similarity": "Similarity",
+    "blend": "Blend",
+    "despill": "Despill",
+    "despillExpand": "Despill expand",
+    "outAlpha": "Alpha (WebM)",
+    "outMatte": "B/W matte",
+    "duration": "Duration",
+    "offset": "Offset",
+    "offsetAuto": "0 = auto (end of A)",
+    "lumaPattern": "Luma pattern",
+    "lumaWiredHint": "Using the wired luma image",
+    "softness": "Softness",
+    "rangeX": "Range X",
+    "rangeY": "Range Y",
+    "edgeMode": "Edge fill",
+    "threshold": "Threshold",
+    "minGap": "Min gap",
+    "detectHint": "Run scans for hard cuts and outputs one thumbnail per scene",
+    "sceneFrames": "Scene frames",
+    "sceneClips": "Scene clips",
+    "sceneClipsHint": "Run splits the video at each cut into per-scene clips — wire the clips output into a Video Picker",
+    "sceneClipPickHint": "Click a clip to select it — re-run and the clips output becomes that clip",
+    "cutFast": "Fast (keyframe)",
+    "cutPrecise": "Precise (re-encode)",
+    "targetFps": "Target fps",
+    "slowFactor": "Slow ×",
+    "miMode": "Interp mode",
+    "rateFrame": "Same rate",
+    "rateField": "Double rate",
+    "block": "Block",
+    "atSeconds": "At (s)",
+    "middle": "middle",
+    "thresholdDb": "Threshold",
+    "ratio": "Ratio",
+    "attack": "Attack",
+    "release": "Release",
+    "makeup": "Makeup",
+    "knee": "Knee",
+    "intensity": "Intensity",
+    "eqHint": "Double-click adds a band · drag moves · wheel = Q · double-click a dot removes",
+    "targetI": "Target LUFS",
+    "targetTp": "True peak",
+    "targetLra": "LRA",
+    "frameLen": "Frame (ms)",
+    "gaussWin": "Gauss win",
+    "silenceDb": "Silence (dB)",
+    "minSilence": "Min silence (s)",
+    "lutFile": "LUT file",
+    "upload": "Upload",
+    "interp": "Interp",
+    "noLuts": "No LUTs yet — upload a .cube file",
+    "lutPreviewUnavailable": "Live preview supports .cube and .3dl only — this LUT is applied on run",
+    "refresh": "Refresh",
+    "operator": "Blend mode",
+    "opacity": "Opacity",
+    "position": "Position",
+    "scale": "Scale",
+    "rotation": "Rotation",
+    "skew": "Skew",
+    "motionBlur": "Motion blur",
+    "keyframes": "Keyframes",
+    "addKey": "Add key",
+    "delKey": "Delete key",
+    "clearKeys": "Clear",
+    "dragHint": "Drag the frame to move · wheel to scale",
+    "cornerHint": "Drag the four corner handles",
+    "rotoHint": "Click adds a point · drag moves · double-click a point removes it",
+    "trackHint": "Click the frame to set the track point",
+    "needsBgFg": "Wire background and foreground videos",
+    "foreground": "Foreground",
+    "background": "Background",
+    "text": "Text",
+    "fontLbl": "Font",
+    "fontSize": "Size",
+    "colorLbl": "Color",
+    "strokeLbl": "Stroke",
+    "boxLbl": "Box",
+    "boxOpacity": "Box opacity",
+    "edgeMargin": "Margin",
+    "anchor": "Anchor",
+    "tStart": "Start (s)",
+    "tEnd": "End (s)",
+    "tEndAuto": "-1 = to the end",
+    "fade": "Fade (s)",
+    "subsPlaceholder": "Paste SRT / WebVTT cues here…",
+    "cues": "cues",
+    "trackPoint": "Track point",
+    "pattern": "Pattern",
+    "searchR": "Search",
+    "feather": "Feather",
+    "invert": "Invert",
+    "transitionGroup": {
+      "fade": "Fade",
+      "wipe": "Wipe",
+      "slide": "Slide & Smooth",
+      "shape": "Shapes",
+      "diagslice": "Diagonal & Slice",
+      "coverreveal": "Cover & Reveal",
+      "wind": "Wind",
+      "fx": "FX"
+    },
+    "echoHint": "Layered frame echoes with feedback trails.",
+    "needsRetimeMap": "Map mode needs a grayscale retime image",
+    "expressionHint": "Vars: t, frame, duration, fps. Fns: noise, fbm, turbulence, smoothstep, remap, mix, hash, random, sin/cos…",
+    "stab360Hint": "Two-pass: analyzes equirect yaw/pitch motion, smooths the camera path, then re-renders.",
+    "stmapGenHint": "16-bit STMap for the undistort → comp → redistort workflow. Feed it into the STMap node."
+  },
+  "afx": {
+    "custom": "Custom",
+    "compliance": "Platform compliance",
+    "hum": "De-hum",
+    "harmonics": "Harmonics",
+    "waveformPro": "Waveform+",
+    "spectrumPro": "Spectrum+",
+    "rmsLayer": "RMS layer",
+    "clipMarks": "Mark clipping",
+    "dbAxis": "dB axis",
+    "rangeDb": "Range",
+    "gainDb": "Gain",
+    "freqGain": "Freq gain (dB/oct)",
+    "normalize": "Normalize",
+    "peakTarget": "Peak target",
+    "rmsConstraint": "RMS constraint",
+    "lufsConstraint": "LUFS constraint",
+    "strictestNote": "The strictest constraint wins (constant gain)",
+    "gain": "Gain",
+    "pan": "Pan",
+    "panLaw": "Pan law",
+    "panLawLinear": "Linear (Audacity)",
+    "panLawPower": "Const. power (Ardour)",
+    "dither": "Dither",
+    "detect": "Detect",
+    "bySilence": "By silence",
+    "byJson": "Manual JSON",
+    "minSegment": "Min segment",
+    "edgeFade": "Edge fade",
+    "namingLbl": "Naming",
+    "prefixPh": "File name prefix…",
+    "filesOut": "files exported",
+    "sourceLbl": "Source",
+    "wet": "Wet",
+    "dryLbl": "Dry",
+    "normalizePeak": "Normalize peak",
+    "needsSrcAndIr": "Wire a source audio and an IR audio",
+    "sweepHint": "Generates a Farina ESS sweep — play it in a room, record the response, then use Deconvolve",
+    "fminLbl": "From",
+    "fmaxLbl": "To",
+    "ampLbl": "Amplitude",
+    "tailLbl": "Tail silence",
+    "deconvHint": "Feed the recorded sweep response; parameters must match the Sweep node",
+    "irLen": "IR length",
+    "echoFeedback": "Feedback (Audacity)",
+    "echoFeedbackNote": "Infinite repeats, exact Audacity Echo structure",
+    "keepSilence": "Keep silence (s)",
+    "echoMountains": "Mountains",
+    "echoMountains2": "Two mountains",
+    "echoDoubled": "Doubled",
+    "echoRobot": "Robot",
+    "inGain": "In gain",
+    "outGain": "Out gain",
+    "delayMs": "Delay",
+    "decay": "Decay",
+    "rateHz": "Rate",
+    "depth": "Depth",
+    "regen": "Feedback",
+    "width": "Width",
+    "triangular": "Triangular",
+    "sinusoidal": "Sinusoidal",
+    "chorusSingle": "Single",
+    "chorusDouble": "Double",
+    "chorusTriple": "Triple",
+    "widen": "Widen",
+    "balance": "Balance",
+    "mono": "Mono",
+    "swap": "Swap L/R",
+    "feedback": "Feedback",
+    "drymix": "Dry mix",
+    "range": "Range",
+    "sideGain": "Side gain",
+    "leftDelay": "L delay",
+    "rightDelay": "R delay",
+    "speed": "Speed",
+    "pitch": "Pitch",
+    "reverse": "Reverse",
+    "tempo": "Tempo",
+    "semitones": "Semitones",
+    "speedNote": "atempo keeps pitch while changing speed",
+    "pitchNote": "Pitch shift keeps duration (resample + atempo)",
+    "declick": "De-click",
+    "declip": "De-clip",
+    "denorm": "Denormals",
+    "wavelet": "Wavelet NR",
+    "window": "Window",
+    "burst": "Burst",
+    "hsize": "History",
+    "levelDb": "Level",
+    "sigma": "Sigma",
+    "percent": "Percent",
+    "levels": "Levels",
+    "clipLevel": "Clip",
+    "adaptive": "Adaptive",
+    "bits": "Bits",
+    "mix": "Mix",
+    "drive": "Drive",
+    "freqHz": "Freq",
+    "curveOutA": "Fade-out curve (A)",
+    "curveInB": "Fade-in curve (B)",
+    "overlap": "Overlap (B starts under A's fade)",
+    "needsTwoAudio": "Wire two audio (or video) inputs into A and B",
+    "loudness": "Loudness",
+    "volume": "Volume",
+    "stats": "Stats",
+    "silence": "Silence",
+    "analyzeHint": "Run measures the audio and prints a report",
+    "waveform": "Waveform",
+    "spectrum": "Spectrum",
+    "splitChannels": "Split channels",
+    "legend": "Legend",
+    "mixBack": "Mix voice back over ducked audio",
+    "threshold": "Threshold",
+    "pitchHq": "Pitch HQ",
+    "stretchHq": "Stretch HQ",
+    "hqNote": "Phase-locked vocoder (StaffPad algorithm) — slower but much cleaner than the standard modes.",
+    "stemSplitHint": "Hybrid Demucs 4-stem separation. First run downloads the model (~319 MB). Vocals / accompaniment cover karaoke workflows.",
+    "reduction": "Reduction",
+    "sensitivity": "Sensitivity",
+    "freqSmoothing": "Freq Smoothing",
+    "nrProfileWired": "Noise profile: from the wired noise sample.",
+    "nrProfileAuto": "Noise profile: auto (quietest 10% of frames). Wire a noise-only clip into noise_sample for best results.",
+    "beats": "Beats",
+    "onsets": "Onsets",
+    "notes": "Notes",
+    "minGap": "Min Gap",
+    "mirHint": "Outputs keyframe pulses (wire into Transform/Composite track) and labels JSON with times.",
+    "reverbTime": "Reverb Time",
+    "roomScale": "Room Scale",
+    "predelay": "Pre-delay",
+    "dry": "Dry",
+    "late": "Late",
+    "early": "Early Refl.",
+    "timeLow": "Low Decay",
+    "timeHigh": "High Decay",
+    "modulation": "Modulation",
+    "stereoSpread": "Stereo Spread"
+  },
+  "scopes": {
+    "liveSampling": "Sampling the upstream preview live",
+    "wireHint": "Wire a live-preview node (Color / Curves / Blur / Stylize / Chroma Key) for live scopes"
+  },
+  "optics": {
+    "needsDepth": "Wire a depth map (image or video) first"
+  },
+  "music": {
+    "scorePlaceholder": "Paste MusicXML here (score-partwise)…",
+    "scoreFromInput": "Score comes from the wired text input.",
+    "scoreHint": "MusicXML from an LLM, MuseScore export, or by hand. Run validates and passes it downstream.",
+    "needsScore": "Wire a Score stage",
+    "needsPerformance": "Wire Score Performer (or Click Track)",
+    "swing": "Swing",
+    "humanize": "Humanize",
+    "downloadMidi": "Download .mid",
+    "soundfont": "Soundfont",
+    "builtinSynth": "Built-in synth (no soundfont)",
+    "instrument": "Instrument",
+    "gain": "Gain",
+    "sfHint": "Rendering with the SF2/SF3 engine (own port, no fluidsynth).",
+    "builtinHint": "No soundfont selected — using the additive fallback synth. Drop an .sf2/.sf3 (e.g. FluidR3Mono_GM) into the Resources panel for real instruments.",
+    "beatsPerBar": "Beats / bar",
+    "bars": "Bars",
+    "clickFromLabels": "Clicks follow the wired labels (e.g. Audio Beats & Notes).",
+    "clickHint": "Strong beat = GM woodblock high, weak = low. Wire beat labels to click along real music.",
+    "engraving": "engraving…",
+    "noScoreYet": "Paste or wire MusicXML to see the engraved score",
+    "following": "following playback",
+    "octave": "Octave",
+    "velocity": "Velocity",
+    "repeats": "Repeats",
+    "chordHint": "Bars split by |, chords per bar split evenly. Slash bass (C/E), qualities: m, 7, maj7, m7, dim, aug, sus4, 6, 9, m7b5…",
+    "channelPrograms": "Per-channel instruments",
+    "channelProgramsHint": "Channels map to score parts in order (part 1 = ch 0). Unlisted channels use the Instrument above; drums (ch 9) are automatic.",
+    "draw": "Draw",
+    "select": "Select",
+    "snap": "Snap",
+    "tempo": "Tempo",
+    "timeSig": "Time Sig",
+    "part": "Part",
+    "addPart": "Add part",
+    "removePart": "Remove part",
+    "importScore": "Import wired score",
+    "importFailed": "Import failed",
+    "clearPart": "Clear part",
+    "undo": "Undo",
+    "rollHint": "Draw: press and drag out a note · drag moves · right edge resizes · double-click deletes · Del removes selection · Ctrl+wheel zooms",
+    "skippedPercussion": "Percussion parts were skipped on import",
+    "step": "Step",
+    "stepHint": "Step input: A-G enters a note at the cursor (nearest octave) · 7-2 picks duration · . dot · 0/space rest · Backspace steps back · Up/Down transposes (Shift = octave) · click sets the cursor",
+    "percussion": "Drum part (GM keys)",
+    "quantize": "Quantize selection",
+    "renamePart": "Rename part (double-click)",
+    "rollHint2": "Select: drag for marquee · Ctrl+A all · Ctrl+D duplicate · velocity lane below the grid",
+    "channel": "Channel",
+    "addChannel": "Add channel",
+    "removeChannel": "Remove channel",
+    "clearChannel": "Clear channel",
+    "importMidi": "Import wired MIDI",
+    "notMidi": "Wired input is not a MIDI payload",
+    "solo": "Solo (mute everything else)",
+    "muteChannel": "Mute channel",
+    "unmuteChannel": "Unmute channel"
+  },
+  "pictorActions": {
+    "capture": "Capture",
+    "captureHint": "Upload composite + one image per visible layer",
+    "saveToLibraryHint": "Save layered PSD into the asset library"
+  },
+  "appMode": {
+    "hint": "This workflow contains ComfyTV stages — they only render in the Graph view, so App Mode shows nothing here.",
+    "back": "Back to workflow"
+  },
+  "bot": {
+    "title": "ComfyTV Bot",
+    "newChat": "New chat",
+    "backToList": "All chats",
+    "untitled": "New chat",
+    "noChats": "No conversations yet. The bot can drive the canvas through the ComfyTV tools.",
+    "startFirst": "Start a conversation",
+    "emptyChat": "Ask anything - the bot can read and edit the canvas.",
+    "inputPlaceholder": "Message the bot... (Enter to send, Shift+Enter for newline)",
+    "send": "Send",
+    "stop": "Stop",
+    "thinking": "Working...",
+    "aborted": "Stopped.",
+    "turnError": "The turn failed. Check the server log for details.",
+    "toolResult": "Tool result",
+    "activitySteps": "Process · {n} tool calls",
+    "noToolCalls": "0 tool calls — nothing on the canvas was touched this turn",
+    "rename": "Rename",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "delete": "Delete",
+    "deleteConfirm": "Delete chat \"{title}\"? This cannot be undone.",
+    "multiSelect": "Select chats",
+    "selectAll": "Select all",
+    "selectedCount": "{count} selected",
+    "deleteSelected": "Delete selected",
+    "cancelSelect": "Exit selection",
+    "batchDeleteConfirm": "Delete the {count} selected chats? This cannot be undone.",
+    "noProviderTitle": "No local agent CLI found",
+    "noProviderBody": "The ComfyTV bot drives your canvas through a locally installed agent CLI (Claude Code). Install it, sign in once, then come back - no API key is ever stored.",
+    "recheck": "Check again",
+    "attachImage": "Attach media file",
+    "removeAttachment": "Remove",
+    "dropHint": "Drop images, videos or audio to attach",
+    "attachFromLibrary": "Attach from asset library",
+    "newChatWith": "New chat with:",
+    "removeSkill": "Remove skill",
+    "noResult": "(no result)",
+    "copyCode": "Copy code",
+    "runModeAuto": "Auto",
+    "runModeAsk": "Ask",
+    "runModeHint": "Auto runs stages immediately; Ask pauses for your approval before each run",
+    "askSubmit": "Submit",
+    "askOtherPlaceholder": "Or answer in your own words...",
+    "askExpired": "Expired without an answer",
+    "askCancelled": "Cancelled",
+    "insertFromCanvas": "Reference the stages selected on the canvas",
+    "removeRef": "Remove reference",
+    "branch": "Branch",
+    "branchFrom": "Start a new chat that continues from this reply",
+    "queue": "Queue",
+    "queuedHint": "Queued — sends when the current turn finishes"
+  },
+  "directorStudio": {
+    "fabLabel": "Director Studio",
+    "fabTooltip": "Break down a script with Google Gemini and lay out Character Sheet → Keyframes → Videos → Concat on the canvas",
+    "modalTitle": "🎬 AI Director Studio — Multi-Shot Storyboard Builder",
+    "bannerTitle": "Multi-Shot Character-Locked Production Pipeline",
+    "bannerDesc": "Enter a story beat or commercial script. Gemini breaks it into coherent Nano Banana 2.1 keyframes and MiniMax H3 / Veo 3.1 audio-video prompts wired automatically on the canvas.",
+    "quickDemo": "Quick presets:",
+    "scriptLabel": "Story / Script / Ad Concept",
+    "scriptPlaceholder": "Describe your scene or story beat...",
+    "shotCount": "Number of Shots",
+    "shotUnit": "shots",
+    "aspectRatio": "Aspect Ratio",
+    "durationPerShot": "Default Duration",
+    "videoEngine": "Default Video Workflow",
+    "styleLabel": "Unified Visual & Cinematography Style",
+    "lockCharacterToggle": "Create a left-column 16:9 Master Character Sheet wired into all shot keyframes",
+    "concatToggle": "Add a right-column Video Concat Stage wired to all shot videos",
+    "generatingStatus": "⏳ Breaking down shots with Google Gemini (5–12s)...",
+    "footerHint": "Tip: Run the Master Character Sheet first, then Keyframes, then Videos & Concat.",
+    "cancel": "Cancel",
+    "buildBtn": "Break Down & Lay Out Canvas",
+    "buildingBtn": "Building Canvas…",
+    "toastTitle": "Storyboard Created",
+    "toastDetail": "Laid out {n} wired shot pipelines on the canvas!",
+    "fontScaleTip": "Click to cycle UI font scale (Standard / Large / Extra Large)",
+    "scaleCompact": "Font: Standard",
+    "scaleLarge": "Font: Large",
+    "scaleXLarge": "Font: X-Large",
+    "llmModelLabel": "Director LLM Model (Google Enterprise Gemini)"
+  }
+}

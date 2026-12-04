@@ -1,0 +1,10 @@
+{
+  "_说明": "请将本文件复制并重命名为 google_enterprise_config.json，填入你自己的服务账号 JSON 路径或 API Key（切勿将真实密钥上传至公开仓库）",
+  "auth_mode": "auto",
+  "api_key": "",
+  "vertex_project": "",
+  "vertex_location": "global",
+  "service_account_json_path": "",
+  "proxy_url": "auto",
+  "base_url": ""
+}

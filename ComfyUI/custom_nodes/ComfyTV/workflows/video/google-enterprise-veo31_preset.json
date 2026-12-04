@@ -1,0 +1,72 @@
+{
+  "label": "Google Enterprise · Veo 3.1 云端生视频/首尾帧",
+  "order": 4,
+  "description": "使用你的谷歌企业 API（Vertex AI）调用 Veo 3.1 生成 720p/1080p/4K 视频（支持音频开关）。不连图为文生视频；连 1 张图为首帧生视频；连 2 张图为首尾帧插值过渡！",
+  "result": {
+    "type": "ui_save_url",
+    "node": "92"
+  },
+  "sizing": {
+    "snap": 32
+  },
+  "inputs": {
+    "1": {
+      "prompt": {
+        "from": "main_prompt",
+        "required": true,
+        "error": "请输入视频提示词。"
+      },
+      "width_hint": {
+        "from": "computed:width",
+        "cast": "int"
+      },
+      "height_hint": {
+        "from": "computed:height",
+        "cast": "int"
+      },
+      "duration_seconds": {
+        "from": "option:duration_s",
+        "cast": "int"
+      },
+      "seed": {
+        "from": "option:seed",
+        "default": "random_int31",
+        "cast": "int"
+      },
+      "generate_audio": {
+        "from": "option:generate_audio",
+        "cast": "bool"
+      }
+    },
+    "11": {
+      "image": {
+        "from": "upstream_image:annotated[0]"
+      }
+    },
+    "12": {
+      "image": {
+        "from": "upstream_image:annotated[1]"
+      }
+    }
+  },
+  "prune_when_missing": [
+    {
+      "when": "upstream_image:value[0]",
+      "drop_upstream_of": [
+        {
+          "node": "1",
+          "input": "first_frame"
+        }
+      ]
+    },
+    {
+      "when": "upstream_image:value[1]",
+      "drop_upstream_of": [
+        {
+          "node": "1",
+          "input": "last_frame"
+        }
+      ]
+    }
+  ]
+}

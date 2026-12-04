@@ -1,0 +1,98 @@
+{
+  "label": "Google Enterprise · Nano Banana 2.1 生图/多图融合",
+  "order": 1,
+  "description": "使用你的谷歌企业 API（Vertex AI / Gemini）调用 Nano Banana 2.1 生成 2K 高清图。不连图为文生图；连 1~4 张图为多图参考融合/改图（提示词中可用 @image_1..@image_4 引用）。生成的图可直接连入下游本地 Pika H3 首尾帧或参考节点！",
+  "result": {
+    "type": "ui_save_batch",
+    "node": "9"
+  },
+  "sizing": {
+    "type": "image",
+    "base": 1024,
+    "snap": 8
+  },
+  "inputs": {
+    "1": {
+      "prompt": {
+        "from": "main_prompt",
+        "required": true,
+        "error": "请输入生图提示词。"
+      },
+      "width_hint": {
+        "from": "computed:width",
+        "cast": "int"
+      },
+      "height_hint": {
+        "from": "computed:height",
+        "cast": "int"
+      },
+      "seed": {
+        "from": "option:seed",
+        "default": "random_int31",
+        "cast": "int"
+      },
+      "batch_size": {
+        "from": "option:batch_size",
+        "cast": "int"
+      }
+    },
+    "11": {
+      "image": {
+        "from": "upstream_image:annotated[0]"
+      }
+    },
+    "12": {
+      "image": {
+        "from": "upstream_image:annotated[1]"
+      }
+    },
+    "13": {
+      "image": {
+        "from": "upstream_image:annotated[2]"
+      }
+    },
+    "14": {
+      "image": {
+        "from": "upstream_image:annotated[3]"
+      }
+    }
+  },
+  "prune_when_missing": [
+    {
+      "when": "upstream_image:value[0]",
+      "drop_upstream_of": [
+        {
+          "node": "1",
+          "input": "ref_image_1"
+        }
+      ]
+    },
+    {
+      "when": "upstream_image:value[1]",
+      "drop_upstream_of": [
+        {
+          "node": "1",
+          "input": "ref_image_2"
+        }
+      ]
+    },
+    {
+      "when": "upstream_image:value[2]",
+      "drop_upstream_of": [
+        {
+          "node": "1",
+          "input": "ref_image_3"
+        }
+      ]
+    },
+    {
+      "when": "upstream_image:value[3]",
+      "drop_upstream_of": [
+        {
+          "node": "1",
+          "input": "ref_image_4"
+        }
+      ]
+    }
+  ]
+}
