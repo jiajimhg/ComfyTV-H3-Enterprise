@@ -19,7 +19,18 @@ git remote add origin https://github.com/jiajimhg/ComfyTV-H3-Enterprise.git
 echo [1/2] 正在从 GitHub 下载最新插件与前端包...
 git fetch origin main
 if %errorlevel% neq 0 (
-    echo [错误] 连接 GitHub 失败，请确认已开启网络代理或检查网络连接后重试。
+    echo [提示] 直连超时，尝试通过 v2rayN 本地端口 10808 远端解析拉取...
+    git config http.https://github.com.proxy "socks5h://127.0.0.1:10808"
+    git fetch origin main
+)
+if %errorlevel% neq 0 (
+    echo [提示] 尝试通过 Clash 默认端口 7890 远端解析拉取...
+    git config http.https://github.com.proxy "socks5h://127.0.0.1:7890"
+    git fetch origin main
+)
+if %errorlevel% neq 0 (
+    git config --unset http.https://github.com.proxy >nul 2>&1
+    echo [错误] 连接 GitHub 失败，请确认代理已开启后重试。
     pause
     exit /b 1
 )
