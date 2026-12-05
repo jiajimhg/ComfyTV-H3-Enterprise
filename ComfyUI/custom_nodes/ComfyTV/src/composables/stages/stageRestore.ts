@@ -92,6 +92,54 @@ export function bindOutputRestore(opts: {
         }
         restored = poolJson
       }
+    } else if (kind === 'video' && node?.comfyClass === 'ComfyTV.VideoStage') {
+      const props = node.properties ?? {}
+      const savedPool = props.comfytv_video_pool
+      const savedOid = Number(props.comfytv_pool_oid)
+      const latestId = Number(latest.id)
+      const dbPool =
+        pj && typeof pj === 'object' && Array.isArray((pj as any).images)
+          ? JSON.stringify(pj)
+          : typeof pj === 'string' && pj.trim().startsWith('{')
+            ? pj
+            : null
+      if (
+        (savedPool === '__cleared__' && savedOid === latestId)
+        || (dbPool !== null && imagePoolCount(dbPool) === 0 && (!savedPool || savedOid === latestId))
+      ) {
+        store.clearVideoStagePool(node, state)
+        return
+      }
+      const basePool = dbPool && imagePoolCount(dbPool) > 0
+        ? dbPool
+        : (restored ? toImagePoolJson(restored) : '')
+      let poolJson = basePool
+      if (typeof savedPool === 'string' && savedPool.trim().startsWith('{')) {
+        if (savedOid === latestId) {
+          poolJson = savedPool
+        } else if (basePool && props.comfytv_append_results !== false) {
+          poolJson = mergeImagePool(savedPool, basePool)
+        }
+      }
+      const count = imagePoolCount(poolJson)
+      if (count > 0) {
+        const fromDb = Number(latest.picked_index)
+        const fromState = Number(state.pickedIndex)
+        const rawIdx = Number.isFinite(fromDb) && fromDb >= 1
+          ? Math.floor(fromDb)
+          : Number.isFinite(fromState) && fromState >= 1
+            ? Math.floor(fromState)
+            : 1
+        const idx = Math.max(1, Math.min(count, rawIdx))
+        state.pool = poolJson
+        state.pickedIndex = idx
+        ;(node.properties ??= {}).comfytv_video_pool = poolJson
+        if (Number.isFinite(latestId) && latestId > 0) {
+          node.properties.comfytv_pool_oid = latestId
+        }
+        const pickedUrl = computePickedFromBatch(poolJson, idx)
+        if (pickedUrl) restored = pickedUrl
+      }
     }
 
     if (restored && restored !== state.output) {

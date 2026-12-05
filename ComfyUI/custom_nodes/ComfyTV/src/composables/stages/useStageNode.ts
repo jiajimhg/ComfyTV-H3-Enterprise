@@ -63,6 +63,13 @@ export function useStageNode(
       if (state.outputId != null && state.outputId > 0) {
         void postPickedIndex(state.outputId, idx)
       }
+    } else if (kind === 'video' && node?.comfyClass === 'ComfyTV.VideoStage') {
+      const poolRaw = state.pool || (state.output ? toImagePoolJson(state.output) : '')
+      const picked = computePickedFromBatch(poolRaw, idx)
+      if (picked) store.setOutputSlot(state, 0, picked)
+      if (state.outputId != null && state.outputId > 0) {
+        void postPickedIndex(state.outputId, idx)
+      }
     }
   }
 

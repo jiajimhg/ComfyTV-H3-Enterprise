@@ -55,6 +55,10 @@ export function createStageNodeActions(opts: {
         store.clearImageBatchPool(node, state)
         return
       }
+      if (kind === 'video' && node?.comfyClass === 'ComfyTV.VideoStage') {
+        store.clearVideoStagePool(node, state)
+        return
+      }
     }
     if (actionId === 'remove-pool-item' && context) {
       if (isPoolPickerKind(kind)) {
@@ -90,8 +94,27 @@ export function createStageNodeActions(opts: {
         store.setImageBatchPool(node, state, merged, idx)
         return
       }
+      if (kind === 'video' && node?.comfyClass === 'ComfyTV.VideoStage') {
+        const removedIndex = Number(context.index) || 0
+        const currentPool = state.pool || toImagePoolJson(state.output)
+        const merged = removeImageFromPool(currentPool, context.imageUrl ?? '')
+        const count = imagePoolCount(merged)
+        if (count === 0) {
+          store.clearVideoStagePool(node, state)
+          return
+        }
+        let idx = state.pickedIndex ?? 1
+        if (removedIndex && removedIndex < idx) idx -= 1
+        idx = Math.max(1, Math.min(count, idx))
+        store.setVideoStagePool(node, state, merged, idx)
+        return
+      }
     }
-    if (actionId === 'pick-item' && context && (isPoolPickerKind(kind) || kind === 'image-batch')) {
+    if (
+      actionId === 'pick-item'
+      && context
+      && (isPoolPickerKind(kind) || kind === 'image-batch' || (kind === 'video' && node?.comfyClass === 'ComfyTV.VideoStage'))
+    ) {
       const newIdx = Number(context.index) || 1
       applyPickedIndex(newIdx)
       setWidget(node, 'selected_index', newIdx)

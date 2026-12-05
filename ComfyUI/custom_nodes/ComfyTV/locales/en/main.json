@@ -47,6 +47,8 @@
     "cropHint": "Connect an upstream image to start cropping",
     "batchCount": "{n}",
     "batchPos": "{i}/{n}",
+    "videoCount": "{n}",
+    "videoPos": "{i}/{n}",
     "refsCount": "{n} refs",
     "poolCount": "{n} in pool",
     "clear": "Clear",

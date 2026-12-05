@@ -47,6 +47,8 @@
     "cropHint": "连入上游图片开始裁剪",
     "batchCount": "{n}张",
     "batchPos": "{i}/{n}张",
+    "videoCount": "{n}条",
+    "videoPos": "{i}/{n}条",
     "refsCount": "{n} 个引用",
     "poolCount": "池内 {n} 张",
     "clear": "清空",
