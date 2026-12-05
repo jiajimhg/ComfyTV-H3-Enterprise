@@ -606,9 +606,14 @@ export function imagePoolCount(json: string | null | undefined): number {
   }
 }
 
+/** 每个节点自己的攒图 / 攒片池最多保留的条数（按节点计，不限制整个项目）。
+ *  超出的旧条目只是移出池子，文件本身仍在输出目录与资产库里。 */
+export const POOL_MAX_ITEMS = 48
+
 export function mergeImagePool(
   existingPoolJson: string | null | undefined,
   incomingJson: string | null | undefined,
+  maxItems: number = POOL_MAX_ITEMS,
 ): string {
   const parse = (s: string | null | undefined): Array<Record<string, any>> => {
     if (!s) return []
@@ -628,7 +633,8 @@ export function mergeImagePool(
     seen.add(url)
     fresh.push({ ...im })
   }
-  const merged = [...fresh, ...existing]
+  let merged = [...fresh, ...existing]
+  if (maxItems > 0 && merged.length > maxItems) merged = merged.slice(0, maxItems)
   merged.forEach((im, i) => { im.index = String(i + 1) })
   return JSON.stringify({ images: merged })
 }

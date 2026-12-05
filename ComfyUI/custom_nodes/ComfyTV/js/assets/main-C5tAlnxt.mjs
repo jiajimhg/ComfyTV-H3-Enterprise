@@ -59826,7 +59826,7 @@ class ArrayStream {
 }
 let sparkPromise = null;
 function loadSpark() {
-  return sparkPromise ?? (sparkPromise = import("./spark.module-dvgSf9h4.mjs"));
+  return sparkPromise ?? (sparkPromise = import("./spark.module-oe4m9Rub.mjs"));
 }
 const MESH_MODEL_EXTENSIONS = [".glb", ".gltf", ".fbx", ".obj", ".stl", ".dae"];
 const SPLAT_MODEL_EXTENSIONS = [".spz", ".splat", ".ksplat"];
@@ -87395,7 +87395,7 @@ const _sfc_main$4x = /* @__PURE__ */ defineComponent({
       }
     });
     const AgentPanelRoot = /* @__PURE__ */ defineAsyncComponent({
-      loader: () => import("./AgentPanelRoot-CCT1zUF8.mjs"),
+      loader: () => import("./AgentPanelRoot-BETqUDZ4.mjs"),
       errorComponent: AgentPanelLoadError,
       onError: (error2, _retry, fail) => {
         reportError(error2, { errorType: "agent_panel_load_failure" });
@@ -92454,7 +92454,8 @@ function imagePoolCount(json) {
     return 0;
   }
 }
-function mergeImagePool(existingPoolJson, incomingJson) {
+const POOL_MAX_ITEMS = 48;
+function mergeImagePool(existingPoolJson, incomingJson, maxItems = POOL_MAX_ITEMS) {
   const parse2 = (s) => {
     if (!s) return [];
     try {
@@ -92473,7 +92474,8 @@ function mergeImagePool(existingPoolJson, incomingJson) {
     seen.add(url);
     fresh.push({ ...im });
   }
-  const merged = [...fresh, ...existing];
+  let merged = [...fresh, ...existing];
+  if (maxItems > 0 && merged.length > maxItems) merged = merged.slice(0, maxItems);
   merged.forEach((im, i) => {
     im.index = String(i + 1);
   });
@@ -150748,7 +150750,7 @@ async function parseToObject(file) {
     return new OBJLoader2().parse(await file.text());
   }
   if (lower.endsWith(".stl")) {
-    const { STLLoader } = await import("./STLLoader-j4Z4YRpl.mjs");
+    const { STLLoader } = await import("./STLLoader-CH4MGP-b.mjs");
     const geometry = new STLLoader().parse(await file.arrayBuffer());
     const material = new MeshStandardMaterial({ color: 13421772 });
     const group = new Group();
@@ -150756,7 +150758,7 @@ async function parseToObject(file) {
     return group;
   }
   if (lower.endsWith(".dae")) {
-    const { ColladaLoader } = await import("./ColladaLoader-77AcV7yi.mjs");
+    const { ColladaLoader } = await import("./ColladaLoader-we_MGCHX.mjs");
     const collada = new ColladaLoader().parse(await file.text(), "");
     if (!(collada == null ? void 0 : collada.scene)) throw new Error(`failed to parse ${file.name}`);
     return collada.scene;
@@ -249820,4 +249822,4 @@ export {
   DropdownMenuRoot_default as y,
   DropdownMenuTrigger_default as z
 };
-//# sourceMappingURL=main-Dk0oJ2CR.mjs.map
+//# sourceMappingURL=main-C5tAlnxt.mjs.map

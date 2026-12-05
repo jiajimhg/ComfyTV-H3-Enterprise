@@ -5,6 +5,7 @@
 
 # 1. 允许根目录说明、示例配置与一键同步脚本
 !.gitignore
+!git_sync.py
 !README.md
 !使用说明_必读.md
 !google_enterprise_config.example.json

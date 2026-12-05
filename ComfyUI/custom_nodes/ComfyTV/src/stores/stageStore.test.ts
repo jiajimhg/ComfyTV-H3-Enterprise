@@ -6,7 +6,7 @@ vi.mock('@/composables/widgets/useProxiedVideoUrl', () => ({
   autoProxyOutput: (...a: unknown[]) => (autoProxyOutput as (...x: unknown[]) => unknown)(...a),
 }))
 
-import { useStageStore, computePickedImageUrl, computePickedFromBatch, imagePoolCount, mergeImagePool, nextPickerPool, toImagePoolJson, removeImageFromPool, type StageState } from './stageStore'
+import { useStageStore, computePickedImageUrl, computePickedFromBatch, imagePoolCount, mergeImagePool, POOL_MAX_ITEMS, nextPickerPool, toImagePoolJson, removeImageFromPool, type StageState } from './stageStore'
 
 function freshState(overrides: Partial<StageState> = {}): StageState {
   return {
@@ -526,6 +526,16 @@ describe('mergeImagePool', () => {
   it('seeds an empty pool from the incoming batch', () => {
     expect(urls(mergeImagePool(null, pool('a', 'b')))).toEqual(['a', 'b'])
     expect(urls(mergeImagePool('', pool('a')))).toEqual(['a'])
+  })
+
+  it('caps each node pool at POOL_MAX_ITEMS, dropping the oldest', () => {
+    const old = Array.from({ length: POOL_MAX_ITEMS }, (_, i) => `old${i}`)
+    const merged = mergeImagePool(pool(...old), pool('new1', 'new2'))
+    const out = urls(merged)
+    expect(out.length).toBe(POOL_MAX_ITEMS)
+    expect(out.slice(0, 3)).toEqual(['new1', 'new2', 'old0'])
+    expect(out).not.toContain(`old${POOL_MAX_ITEMS - 1}`)
+    expect(indices(merged)[POOL_MAX_ITEMS - 1]).toBe(String(POOL_MAX_ITEMS))
   })
 
   it('ignores entries without an image_url and bad JSON', () => {

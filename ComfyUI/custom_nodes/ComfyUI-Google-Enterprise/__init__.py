@@ -60,36 +60,75 @@ def _default_root_config_path() -> Path:
 ROOT_CONFIG_PATH = _default_root_config_path()
 
 _TRANSIENT_ERR_KEYS = (
-    "499", "cancelled", "canceled", "500 ", "503", "504", "unavailable", "deadline",
-    "overloaded", "resource_exhausted", "429", "timed out", "timeout", "connection reset",
-    "remoteprotocolerror", "server disconnected",
+    "499", "cancelled", "canceled", "500 internal", "internal error", "503", "unavailable",
+    "overloaded", "resource_exhausted", "429", "connection reset", "connecterror",
+    "connection refused", "remoteprotocolerror", "server disconnected", "eof occurred",
 )
+# 超时类错误：只有「几秒内就失败」（代理/握手抖动）才值得重试；
+# 已经等满 240 秒的读超时不再重试，避免卡片转圈十几分钟。
+_TIMEOUT_ERR_KEYS = ("timed out", "timeout", "deadline", "504")
+_FAST_FAIL_SECONDS = 60.0
 
 
-def _is_transient_err(exc: Any) -> bool:
+def _is_timeout_err(exc: Any) -> bool:
     s = str(exc).lower()
-    return any(k in s for k in _TRANSIENT_ERR_KEYS)
+    return any(k in s for k in _TIMEOUT_ERR_KEYS)
+
+
+def _is_transient_err(exc: Any, elapsed: float | None = None) -> bool:
+    s = str(exc).lower()
+    if any(k in s for k in _TRANSIENT_ERR_KEYS):
+        return True
+    if _is_timeout_err(exc):
+        return elapsed is not None and elapsed < _FAST_FAIL_SECONDS
+    return False
 
 
 def _with_transient_retry(fn, label: str = "", attempts: int = 3, base_delay: float = 3.0):
-    """Retry Google API calls on transient errors (499 CANCELLED / 503 / 429 / timeouts)."""
+    """Retry Google API calls on transient errors (499 CANCELLED / 503 / 429 / quick connection drops)."""
     last_exc: Exception | None = None
     for i in range(attempts):
+        t0 = time.monotonic()
         try:
             return fn()
         except Exception as exc:  # noqa: BLE001
             last_exc = exc
-            if i >= attempts - 1 or not _is_transient_err(exc):
+            elapsed = time.monotonic() - t0
+            if i >= attempts - 1 or not _is_transient_err(exc, elapsed):
                 raise
             delay = base_delay * (2 ** i)
             _log.warning(
-                "[GoogleEnterprise] %s transient error (attempt %d/%d), retry in %.0fs: %s",
-                label, i + 1, attempts, delay, _sanitize_err(exc),
+                "[GoogleEnterprise] %s transient error after %.0fs (attempt %d/%d), retry in %.0fs: %s",
+                label, elapsed, i + 1, attempts, delay, _sanitize_err(exc),
             )
             time.sleep(delay)
     if last_exc:
         raise last_exc
     return None
+
+
+_IMAGEN_ASPECTS = ("1:1", "3:4", "4:3", "9:16", "16:9")
+
+
+def _nearest_imagen_aspect(ar: str) -> str:
+    """Imagen 3/4 only accept 1:1 / 3:4 / 4:3 / 9:16 / 16:9; map anything else to the closest one."""
+    if ar in _IMAGEN_ASPECTS:
+        return ar
+    import math
+
+    try:
+        a, b = (float(x) for x in str(ar).split(":"))
+        target = math.log(a / b)
+    except Exception:
+        return "16:9"
+
+    def _dist(cand: str) -> float:
+        ca, cb = (float(x) for x in cand.split(":"))
+        return abs(math.log(ca / cb) - target)
+
+    return min(_IMAGEN_ASPECTS, key=_dist)
+
+
 _VERTEX_INTERACTIONS_IMAGE_OK: dict[str, bool] = {}
 
 VERTEX_IMAGE_FALLBACKS: dict[str, list[str]] = {
@@ -591,16 +630,22 @@ class GoogleEnterpriseImage:
             if model.startswith("imagen-"):
                 collected: list[bytes] = []
                 remaining = count
+                imagen_ar = _nearest_imagen_aspect(ar)
+                if imagen_ar != ar:
+                    _log.info("[GoogleEnterpriseImage] Imagen does not support %s, using nearest %s", ar, imagen_ar)
                 while remaining > 0:
                     req_n = min(4, remaining)
-                    res = client.models.generate_images(
-                        model=model,
-                        prompt=prompt,
-                        config=genai_types.GenerateImagesConfig(
-                            number_of_images=req_n,
-                            aspect_ratio=ar,
-                            image_size=image_size if image_size in ("1K", "2K") else "2K",
+                    res = _with_transient_retry(
+                        lambda: client.models.generate_images(
+                            model=model,
+                            prompt=prompt,
+                            config=genai_types.GenerateImagesConfig(
+                                number_of_images=req_n,
+                                aspect_ratio=imagen_ar,
+                                image_size=image_size if image_size in ("1K", "2K") else "2K",
+                            ),
                         ),
+                        label=f"generate_images {model}",
                     )
                     for gi in getattr(res, "generated_images", None) or []:
                         ib = getattr(getattr(gi, "image", None), "image_bytes", None)
@@ -672,22 +717,31 @@ class GoogleEnterpriseImage:
 
                     # Try modern Interactions API first when supported (honors native 2K/4K response_format cleanly)
                     if _VERTEX_INTERACTIONS_IMAGE_OK.get(model, True):
+                        t_i = time.monotonic()
                         try:
                             out_b = _call_interaction_image_once(call_idx, local_client)
                             _VERTEX_INTERACTIONS_IMAGE_OK[model] = True
                             return out_b
                         except Exception as i_exc:
                             err_l = str(i_exc).lower()
+                            elapsed_i = time.monotonic() - t_i
                             if any(
                                 k in err_l
-                                for k in ("404", "not found", "405", "501", "not supported", "unimplemented", "400", "invalid")
+                                for k in ("404", "not found", "405", "501", "not supported", "unimplemented")
                             ):
+                                # 接口在该模型/区域不存在：本次运行期间不再尝试
                                 _VERTEX_INTERACTIONS_IMAGE_OK[model] = False
                                 _log.info(
-                                    "[GoogleEnterpriseImage] Vertex Interactions API fallback to generate_content (%s): %s",
+                                    "[GoogleEnterpriseImage] Vertex Interactions API unavailable, use generate_content (%s): %s",
                                     model, _sanitize_err(i_exc),
                                 )
-                            elif _is_transient_err(i_exc):
+                            elif "400" in err_l or "invalid" in err_l:
+                                # 可能只是这次的参考图/提示词不被新接口接受：只本次改走传统接口
+                                _log.info(
+                                    "[GoogleEnterpriseImage] Vertex Interactions rejected this request, retry once via generate_content (%s): %s",
+                                    model, _sanitize_err(i_exc),
+                                )
+                            elif _is_transient_err(i_exc, elapsed_i):
                                 _log.warning(
                                     "[GoogleEnterpriseImage] Vertex Interactions transient error, retry via generate_content (%s): %s",
                                     model, _sanitize_err(i_exc),
