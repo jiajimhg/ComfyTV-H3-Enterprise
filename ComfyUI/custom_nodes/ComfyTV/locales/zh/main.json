@@ -1,0 +1,3046 @@
+{
+  "pentradoActions": {
+    "capture": "截图输出",
+    "captureHint": "合成图层并输出到节点",
+    "saveToLibraryHint": "导出 PSD 到资产库"
+  },
+  "dialog": {
+    "confirm": "确定",
+    "cancel": "取消",
+    "close": "关闭"
+  },
+  "v2": {
+    "meta": {
+      "fps": "{n} fps",
+      "silent": "无音轨",
+      "mono": "单声道",
+      "stereo": "立体声",
+      "channels": "{n} 声道",
+      "frames": "{n} 帧",
+      "genTime": "生成耗时 {t}"
+    },
+    "genopt": {
+      "resolution": "清晰度",
+      "ratio": "比例",
+      "count": "生成数量"
+    },
+    "panelCollapse": "收起面板——只保留一行信息和运行按钮",
+    "panelExpand": "展开面板",
+    "imageStageTitle": "图像阶段 · 生成",
+    "pickerTitle": "图片选择器 · 挑选",
+    "cropTitle": "裁剪 · 编辑",
+    "ed": {
+      "rotate": "旋转 · 编辑",
+      "mirror": "镜像 · 编辑",
+      "grade": "调色 · 编辑",
+      "compare": "对比 · 编辑",
+      "gridSplit": "宫格切分 · 编辑",
+      "imageConcat": "图片拼接 · 编辑",
+      "wired": "已接入",
+      "empty": "未接入"
+    },
+    "stageHint": "连入参考，点 ↑ 生成",
+    "pickerHint": "连入上游批次，点选一张",
+    "pickerGridView": "网格查看",
+    "pickerSingleView": "单张查看",
+    "cropHint": "连入上游图片开始裁剪",
+    "batchCount": "{n}张",
+    "batchPos": "{i}/{n}张",
+    "refsCount": "{n} 个引用",
+    "poolCount": "池内 {n} 张",
+    "clear": "清空",
+    "linkWorkflow": "关联工作流",
+    "videoColorTitle": "调色 · Video FX",
+    "videoCurvesTitle": "曲线 · Video FX",
+    "fxChainTitle": "FX 链 · 出片",
+    "renderChain": "渲染整链",
+    "outputLabel": "成片",
+    "livePreview": "实时",
+    "fxChainHint": "连入上游视频即可预览整链",
+    "scene3dTitle": "3D 场景 · 编辑台",
+    "relightTitle": "打光 · 光球",
+    "applying": "应用中…",
+    "appliedLive": "已应用 · 下游实时",
+    "dragToApply": "拖框即应用",
+    "loaderHint": "拖入文件，或点击上传",
+    "loaderEmpty": "未加载内容",
+    "assetLoaderHint": "点击从资产库选择",
+    "assetLoaderEmpty": "未选择资产",
+    "params": "参数",
+    "generatorHint": "点 ↑ 生成",
+    "livePreviewLocalOnly": "采样预览仅支持本地运行",
+    "change": "更换",
+    "upload": "上传",
+    "renameHint": "双击重命名",
+    "removeItem": "移除",
+    "moreActions": "更多",
+    "fx": {
+      "lut": "LUT · 调色",
+      "selectiveColor": "选择性色彩 · 调色",
+      "cdl": "CDL · 调色",
+      "histogramEq": "直方图均衡 · 调色",
+      "awb": "自动白平衡 · 调色",
+      "pseudocolor": "伪彩色 · 调色",
+      "hueCorrect": "色相修正 · 调色",
+      "select0r": "二级校色 · 调色",
+      "keyer": "键控 · 抠像",
+      "pik": "IBK 键控 · 抠像",
+      "despill": "去溢色 · 抠像",
+      "colorSuppress": "色彩抑制 · 抠像",
+      "matteMorph": "遮罩形态 · 抠像",
+      "shapeMask": "形状遮罩 · 抠像",
+      "lensDistort": "镜头畸变 · 光学",
+      "chromaticAberration": "镜头色差 · 光学",
+      "lensFlare": "镜头光晕 · 光学",
+      "glow": "辉光 · 光学",
+      "godRays": "体积光 · 光学",
+      "blurSharpen": "模糊与锐化 · 修复",
+      "denoise": "降噪 · 修复",
+      "deinterlace": "去隔行 · 修复",
+      "posterize": "色调分离 · 风格",
+      "oldFilm": "老电影 · 风格",
+      "artFx": "艺术画风 · 风格",
+      "glitch": "故障艺术 · 风格",
+      "kaleidoscope": "万花筒 · 风格",
+      "waveWarp": "波纹扭曲 · 风格",
+      "strobe": "频闪 · 风格",
+      "feedback": "拖影反馈 · 风格",
+      "regrain": "胶片颗粒 · 风格",
+      "stylize": "快速滤镜 · 风格",
+      "chromaShift": "通道错位 · 风格",
+      "transform": "变换 · 几何",
+      "video360": "360 全景 · 几何",
+      "card3d": "3D 卡片 · 几何",
+      "particles": "粒子 · 特效",
+      "water": "水面 · 特效",
+      "lightGraffiti": "光绘 · 特效",
+      "trim": "修剪 · 剪辑",
+      "vcrop": "画面裁切 · 剪辑",
+      "vsplit": "分割 · 剪辑",
+      "concat": "拼接 · 剪辑",
+      "speed": "变速 · 剪辑",
+      "rotate": "旋转翻转 · 剪辑",
+      "volume": "音量 · 剪辑",
+      "muxAudio": "合成音轨 · 剪辑",
+      "resize": "缩放 · 剪辑",
+      "frames": "逐帧抽取 · 剪辑",
+      "extractFrame": "抽帧 · 剪辑",
+      "timeRemap": "时间重映射 · 剪辑",
+      "sequence": "片段序列 · 剪辑",
+      "sceneDetect": "场景检测 · 剪辑",
+      "chromaKey": "色度抠像 · 合成",
+      "composite": "叠加合成 · 合成",
+      "cornerPin": "四角定位 · 合成",
+      "rotoMask": "手绘遮罩 · 合成",
+      "keyMix": "键混合 · 合成",
+      "matteMonitor": "遮罩监视 · 合成",
+      "maskPropagate": "遮罩追踪 · 合成",
+      "paintStroke": "笔迹绘制 · 合成",
+      "stmap": "UV 重映射 · 合成",
+      "stmapGen": "STMap 生成 · 合成",
+      "zDefocus": "深度散景 · 合成",
+      "frameBlend": "帧混合 · 合成",
+      "transition": "交叉转场 · 转场",
+      "lumaWipe": "亮度擦除 · 转场",
+      "stabilize": "视频稳定 · 修复",
+      "stabilizePro": "专业稳定 · 修复",
+      "stabilize360": "360 稳定 · 修复",
+      "interpolate": "补帧 · 修复",
+      "faceBlur": "人脸打码 · 修复",
+      "spotRemover": "污点移除 · 修复",
+      "scopes": "示波器 · 监看",
+      "contactSheet": "审片宫格 · 监看",
+      "audioMeter": "电平表 · 监看",
+      "title": "标题 · 图文",
+      "subtitle": "字幕 · 图文",
+      "annotate": "标注 · 图文",
+      "kenBurns": "静照运镜 · 特效",
+      "slitScan": "狭缝扫描 · 特效"
+    },
+    "rich": {
+      "score": "乐谱 · 音乐",
+      "scoreEditor": "打谱器 · 音乐",
+      "midiEditor": "MIDI 编辑 · 音乐",
+      "expression": "表达式 · 动画",
+      "motionTrack": "运动跟踪 · 动画",
+      "pattern": "图案发生 · 生成",
+      "panorama": "全景 · 360",
+      "panoView": "当前视角 · 360",
+      "panoMulti": "多视角 · 360",
+      "storyboard": "故事板 · 叙事",
+      "storyboardEditor": "故事板工作台 · 叙事",
+      "layerEditor": "图层编辑器 · 图像",
+      "material": "材质球 · 3D",
+      "modelLoader": "加载模型 · 3D",
+      "meshPrimitive": "基元 · 3D",
+      "meshOp": "网格加工 · 3D",
+      "meshBake": "烘焙贴图 · 3D",
+      "meshBoolean": "布尔 · 3D",
+      "lineArt": "线稿 · 图像",
+      "poster": "排版 · 图像",
+      "splitPart": "部件分割 · 图像",
+      "erase": "擦除 · 涂抹",
+      "inpaint": "局部重绘 · 涂抹",
+      "outpaint": "扩图 · 涂抹",
+      "multiangle": "多角度 · 图像",
+      "director": "导演台 · 剪辑"
+    },
+    "afx": {
+      "dynamics": "压缩器 · 动态",
+      "loudness": "响度 · 动态",
+      "duck": "闪避 · 动态",
+      "eq": "均衡器 · 音色",
+      "saturate": "饱和 · 音色",
+      "modulation": "调制 · 音色",
+      "echo": "回声 · 音色",
+      "stereo": "声场 · 音色",
+      "timePitch": "变速变调 · 音色",
+      "denoise": "降噪 · 修复",
+      "noiseReduction": "谱门控 · 修复",
+      "repair": "修复工具 · 修复",
+      "convolve": "卷积混响 · 空间",
+      "deconvolve": "逆卷积 · 空间",
+      "museReverb": "算法混响 · 空间",
+      "mix": "调音台 · 混音",
+      "crossfade": "交叉淡化 · 混音",
+      "stemSplit": "分轨 · 混音",
+      "demuxAudio": "抽出音轨 · 混音",
+      "demuxVideo": "抽出画面 · 混音",
+      "clip": "修剪 · 剪辑",
+      "split": "分割 · 剪辑",
+      "analyze": "分析 · 监测",
+      "mir": "乐理探测 · 监测",
+      "visualize": "频谱图 · 监测",
+      "segmentExport": "分段导出 · 监测",
+      "reactive": "节奏打点 · 监测",
+      "sweep": "扫频 · 合成",
+      "sf2": "音源渲染 · 合成",
+      "clickTrack": "节拍轨 · 合成",
+      "chordAccomp": "和弦伴奏 · 合成",
+      "scoreToMidi": "乐谱演奏 · 合成",
+      "demuxAudioHint": "从视频中抽出音轨",
+      "demuxVideoHint": "去掉声音，只留画面"
+    },
+    "customParams": {
+      "title": "工作流参数",
+      "add": "添加",
+      "addHint": "挂载绑定工作流暴露的自定义参数",
+      "remove": "移除参数"
+    },
+    "custom": {
+      "title": "自定义节点",
+      "expose": "暴露输入输出",
+      "hint": "先选工作流，再选择这张卡片要暴露的输入和输出",
+      "noWorkflow": "请先选择工作流",
+      "inputs": "输入",
+      "outputs": "输出",
+      "exposed": "已暴露",
+      "search": "搜索节点…",
+      "noCandidates": "这个工作流没有可暴露的{what}",
+      "linked": "已连接",
+      "unlinked": "未连接",
+      "required": "必填",
+      "optional": "可选",
+      "label": "名称",
+      "batch": "批量",
+      "save": "保存",
+      "cancel": "取消",
+      "saving": "保存中…",
+      "saved": "已保存",
+      "loadFailed": "工作流加载失败：{detail}",
+      "saveFailed": "保存失败：{detail}",
+      "needsOutput": "至少选择一个输出",
+      "kinds": { "image": "图像", "images": "图像批次", "video": "视频", "audio": "音频", "model": "3D 模型", "text": "文本", "param": "参数" },
+      "summary": "{inputs} 个输入 · {outputs} 个输出",
+      "moveUp": "上移",
+      "asPrompt": "由卡片主提示词驱动（支持 {'@'} 引用）",
+      "viaRef": "来自资产引用",
+      "saveAs": "另存为…",
+      "saveAsHint": "把这组选择另存为同一工作流的一份新配置",
+      "saveAsPrompt": "新配置名称",
+      "asRandom": "每次运行随机取值（用于 seed）",
+      "randomEachRun": "每次运行随机",
+      "moveDown": "下移"
+    },
+    "ctl": {
+      "duration": "时长（秒）",
+      "generateAudio": "生成伴音",
+      "lyrics": "歌词",
+      "bpm": "BPM",
+      "timeSignature": "拍号",
+      "keyScale": "调式",
+      "language": "语言",
+      "voice": "音色",
+      "speed": "语速",
+      "referenceText": "参考文本",
+      "variantCount": "变体数量"
+    },
+    "toolbar": {
+      "hd": "高清",
+      "expand": "扩图",
+      "angles": "多角度",
+      "relight": "打光",
+      "redraw": "重绘",
+      "erase": "擦除",
+      "cutout": "抠图",
+      "grid": "宫格切分",
+      "panorama": "全景",
+      "crop": "裁剪",
+      "download": "下载"
+    }
+  },
+  "workflow": {
+    "uploadButton": "⬆ 上传工作流",
+    "imported": "已导入「{label}」",
+    "importFailed": "工作流导入失败",
+    "notJson": "该文件不是合法 JSON",
+    "linkButton": "🔗 链接工作流"
+  },
+  "stage": {
+    "run": "运行",
+    "rerun": "重新运行",
+    "running": "运行中…",
+    "cancel": "取消",
+    "preparingWorkflow": "准备工作流中…",
+    "noWorkflowShort": "没有可用工作流 — 请上传 / 链接",
+    "noWorkflowInstalled": "没有可用的 {kind} 工作流 — 用卡片上的「关联工作流」按钮导入一个，或到侧栏 ComfyTV → 阶段管理里添加。",
+    "promptNotBound": "「{label}」没有绑定阶段提示词，卡片上的提示词不会生效。到侧栏 ComfyTV → 工作流，把提示词节点的 text 绑定到「阶段提示词」。",
+    "outputDurationHint": "生成耗时",
+    "section": {
+      "context": "上游输入",
+      "pool": "图片池",
+      "output": "输出 ({type})",
+      "actions": "动作"
+    },
+    "pool": {
+      "clear": "清除",
+      "clearHint": "清空图片池并重置选择",
+      "confirmClear": "确认清空？",
+      "confirm": "是",
+      "cancel": "否",
+      "modeAppend": "模式:追加",
+      "modeReplace": "模式:覆盖",
+      "modeHint": "新结果进池方式(点击切换)。追加:保留已有并把新结果放到最前;覆盖:每次运行只保留最新一批。相同图片只保留一份(按图片去重)。"
+    },
+    "empty": {
+      "no_output": "暂无输出",
+      "generating": "生成中…",
+      "pending_upstream": "上游待运行",
+      "unsupported_type": "不支持的类型 {type}"
+    },
+    "source": {
+      "upstream": "← 上游",
+      "pending": "… 等待中"
+    },
+    "disconnect": "断开此连接",
+    "starting": "启动中…",
+    "runByKind": {
+      "text": "生成文本",
+      "image": "生成图片",
+      "image-batch": "生成图片",
+      "video": "生成视频",
+      "audio": "生成音频",
+      "panorama": "生成全景图",
+      "storyboard": "生成分镜",
+      "model": "生成3D模型",
+      "material": "生成材质"
+    },
+    "action": {
+      "viewFull": "查看大图",
+      "download": "下载",
+      "copyText": "复制文本",
+      "editText": "编辑文本（下游下次运行时使用改后的内容）",
+      "restoreText": "还原为生成的原文",
+      "textEdited": "已编辑",
+      "editTextFailed": "保存文本失败",
+      "saveTextAsset": "存入资产库",
+      "renderMarkdown": "渲染 Markdown",
+      "showRawText": "显示原文",
+      "addTag": "存入资产库 / 打标签",
+      "removeFromPicker": "从选择器移除",
+      "close": "关闭",
+      "loadAsset": "作为资产节点加载",
+      "prev": "上一张",
+      "next": "下一张",
+      "pick": "选用这条"
+    },
+    "preparingWorkflowDetail": "稍等 — 正在把工作流转换成 api JSON。稍后再点运行。"
+  },
+  "error": {
+    "dismiss": "清除",
+    "cancelled": "已取消",
+    "upstreamNotReady": "上游未就绪",
+    "upstreamNotReadyDetail": "上游未就绪:{list}。请先运行这些阶段生成快照,然后再运行此阶段。",
+    "refMissing": "参考素材已失效",
+    "refMissingDetail": "{list} 对应的资产已从资产库移除，或文件已丢失。从参考区移除后重新添加，再运行。",
+    "droppedFromQueue": "尚未运行就被移出队列 — 队列被清空或该任务被删除。",
+    "workerDied": "后端未返回结果就停止了。prompt worker 可能已崩溃(通常是清理阶段 CUDA OOM)。重启 ComfyUI 后恢复。"
+  },
+  "eagle": {
+    "title": "Eagle 素材库",
+    "refresh": "刷新",
+    "search": "搜索名称或标签…",
+    "loading": "加载中…",
+    "empty": "没有条目",
+    "loadMore": "加载更多",
+    "disabledHint": "Eagle 集成未启用。到「设置」页打开「启用 Eagle 集成」,并钉死 ComfyTV 专用的 .library 路径。",
+    "pendingBanner": "有 {n} 条待发送到 Eagle(等待打开钉死的库)",
+    "flushNow": "立即补发",
+    "flushing": "补发中…",
+    "mode": {
+      "api": "在线",
+      "disk": "只读",
+      "offline": "离线",
+      "disabled": "未启用"
+    },
+    "hint": {
+      "disk": "Eagle 未运行或打开了别的库:正在直接读取磁盘上的库(只读)。发送会排队,等库打开后自动补发。",
+      "offline": "找不到 Eagle:应用未运行,钉死的库路径也不可达。检查设置里的库路径。"
+    },
+    "folder": {
+      "all": "全部文件夹"
+    },
+    "ai": {
+      "label": "AI",
+      "tooltip": "AI 语义搜索(需要 Eagle 的 AI Search 插件):按含义搜图而非按名称"
+    },
+    "similar": {
+      "action": "找相似",
+      "banner": "与「{name}」相似的条目",
+      "clear": "清除",
+      "failed": "相似搜索失败"
+    },
+    "import": {
+      "action": "导入到资产库",
+      "done": "已导入「{name}」",
+      "existed": "「{name}」已在资产库",
+      "failed": "导入失败"
+    },
+    "send": {
+      "action": "发送到 Eagle",
+      "sent": "已发送到 Eagle:{name}",
+      "queued": "Eagle 未就绪,已排队({n} 条待发)",
+      "failed": "发送失败"
+    },
+    "flush": {
+      "done": "已补发 {n} 条到 Eagle",
+      "failed": "{n} 条补发失败"
+    }
+  },
+  "sidebar": {
+    "tab": {
+      "workflow": "工作流",
+      "assets": "资产库",
+      "eagle": "Eagle",
+      "entries": "条目",
+      "params": "阶段管理",
+      "presets": "预设",
+      "resources": "资源",
+      "servers": "服务器",
+      "collab": "协作",
+      "settings": "设置"
+    }
+  },
+  "settings": {
+    "title": "设置",
+    "hint": "默认值来自 ComfyTV 目录下的 comfytv.properties。此处保存的值写入数据库,并优先生效。",
+    "modelRoutes": {
+      "desktop-account": "桌面账号",
+      "api-key": "API Key"
+    },
+    "loading": "加载中…",
+    "save": "保存",
+    "saving": "保存中…",
+    "search": "搜索设置…",
+    "noMatch": "没有匹配的设置项",
+    "experimental": "实验性",
+    "reset": "恢复默认",
+    "on": "开",
+    "off": "关",
+    "status": { "checking": "检测中…", "online": "已连接", "offline": "未连接" },
+    "blender": {
+      "section": "Blender 桥接"
+    },
+    "general": {
+      "section": "通用"
+    },
+    "backup": {
+      "section": "数据库备份",
+      "now": "立即备份",
+      "running": "备份中…",
+      "ok": "备份已写入 {path}",
+      "failed": "备份失败:{error}"
+    },
+    "fields": {
+      "enable-v2": {
+        "label": "启用 ComfyTV V2 节点",
+        "desc": "实验性功能，可能存在不稳定行为。已迁移的阶段节点以内容导向的 V2 外壳渲染。必须先在 ComfyUI 本体设置中开启 Nodes 2.0（Vue 节点模式）。修改后需刷新页面。"
+      },
+      "v2-lod-scale": {
+        "label": "海报图模式阈值",
+        "desc": "画布缩放低于此值时，V2 卡片收起为缩略图并显示播放/放大按钮；放大越过阈值后面板恢复。",
+        "options": { "30": "30%", "42": "42%", "50": "50%", "60": "60%" }
+      },
+      "v2-lod-fill": {
+        "label": "海报图底",
+        "desc": "缩略图留白部分用什么填充：图片预览同款棋盘格，或同一张画面压暗后铺满整卡。",
+        "options": { "checker": "棋盘格", "image": "同图压暗铺满" }
+      },
+      "auto-picker": {
+        "label": "运行时自动接挑选节点",
+        "desc": "图像、图像编辑或视频阶段运行时，如果输出端还没有连线，自动在后面接一个图片 / 视频选择器。"
+      },
+      "drop-files-as-loaders": {
+        "label": "拖入媒体文件生成资产加载节点",
+        "desc": "图片、视频、音频拖到画布空白处时，导入资产库并生成 ComfyTV 资产加载节点，而不是交给 ComfyUI 加载（PNG 里保存的工作流不会再被打开）。拖到节点上的和其他类型的文件仍由 ComfyUI 处理。"
+      },
+      "enable-db-backup": {
+        "label": "启动时自动备份",
+        "desc": "每次服务器启动时(在任何迁移执行之前)备份 ComfyTV 数据目录(数据库 + 工作流)。"
+      },
+      "db-backup-max-count": {
+        "label": "最大备份数量",
+        "desc": "快照数量超过该值时,自动删除最旧的备份。"
+      },
+      "db-backup-path": {
+        "label": "备份位置",
+        "desc": "留空则使用 ComfyTV 目录下的 db-backup 文件夹。快照以时间戳命名,如 20260805-093000/comfytv。",
+        "placeholder": "如 D:\\backups\\comfytv"
+      },
+      "enable-mcp": {
+        "label": "启用 MCP 服务",
+        "desc": "开放 ComfyTV 的 MCP 端点(/comfytv/mcp),允许 agent 读取并操作画布。默认关闭。"
+      },
+      "enable-bot": {
+        "label": "启用 ComfyTV Bot",
+        "desc": "显示内嵌 Bot 侧边栏及其聊天接口。前置条件:先启用 MCP 服务。"
+      },
+      "bot-model-claude-code": {
+        "label": "Claude Code 模型",
+        "desc": "Bot 回合传给 claude --model 的模型,支持别名(sonnet、opus、haiku)或完整模型 id。留空 = CLI 自己的默认。",
+        "placeholder": "CLI 默认"
+      },
+      "bot-model-codex": {
+        "label": "Codex 模型",
+        "desc": "Bot 回合传给 codex -m 的模型。留空 = CLI 自己的默认。",
+        "placeholder": "CLI 默认"
+      },
+      "bot-model-qwen-code": {
+        "label": "Qwen Code 模型",
+        "desc": "Bot 回合传给 qwen -m 的模型。留空 = 用 qwen 自己设置里选的模型。",
+        "placeholder": "CLI 默认"
+      },
+      "bot-model-local-llm": {
+        "label": "Local LLM 模型",
+        "desc": "本地端点上的模型 id。留空 = 用端点报告的第一个模型。",
+        "placeholder": "自动取第一个"
+      },
+      "bot-model-comfyui-llm": {
+        "label": "ComfyUI LLM 模型",
+        "desc": "实验性 — 玩具性质的 provider,一般情况不要用,请改用 Local LLM 或 CLI 类 provider。Bot 回合使用的 models/text_encoders 里的文本编码器权重(Qwen3 或 Gemma 系)。留空 = 自动取第一个可生成的权重。推理跑在 ComfyUI 本体内 — 无需外部服务。",
+        "placeholder": "自动取第一个"
+      },
+      "bot-comfyui-llm-thinking": {
+        "label": "ComfyUI LLM 思考模式",
+        "desc": "实验性 — 只对玩具性质的 ComfyUI LLM provider 生效。让 Qwen3 系模型先在隐藏的 <think> 块里推理再回答。工具调用明显更聪明,代价是每轮多花一些生成时间。"
+      },
+      "bot-local-llm-url": {
+        "label": "Local LLM 端点",
+        "desc": "本地模型服务的 OpenAI 兼容 base URL(LM Studio、llama.cpp 的 llama-server、vLLM、Ollama 等)。不填时 Local LLM provider 不可用。仅限免 key 的本地端点 — 永远不存 API key。",
+        "placeholder": "http://127.0.0.1:1234/v1"
+      },
+      "bot-enable-comfy-mcp": {
+        "label": "挂载 comfy-mcp",
+        "desc": "在 bot 会话中同时挂载官方 comfy-mcp(只读工具集:节点目录、工作流校验、模型/模板搜索)。仅 Claude Code 和 Qwen Code — Codex、DeepSeek Harness、Local LLM 与 ComfyUI LLM 保持只挂 comfytv。"
+      },
+      "bot-comfy-mcp-command": {
+        "label": "comfy-mcp 命令",
+        "desc": "启动 comfy-mcp stdio 服务的命令。留空 = 在 PATH 上找 comfy-mcp。",
+        "placeholder": "comfy-mcp"
+      },
+      "bot-always-allow-runs": {
+        "label": "总是允许 bot 运行",
+        "desc": "不弹运行审批卡,bot 直接执行(默认行为)。关闭后,切到询问模式的会话才会在每次运行前等你批准。"
+      },
+      "bot-model-deepseek-harness": {
+        "label": "DeepSeek Harness 模型",
+        "desc": "模型同时决定计费方式：桌面账号或 API Key。留空 = 桌面账号下的第一个模型，不会自动改用 API Key。",
+        "placeholder": "桌面账号默认"
+      },
+      "bot-hermes-ssh-host": {
+        "label": "Hermes SSH 主机",
+        "desc": "通过 SSH 使用另一台机器上的 Hermes(主机别名或 user@host,只支持密钥登录)。ComfyTV 会开一条反向隧道,让 Hermes 能连回这块画布。留空 = 运行本机的 hermes 命令。",
+        "placeholder": "spark"
+      },
+      "bot-hermes-profile": {
+        "label": "Hermes profile",
+        "desc": "ComfyTV 运行的 Hermes profile(hermes -p <名字>)。请用专门给 ComfyTV 建的 profile:不放 sudo 密码,终端后端用 docker,见 bot 文档。留空 = Hermes 的默认 profile。",
+        "placeholder": "comfytv"
+      },
+      "bot-model-hermes": {
+        "label": "Hermes 模型",
+        "desc": "留空 = 使用 Hermes 自己配置的模型。",
+        "placeholder": "Hermes 默认"
+      },
+      "bot-model-codebuddy": {
+        "label": "CodeBuddy 模型",
+        "desc": "留空 = 使用 CodeBuddy 自己选定的模型。模型列表在第一次对话后出现。",
+        "placeholder": "CodeBuddy 默认"
+      },
+      "bot-model-opencode": {
+        "label": "OpenCode 模型",
+        "desc": "留空 = 使用 OpenCode 自己选定的模型。菜单里列出 OpenCode 已接入的各家服务商的模型。",
+        "placeholder": "OpenCode 默认"
+      },
+      "bot-model-antigravity": {
+        "label": "Antigravity 模型",
+        "desc": "留空 = 使用 Antigravity 账号的默认模型。菜单里列出账号下的模型,每个都带推理强度。",
+        "placeholder": "Antigravity 默认"
+      },
+      "enable-skills": {
+        "label": "启用 Agent Skills",
+        "desc": "把已安装的技能通过 MCP(skill 工具 + prompts)提供给外部 agent 和内嵌 bot。"
+      },
+      "enable-collab": {
+        "label": "启用多人协作",
+        "desc": "实验性功能——请勿在生产环境依赖。局域网内的实时多人 presence 与共同编辑。关闭时协作代码完全不运行（无会话、无 WebSocket、无 UI）。修改后需刷新已打开的页面。"
+      },
+      "enable-eagle": {
+        "label": "启用 Eagle 集成",
+        "desc": "把本机的 Eagle(eagle.cool)素材库接入 ComfyTV:侧边栏出现 Eagle 面板,资产可发送到 Eagle。需要 Eagle 桌面应用。"
+      },
+      "eagle-api-url": {
+        "label": "Eagle API 地址",
+        "desc": "Eagle 本地 API 的地址,默认端口 41595。仅本机访问,不需要 token。",
+        "placeholder": "http://127.0.0.1:41595"
+      },
+      "eagle-library-path": {
+        "label": "钉死的资源库路径",
+        "desc": "ComfyTV 专用的 .library 目录。发送只在 Eagle 打开该库时进行(否则排队),浏览在 Eagle 关闭或切到别的库时直接读磁盘。留空 = 跟随 Eagle 当前打开的库(不推荐)。",
+        "placeholder": "如 Y:\\Eagle资源库\\ComfyTV资源库.library"
+      },
+      "eagle-send-folder": {
+        "label": "发送目标文件夹",
+        "desc": "手动发送到 Eagle 时归入的文件夹名,不存在会自动创建。留空 = 库根目录。自动沉淀按项目名分文件夹,不走此设置。"
+      },
+      "eagle-auto-send": {
+        "label": "产出自动沉淀到 Eagle",
+        "desc": "每个阶段节点的产出(图片/视频/音频)自动归档进 Eagle:按项目名分文件夹,annotation 带完整生成参数(prompt/模型等),tag 带项目名。走排队机制,Eagle 没开时攒着,不阻塞生成。"
+      },
+      "blender-bridge-url": {
+        "label": "Blender 桥接地址",
+        "desc": "实验性 — 会有毛边。Blender Scene / Camera / Animation 这几个阶段节点连接的 blender-web 桥接服务地址。用 blender-for-comfytv.bat 启动;桥接没响应时这些阶段节点不可用。默认端口 7684,仅限本机。",
+        "placeholder": "http://127.0.0.1:7684"
+      }
+    },
+    "agent": {
+      "section": "Agent 与 MCP"
+    },
+    "eagle": {
+      "section": "Eagle 集成"
+    },
+    "collab": {
+      "section": "多人协作"
+    }
+  },
+  "servers": {
+    "title": "ComfyUI 服务器",
+    "add": "添加",
+    "addTooltip": "登记局域网内的其他 ComfyUI 实例,让 stage 可以在它上面运行",
+    "empty": "还没有配置远程服务器,所有 stage 都在本机运行。添加服务器后,每个 stage 会出现服务器下拉框,可多机并行运行。",
+    "edit": "编辑",
+    "delete": "删除",
+    "deleteConfirm": "删除服务器「{label}」?指向它的 stage 会回退到本机运行。",
+    "enable": "启用",
+    "disable": "停用",
+    "local": "本机 (Local)",
+    "runOn": "运行于",
+    "form": {
+      "label": "名称",
+      "labelPlaceholder": "例如:楼上那台 4090",
+      "host": "主机 / IP",
+      "port": "端口",
+      "create": "添加服务器",
+      "save": "保存",
+      "cancel": "取消",
+      "saveFailed": "保存失败——名称是不是重复了?"
+    },
+    "test": {
+      "action": "测试连接",
+      "testing": "测试中…",
+      "ok": "连接成功",
+      "failed": "连接失败"
+    },
+    "job": {
+      "started": "正在 {label} 上运行",
+      "failed": "远程运行失败",
+      "cancelled": "远程运行已取消",
+      "fallbackLocal": "所选服务器已删除或停用——这个 stage 将在本机运行。"
+    },
+    "status": {
+      "online": "在线",
+      "offline": "离线",
+      "unknown": "检测中…",
+      "idle": "空闲",
+      "queueShort": "队列 {n}",
+      "queueDetail": "{running} 运行中,{pending} 排队",
+      "fromComfyTV": "其中 {n} 来自 ComfyTV"
+    },
+    "caps": {
+      "badge": "ComfyTV v{version}",
+      "comfyOnly": "仅 ComfyUI（未装 ComfyTV）",
+      "missingNodes": "缺 {n} 个节点",
+      "missingTitle": "远端缺少的节点——请升级远端 ComfyTV："
+    },
+    "preflight": {
+      "blockedTitle": "远程运行被拦截",
+      "warnTitle": "远端资源检查",
+      "runAnyway": "仍要运行",
+      "noComfyTV": "远端「{label}」未安装 ComfyTV——请先在远端安装，或改为本机运行。",
+      "missingNode": "远端「{label}」缺少节点 {node}——请升级远端 ComfyTV。",
+      "missingResource": "远端「{label}」缺少资源 {file}，仍要运行吗？",
+      "resourceMismatch": "资源 {file} 在远端「{label}」上内容不一致，仍要运行吗？"
+    }
+  },
+  "stageManager": {
+    "title": "阶段管理",
+    "refresh": "刷新列表",
+    "import": "导入",
+    "rescan": "重新扫描",
+    "rescanTooltip": "扫描磁盘上的工作流库（ComfyUI user 目录下的 comfytv/workflows/），发现新增、变更或删除的文件 —— 无需重启后端",
+    "rescanFound": "发现 {n} 个新工作流",
+    "rescanNone": "没有发现新工作流",
+    "rescanNoneDetail": "请确认文件是 .json 且放在 ComfyUI user 目录下的 comfytv/workflows/对应类别目录中（preset 和 .api.json 附属文件不算）。",
+    "rescanFailed": "重新扫描失败",
+    "setDefault": "设为默认",
+    "unsetDefault": "取消默认",
+    "defaultSet": "{label} 已设为该阶段的默认工作流",
+    "defaultCleared": "{label} 已取消默认 —— 将使用列表中的第一个工作流",
+    "defaultFailed": "修改默认工作流失败",
+    "setFavorite": "收藏",
+    "unsetFavorite": "取消收藏（同时取消默认）",
+    "favoriteFailed": "修改收藏失败",
+    "hide": "从阶段节点隐藏",
+    "unhide": "在阶段节点显示",
+    "hiddenSet": "{label} 已从阶段节点的 workflow 下拉框隐藏",
+    "hiddenCleared": "{label} 已重新显示在 workflow 下拉框中",
+    "hiddenFailed": "修改工作流可见性失败",
+    "section": {
+      "workflows": "工作流",
+      "params": "参数"
+    },
+    "emptyWorkflows": "该阶段下还没有已注册的工作流 —— 点「导入」上传，或把 .json 放入 ComfyUI user 目录下的 comfytv/workflows/对应类别目录后点「重新扫描」。",
+    "hint": "这里列出的工作流，在画布上对应阶段节点的 workflow 下拉框中选用。",
+    "badge": {
+      "linked": "外链",
+      "linkedHint": "链接自 ComfyUI 原生工作流目录（不由 ComfyTV 管理）",
+      "fileMissing": "文件丢失",
+      "notGui": "非 GUI 格式",
+      "notGuiHint": "缺少顶层 nodes 数组 —— 在 ComfyUI 中打开后用普通「保存」重新导出，不要用「保存（API 格式）」",
+      "noApi": "API 未生成",
+      "noApiHint": "首次运行该工作流时会自动生成 API prompt，新导入的工作流出现此标记属于正常。",
+      "new": "新",
+      "newHint": "最近一次扫描（启动或重新扫描）新发现的工作流",
+      "builtin": "内置",
+      "builtinHint": "ComfyTV 自带的工作流（git 跟踪）。没有此标记的是用户导入或手动放入的。",
+      "default": "默认",
+      "defaultHint": "新添加的该类阶段节点会预选此工作流。设为默认时会同时收藏，并排在阶段下拉列表的最前面。若它被删除或取消链接，则回退到列表中的第一个。",
+      "favorite": "收藏",
+      "favoriteHint": "排在阶段下拉列表的靠前位置，与其他工作流之间有分隔线。",
+      "hidden": "已隐藏",
+      "hiddenHint": "不出现在阶段节点的 workflow 下拉框中。已选中它的节点不受影响，仍可正常运行。"
+    }
+  },
+  "assets": {
+    "title": "资产库",
+    "empty": "还没有资产 —— 添加图片、视频或音频后可跨项目复用。",
+    "emptyCategory": "这个分类下还没有资产。",
+    "add": "添加素材",
+    "addTooltip": "上传图片、视频或音频到资产库（也可以直接拖拽文件到这个面板）",
+    "uploading": "上传中 {done}/{total}…",
+    "uploadFailed": "上传失败: {detail}",
+    "dropHint": "松开把文件添加到资产库",
+    "search": "搜索资产",
+    "noResults": "没有匹配的资产。",
+    "scanFolder": "扫描素材文件夹",
+    "scanFolderHint": "大文件直接放进这个文件夹,扫描时自动收录,无需上传",
+    "view": {
+      "settings": "显示设置",
+      "list": "列表视图",
+      "grid": "网格视图"
+    },
+    "media": {
+      "all": "全部类型",
+      "image": "图片",
+      "video": "视频",
+      "audio": "音频",
+      "model": "3D 模型",
+      "text": "文本"
+    },
+    "category": {
+      "all": "全部",
+      "none": "未分类",
+      "new": "新建分类",
+      "newPrompt": "新分类名称：",
+      "rename": "重命名分类",
+      "renamePrompt": "分类名称：",
+      "delete": "删除分类",
+      "deleteConfirm": "删除这个分类？它会从所有资产上移除；资产和磁盘上的文件保留。"
+    },
+    "card": {
+      "rename": "重命名",
+      "renamePrompt": "资产名称：",
+      "delete": "从资产库移除",
+      "deleteConfirm": "把这个资产从资产库移除？磁盘上的文件保留。",
+      "tags": "编辑标签",
+      "loadNode": "作为节点添加到画布",
+      "makeProxy": "生成预览代理",
+      "more": "更多操作",
+      "playPreview": "试听",
+      "pausePreview": "暂停",
+      "fileMissing": "文件缺失",
+      "fileMissingHint": "本地文件已被删除，资产条目仍保留；可重新导入或从资产库移除"
+    },
+    "tagPopover": {
+      "empty": "还没有分类。",
+      "create": "新建分类"
+    },
+    "select": {
+      "enter": "多选资产（Ctrl+点击也可以）",
+      "exit": "退出多选",
+      "all": "全选当前显示",
+      "missing": "只勾选当前显示中文件缺失的（{count} 个）",
+      "count": "已选 {count} 个",
+      "tags": "编辑所选的标签",
+      "loadNodes": "把所选作为节点添加到画布",
+      "remove": "从资产库移除所选",
+      "removeConfirm": "把这 {count} 个资产从资产库移除？磁盘上的文件保留。"
+    }
+  },
+  "assetLoader": {
+    "empty": "资产库中还没有匹配的素材 —— 请先在资产面板中添加。",
+    "pickHint": "从资产库中选择一个素材作为该节点的输出。",
+    "selected": "已选择：{name}",
+    "fileMissing": "所选资产 {name} 的本地文件已被删除，请重新导入或换一个",
+    "upload": "上传文件到资产库并选中最后一个"
+  },
+  "stageParams": {
+    "section": "参数",
+    "add": "添加",
+    "addHint": "挂载一个在 ComfyTV 侧栏中定义好的参数",
+    "remove": "从该节点移除",
+    "sidebar": {
+      "title": "阶段参数",
+      "kind": "阶段",
+      "empty": "这个 stage 还没有定义任何参数。",
+      "customKindNote": "自定义节点的工作流不使用阶段参数——请在卡片的“暴露输入输出”面板里直接暴露工作流自己的控件。",
+      "new": "新建参数",
+      "edit": "编辑参数",
+      "save": "保存",
+      "label": "名称",
+      "type": "类型",
+      "default": "默认值",
+      "options": "选项（用逗号分隔）",
+      "min": "最小值",
+      "max": "最大值",
+      "step": "步长",
+      "sliderHint": "同时设置最小值和最大值即可在节点上显示滑块（否则是数字输入框）。",
+      "multiline": "多行",
+      "placeholder": "占位提示",
+      "create": "创建",
+      "cancel": "取消",
+      "delete": "删除",
+      "deleteConfirm": "删除这个参数？绑定到它的工作流将失去该绑定。",
+      "system": "内置",
+      "labelRequired": "名称不能为空"
+    }
+  },
+  "promptHelper": {
+    "open": "提示词助手 —— 快速起步 & 增强标签",
+    "templates": "模板",
+    "template": {
+      "storyboardGrid": "分镜九宫格",
+      "characterSheet": "角色设定表",
+      "moodBoard": "情绪板",
+      "upscale": "高清放大"
+    },
+    "quickStart": "快速起步",
+    "quick": {
+      "portrait": "人像",
+      "landscape": "风景",
+      "product": "产品",
+      "fantasy": "奇幻",
+      "scifi": "科幻",
+      "food": "美食",
+      "architecture": "建筑",
+      "anime": "动漫"
+    },
+    "category": {
+      "quality": "画质",
+      "lighting": "光照",
+      "mood": "氛围",
+      "style": "风格"
+    }
+  },
+  "cameraPrompt": {
+    "open": "电影感相机 —— 把相机/镜头/光圈编译进提示词",
+    "camera": "相机",
+    "lens": "镜头",
+    "focal": "焦段",
+    "aperture": "光圈",
+    "empty": "选择相机 / 镜头 / 焦段 / 光圈，自动拼出一段电影感后缀。",
+    "insert": "插入提示词",
+    "clear": "清空"
+  },
+  "imageRefs": {
+    "title": "素材引用",
+    "empty": "暂无参考素材 —— 点 + 从资产库选一个。",
+    "add": "添加参考素材",
+    "batchItem": "批次图 #{n}",
+    "pinBatch": "钉住此批次 —— 无需连线即可在所有素材引用面板中使用",
+    "pinnedToast": "批次已钉住({n} 张)",
+    "pinEmpty": "没有可钉住的内容 —— 批次为空。",
+    "refreshBatch": "从来源 stage 的当前输出重新快照",
+    "unpinBatch": "取消钉住",
+    "refreshFailed": "刷新失败 —— 找不到来源 stage 或其没有批次输出。",
+    "remove": "移除",
+    "warnOverflow": "该工作流只绑定了 {total} 张参考图 —— 本节点最后 {count} 张不会被使用。",
+    "warnNoSlots": "该工作流没有可接收参考图的图片输入 —— 运行时这些图会被忽略。",
+    "missing": "已失效：资产已移除或文件已丢失"
+  },
+  "mediaStrip": {
+    "wired": "连线输入",
+    "wiredFrom": "来自「{title}」的连线"
+  },
+  "promptAssets": {
+    "addTooltip": "从资产库插入图片 —— 运行时会作为参考图传给工作流",
+    "search": "搜索资产…",
+    "upload": "上传图片到资产库并直接使用",
+    "tabBatch": "批次",
+    "tabLibrary": "资产库",
+    "close": "关闭",
+    "empty": "没有匹配的资产 —— 先在侧边栏「资产库」里添加。",
+    "missing": "资产 #{id} 已从资产库移除 —— 运行时会忽略这个标记",
+    "slotTitle": "参考图槽位",
+    "slotShort": "→ 参考图槽位 #{n}",
+    "slotWired": "已连线",
+    "slotClaimed": "已占用",
+    "slotEmpty": "这个工作流还没绑定参考图槽位 —— 先在侧边栏工作流配置里把 LoadImage 绑到「Upstream image #N」。"
+  },
+  "validator": {
+    "kind": { "image": "图片", "video": "视频", "audio": "音频", "text": "文本", "model": "3D 模型" },
+    "unused": "「{label}」不接收{kind}输入 —— 这条连线运行时会被忽略。",
+    "extra": "「{label}」只接收 {max} 个{kind}输入 —— 这条多出来的连线运行时会被忽略。",
+    "needImage": "「{label}」需要一张图片 —— 点卡片上的 ＋ 添加参考图，或连一张图进来。",
+    "needImageN": "「{label}」需要第 {n} 张图片 —— 点 ＋ 添加参考图，或连一张图进来（已就绪 {ready}/{total}）。",
+    "needInput": "「{label}」需要一个{kind}输入 —— 连一个进这个接口。",
+    "needInputN": "「{label}」需要 {needed} 个{kind}输入 —— 连一个进这个接口（已连 {wired}/{needed}）。"
+  },
+  "bindTo": {
+    "useValue": "（使用此值）",
+    "prompt": "阶段提示词",
+    "width": "阶段宽度",
+    "height": "阶段高度",
+    "length": "阶段视频帧数",
+    "upstream": {
+      "image": "上游图片",
+      "video": "上游视频",
+      "audio": "上游音频",
+      "text": "上游文本",
+      "model": "上游 3D 模型"
+    },
+    "maskedImage": "上游图片 + 绘制蒙版（alpha）",
+    "option": {
+      "seed": "阶段种子",
+      "batch_size": "阶段张数",
+      "duration_s": "阶段时长（秒）",
+      "generate_audio": "阶段生成音频",
+      "lyrics": "阶段歌词",
+      "bpm": "阶段 BPM",
+      "timesignature": "阶段拍号",
+      "keyscale": "阶段调性",
+      "voice": "阶段音色",
+      "language": "阶段语言",
+      "speed": "阶段语速",
+      "reference_text": "阶段参考文本",
+      "max_length": "阶段 LLM 最大输出长度",
+      "scale": "阶段放大倍数",
+      "pad_left": "阶段左侧扩展",
+      "pad_top": "阶段顶部扩展",
+      "pad_right": "阶段右侧扩展",
+      "pad_bottom": "阶段底部扩展",
+      "feathering": "阶段羽化",
+      "mask_data": "阶段蒙版（绘制输出）"
+    }
+  },
+  "configSidebar": {
+    "title": "工作流配置",
+    "empty": "在画布上选中某个阶段节点以编辑它的工作流配置。导入的工作流在节点的 workflow 下拉框中选用 —— 全部清单见「阶段管理」页。",
+    "noWorkflowPicked": "该阶段还没选工作流 —— 先在下拉里挑一个。",
+    "loading": "加载中…",
+    "noExposedWidgets": "这个工作流没有可编辑的 widget，或者还没准备过 —— 先在画布上任一阶段节点选中它，浏览器侧 graphToPrompt 跑一遍后才有 widget 元数据。",
+    "pickWorkflowFirst": "先在画布上任一阶段节点上选中这个工作流 —— 浏览器侧 graphToPrompt 跑过一遍才有 widget 元数据。",
+    "customExposed": "已由卡片暴露为",
+    "customExposedPrompt": "主提示词",
+    "customOutputsHint": "输出在卡片的“暴露输入输出”面板里选择。",
+    "bindTo": "绑定到：",
+    "exportPreset": "导出 preset.json",
+    "exportPresetTooltip": "把当前绑定导出为 *_preset.json 文件，丢进 workflows/<kind>/ 和工作流 JSON 同目录，其他用户首次启动时会自动应用这套默认。",
+    "exportPresetFailed": "导出失败: {detail}",
+    "resetToPreset": "↻ 重置为内置 preset",
+    "resetToPresetTooltip": "清空该工作流的所有绑定和元数据，重新读取磁盘上的 _preset.json 文件。你自己改过的内容会丢失。",
+    "resetToPresetConfirm": "把这个工作流的所有绑定重置成内置 preset？你自己改过的会丢失。",
+    "resetToPresetFailed": "重置失败: {detail}",
+    "conversionMayHaveFailed": "可能是 ComfyTV 转换失败。请在 ComfyUI 里手动导出一份 API 的 json（Save (API Format)），在这里上传，注意以同名 .api.json 命名。",
+    "uploadApi": "上传 API JSON",
+    "uploadApiTooltip": "把 Save (API Format) 导出的 json 附加到这个工作流。会存成工作流旁边的 <name>.api.json 并直接使用、跳过转换。",
+    "uploadApiOk": "API prompt 已保存（{n} 个节点）——工作流就绪。",
+    "uploadApiFailed": "上传失败: {detail}",
+    "uploadApiNotJson": "不是合法的 JSON。",
+    "reconvertApi": "重新生成 API",
+    "reconvertApiTooltip": "把工作流文件重新转换成 API prompt。升级 ComfyUI、ComfyTV 或自定义节点后这个工作流跑不起来时用。",
+    "reconvertApiOk": "API prompt 已重新生成（{n} 个节点）。",
+    "reconvertApiFailed": "重新生成失败: {detail}",
+    "resultNode": "节点",
+    "resultAutoDetect": "(自动检测)",
+    "resultHintAuto": "默认从 save / preview 节点自动检测。选择一个节点可手动指定由哪个节点产出本阶段的输出。",
+    "resultHintSet": "该节点的输出将作为本阶段的结果。",
+    "resultType": {
+      "label": "类型",
+      "text": "文本 / 值 (slot 0)",
+      "file": "保存的文件 (图片 / 视频 / 音频)",
+      "batch": "保存的图片批次"
+    },
+    "bindingRequired": "必填",
+    "outputs": "输出",
+    "useNodeOutput": "（使用节点输出）",
+    "outputsTakenOver": "输出已全部绑定到 stage，这些参数不再生效。",
+    "mentionStyle": {
+      "label": "引用",
+      "natural": "自然文本（图1）",
+      "minimaxTags": "<Picture n> 标签（MiniMax H3）",
+      "qwenTags": "<image n> 标签（Qwen Image 2.1）",
+      "flux3Tags": "<ref_image n> 标签（FLUX.3，从 0 开始）",
+      "hint": "提示词里的图片提及在本工作流的模型下如何展开。"
+    },
+    "section": {
+      "widgets": "Widget 列表",
+      "notes": "工作流笔记",
+      "description": "说明",
+      "result": "结果输出",
+      "properties": "工作流属性"
+    },
+    "linkedSource": "链接自 ComfyUI",
+    "linkedSourceHint": "该工作流位于 ComfyUI 自带库中。在那里编辑并保存，修改会自动同步。",
+    "linkBroken": "链接已失效",
+    "linkBrokenHint": "ComfyUI 库中的源工作流已缺失（被移动、改名或删除）。请重新创建或解除链接。",
+    "unlink": "解除链接",
+    "unlinkConfirm": "解除「{label}」的链接？ComfyUI 里的工作流文件会保留，仅移除 ComfyTV 的引用。",
+    "unlinkFailed": "解除链接失败：{detail}",
+    "searchNodes": "搜索节点…",
+    "groupAll": "全部",
+    "groupUngrouped": "未分组",
+    "noMatchingNodes": "没有匹配当前筛选的节点。"
+  },
+  "project": {
+    "label": "当前项目",
+    "shared_suffix": "(共享)",
+    "id_prefix": "id:",
+    "refresh": "刷新项目列表",
+    "create": "新建项目",
+    "delete": "删除该项目（不会删磁盘文件）",
+    "delete_confirm": "确定删除该项目？数据库会清空，磁盘上的生成文件保留。",
+    "create_prompt": "新项目名称：",
+    "create_default": "项目 {n}",
+    "status": {
+      "refreshing": "刷新中…",
+      "refresh_failed": "刷新失败",
+      "create_failed": "创建失败",
+      "deleted": "已删除",
+      "delete_failed": "删除失败",
+      "load_failed": "加载项目列表失败"
+    }
+  },
+  "execution": {
+    "running": "运行中：节点 #{nodeId}",
+    "queued": "排队中"
+  },
+  "actions": {
+    "image": {
+      "edit": {
+        "label": "修改图片",
+        "tooltip": "改变尺寸或需要交互 UI 的图像编辑（高清 / 扩图 / 重绘 / 擦除 / 抠图 / 裁剪）"
+      },
+      "panorama": {
+        "label": "全景图",
+        "tooltip": "把当前图变为全景，进入视角操作"
+      },
+      "multiangle": {
+        "label": "多角度",
+        "tooltip": "从不同相机角度重新渲染该图"
+      },
+      "relight": {
+        "label": "打光",
+        "tooltip": "生成一个打光光源节点 + 预选打光工作流的图像 stage —— 摆 3D 灯光或选参考图,然后运行图像 stage"
+      },
+      "material": {
+        "label": "提取材质",
+        "tooltip": "生成一个接好线的材质球节点 —— Run 时用本地视觉模型从图片估计 PBR 参数（颜色/粗糙度/透明度…）"
+      },
+      "preset": {
+        "label": "预设",
+        "tooltip": "保持尺寸、无需复杂 UI 的预设变换（多视图 / 宫格 / 画面推演 ...）"
+      }
+    },
+    "video": {
+      "extend": {
+        "label": "延伸",
+        "tooltip": "抽出本段末帧,派生新的视频阶段用作 I2V 起始帧 —— 写个 prompt 描述接下来要发生什么"
+      },
+      "change": {
+        "label": "修改视频",
+        "tooltip": "对已上传/已生成的视频做修改：剪辑 / 高清 / 去字幕 / 音频分离"
+      }
+    },
+    "audio": {
+      "change": {
+        "label": "修改音频",
+        "tooltip": "处理这段音频：修剪 / 动态 / 均衡 / 降噪 / 混音 / 分析"
+      }
+    },
+    "text": {
+      "refine": {
+        "label": "改写",
+        "tooltip": "在新的文本阶段中继续改写"
+      }
+    },
+    "panorama": {
+      "view-current": {
+        "label": "当前视角截图",
+        "tooltip": "提取当前视角为单张图"
+      },
+      "view-four": {
+        "label": "四大视角截图",
+        "tooltip": "提取 4 个视角组成图集"
+      },
+      "view-twelve": {
+        "label": "12 视角截图",
+        "tooltip": "提取 12 个视角组成图集"
+      }
+    },
+    "storyboard": {
+      "gen-shots": {
+        "label": "生成分镜图",
+        "tooltip": "派生一个 Shot Images 节点接到这个分镜板上 —— 按镜头列表逐个出图"
+      }
+    },
+    "model": {
+      "product-shot": {
+        "label": "生成产品图",
+        "tooltip": "派生一个预选 Qwen Edit 2511 工作流的图像编辑 stage，接到当前 3D 截图上 —— 保留主体颜色和材质，把渲染图变成摄影棚产品照；提示词可改"
+      }
+    }
+  },
+  "stagePresets": {
+    "custom": "自定义",
+    "save": "保存预设",
+    "saveTitle": "保存预设",
+    "nameLabel": "预设名称",
+    "delete": "删除预设",
+    "deleteTitle": "删除预设",
+    "deleteConfirm": "删除预设“{name}”？",
+    "renameTitle": "重命名预设",
+    "reset": "恢复默认",
+    "builtin": "内置预设",
+    "saveFailed": "保存预设失败",
+    "nameReserved": "该名称已被内置预设占用",
+    "panel": {
+      "title": "阶段预设",
+      "empty": "还没有预设。使用 stage 节点上的保存按钮创建。",
+      "rename": "重命名预设"
+    }
+  },
+  "stageGroups": {
+    "title": "Stage 组",
+    "save": "保存选中",
+    "saveTitle": "保存为 Stage 组",
+    "nameLabel": "组名称",
+    "empty": "在画布上选中几个 stage，点「保存选中」存成一组，之后点击或拖进画布就能整组插入。",
+    "insertHint": "点击插入到画布中央，或拖到画布上的指定位置",
+    "rename": "重命名",
+    "renameTitle": "重命名 Stage 组",
+    "delete": "删除",
+    "deleteTitle": "删除 Stage 组",
+    "deleteConfirm": "删除 Stage 组“{name}”？",
+    "overwriteTitle": "覆盖 Stage 组",
+    "overwriteConfirm": "已有名为“{name}”的 Stage 组，用当前选中的 stage 覆盖它？"
+  },
+  "resources": {
+    "panel": {
+      "title": "资源",
+      "empty": "还没有文件。上传后即可在 stage 中使用。"
+    },
+    "kind": {
+      "lut": "LUT",
+      "font": "字体",
+      "soundfont": "音色库"
+    },
+    "upload": "上传文件",
+    "rename": "重命名",
+    "renameTitle": "重命名资源",
+    "nameLabel": "显示名称",
+    "remove": "从库中移除",
+    "removeTitle": "移除资源",
+    "removeConfirm": "从库中移除“{name}”？文件将保留在磁盘上。",
+    "missing": "文件缺失"
+  },
+  "skills": {
+    "section": "技能",
+    "hint": "技能是 SKILL.md 指令包,经 MCP 提供给 agent。导入包含单个技能文件夹的 .zip;文件存放在 user/comfytv/skills。",
+    "import": "导入技能 (.zip)",
+    "empty": "尚未安装技能",
+    "remove": "删除",
+    "removeTitle": "删除技能",
+    "removeConfirm": "从磁盘删除技能「{name}」?此操作不可恢复。",
+    "source": { "builtin": "内置", "user": "用户" }
+  },
+  "presets": {
+    "imageVariant": {
+      "multi-cam-9": {
+        "label": "多机位九宫格",
+        "tooltip": "9 个相机角度排列"
+      },
+      "story-4": {
+        "label": "剧情推演四宫格",
+        "tooltip": "4 连贯剧情画面"
+      },
+      "face-3view": {
+        "label": "角色脸部三视图",
+        "tooltip": "人脸正/侧/45° 视图"
+      },
+      "product-3view": {
+        "label": "产品三视图",
+        "tooltip": "产品正/侧/背"
+      },
+      "character-3view": {
+        "label": "角色三视图",
+        "tooltip": "全身角色正/侧/背"
+      },
+      "storyboard-25": {
+        "label": "25 宫格连贯分镜",
+        "tooltip": "25 张连贯分镜"
+      },
+      "cinematic-light": {
+        "label": "电影级光影校正",
+        "tooltip": "应用电影级打光与色彩"
+      },
+      "frame-3s": {
+        "label": "画面推演 +3s",
+        "tooltip": "推演 3 秒后的画面"
+      },
+      "frame-5s": {
+        "label": "画面推演 +5s",
+        "tooltip": "推演 5 秒后的画面"
+      }
+    },
+    "imageEdit": {
+      "hd": {
+        "label": "高清",
+        "tooltip": "提升分辨率 (Upscale) — 输出尺寸大于输入"
+      },
+      "outpaint": {
+        "label": "扩图",
+        "tooltip": "向外延伸画面 (Outpaint) — 输出比输入大"
+      },
+      "inpaint": {
+        "label": "重绘",
+        "tooltip": "局部重新生成 (Inpaint) — 需要蒙版"
+      },
+      "erase": {
+        "label": "擦除",
+        "tooltip": "抹除指定区域 (Erase) — 需要蒙版"
+      },
+      "cutout": {
+        "label": "抠图",
+        "tooltip": "抠出主体，背景透明 (Cutout / matting)"
+      },
+      "crop": {
+        "label": "裁剪",
+        "tooltip": "按框裁切 (Crop) — 需要 bbox 拖拽"
+      },
+      "rotate": {
+        "label": "旋转",
+        "tooltip": "按角度旋转（浏览器端，不占 GPU）"
+      },
+      "mirror": {
+        "label": "镜像",
+        "tooltip": "水平 / 垂直翻转（浏览器端）"
+      },
+      "colorGrade": {
+        "label": "调色",
+        "tooltip": "WebGL/GLSL 实时调色（浏览器端，走 GPU）"
+      },
+      "grid": {
+        "label": "宫格切分",
+        "tooltip": "按 R×C 切成多张（浏览器端）→ 图片批次"
+      },
+      "concat": {
+        "label": "图片拼接",
+        "tooltip": "把多张图横排、竖排或按宫格拼成一张（浏览器端）"
+      },
+      "ken-burns": {
+        "label": "静帧推拉",
+        "tooltip": "静态图片动画缩放平移成视频"
+      }
+    },
+    "videoChange": {
+      "clip": {
+        "label": "剪辑",
+        "tooltip": "裁剪片段 — 输入起始结束时间"
+      },
+      "crop": {
+        "label": "裁剪",
+        "tooltip": "空间裁剪 — 每帧保留 (x, y, w, h) 矩形"
+      },
+      "resize": {
+        "label": "缩放",
+        "tooltip": "缩放视频到目标 宽×高(其中一个填 -1 按比例自动算另一个)"
+      },
+      "extract-frame": {
+        "label": "抽帧",
+        "tooltip": "从视频抽一张图(首/末/中/任意秒数)"
+      },
+      "split": {
+        "label": "分割",
+        "tooltip": "在切割点把视频一分为二 — 输出前段 A 和后段 B"
+      },
+      "speed": {
+        "label": "变速",
+        "tooltip": "加速 / 减速(0.25x–4x)或倒放"
+      },
+      "rotate": {
+        "label": "旋转 / 翻转",
+        "tooltip": "按 90° 旋转,或水平 / 垂直镜像"
+      },
+      "volume": {
+        "label": "音量",
+        "tooltip": "调整音量,可加淡入淡出"
+      },
+      "mux-audio": {
+        "label": "合成音轨",
+        "tooltip": "替换或混入新音轨(还需上游接一个音频)"
+      },
+      "concat": {
+        "label": "拼接",
+        "tooltip": "按顺序拼接多段视频 — 在新节点上继续接入更多片段"
+      },
+      "frames": {
+        "label": "批量抽帧",
+        "tooltip": "标记多个时间点,一次抽出一批图片"
+      },
+      "hd": {
+        "label": "高清",
+        "tooltip": "提升分辨率"
+      },
+      "subtitle-smart": {
+        "label": "智能去字幕",
+        "tooltip": "自动检测并擦除字幕"
+      },
+      "subtitle-select": {
+        "label": "扣选去字幕",
+        "tooltip": "手动框选区域擦除（需要 region selector UI）"
+      },
+      "audio-vocal": {
+        "label": "仅保留人声",
+        "tooltip": "人声分离 — 仅保留人声"
+      },
+      "audio-bg": {
+        "label": "仅保留背景声",
+        "tooltip": "人声分离 — 仅保留背景声"
+      },
+      "demux": {
+        "label": "音视频分离",
+        "tooltip": "同时产出音频轨和静默视频（双节点）"
+      },
+      "color": {
+        "label": "调色",
+        "tooltip": "曝光、色温、色相/饱和 + 三路色轮"
+      },
+      "curves": {
+        "label": "曲线",
+        "tooltip": "主通道/R/G/B 色调曲线"
+      },
+      "lut": {
+        "label": "LUT",
+        "tooltip": "套用 .cube 3D LUT"
+      },
+      "blur-sharpen": {
+        "label": "模糊/锐化",
+        "tooltip": "高斯/盒式/双边模糊或 USM 锐化"
+      },
+      "denoise": {
+        "label": "降噪",
+        "tooltip": "时空降噪 / 去色带"
+      },
+      "chroma-key": {
+        "label": "抠像",
+        "tooltip": "绿幕/蓝幕抠像 → 透明 WebM 或黑白遮罩"
+      },
+      "transition": {
+        "label": "转场",
+        "tooltip": "两段视频交叉转场（55 种 xfade）"
+      },
+      "stabilize": {
+        "label": "防抖",
+        "tooltip": "去除相机抖动（deshake）"
+      },
+      "scene-detect": {
+        "label": "场景检测",
+        "tooltip": "找出硬切点，每个场景一张缩略图"
+      },
+      "interpolate": {
+        "label": "补帧",
+        "tooltip": "光流升帧率或丝滑慢动作"
+      },
+      "stylize": {
+        "label": "风格化",
+        "tooltip": "晕影 / 颗粒 / 像素化 / 老电影"
+      },
+      "scopes": {
+        "label": "示波器",
+        "tooltip": "波形 / 矢量示波器 / 直方图"
+      },
+      "transform": {
+        "label": "变换",
+        "tooltip": "可打关键帧的移动/缩放/旋转 + 运动模糊"
+      },
+      "composite": {
+        "label": "合成",
+        "tooltip": "叠加另一段视频 — 39 种混合模式"
+      },
+      "corner-pin": {
+        "label": "四角定位",
+        "tooltip": "拖四角做透视贴合"
+      },
+      "roto-mask": {
+        "label": "Roto 遮罩",
+        "tooltip": "画 Bezier 形状 → 羽化遮罩视频"
+      },
+      "motion-track": {
+        "label": "运动跟踪",
+        "tooltip": "跟踪一个点，喂给变换/合成节点"
+      },
+      "title": {
+        "label": "标题",
+        "tooltip": "烧录带淡入淡出的样式标题"
+      },
+      "subtitles": {
+        "label": "字幕",
+        "tooltip": "把 SRT/VTT 字幕烧进画面"
+      },
+      "time-remap": {
+        "label": "时间重映射",
+        "tooltip": "一条曲线上的关键帧变速（慢放↔快进）"
+      },
+      "sequence": {
+        "label": "序列编排",
+        "tooltip": "多段排序 + 每段修剪 + 段间转场"
+      },
+      "stabilize-pro": {
+        "label": "专业防抖",
+        "tooltip": "vid.stab 级两阶段防抖"
+      },
+      "paint": {
+        "label": "笔刷修补",
+        "tooltip": "克隆/模糊/涂色笔刷修补"
+      },
+      "uv-remap": {
+        "label": "UV 重映射",
+        "tooltip": "用 UV 贴图做 STMap/IDistort 置换"
+      },
+      "mask-propagate": {
+        "label": "遮罩传播",
+        "tooltip": "把首帧遮罩沿视频跟踪传播成遮罩视频"
+      },
+      "speech-to-text": {
+        "label": "自动字幕",
+        "tooltip": "语音识别工作流 → SRT，接字幕烧录节点"
+      },
+      "hue-correct": {
+        "label": "色相校正",
+        "tooltip": "hue 域曲线：饱和/亮度/RGB 增益与溢色抑制"
+      },
+      "glow": {
+        "label": "辉光",
+        "tooltip": "亮部隔离 + 多级 bloom"
+      },
+      "god-rays": {
+        "label": "光芒",
+        "tooltip": "径向变换叠加的体积光"
+      },
+      "motion-track-solve": {
+        "label": "跟踪求解",
+        "tooltip": "多点跟踪解算 变换/四角定位"
+      },
+      "pik-keyer": {
+        "label": "PIK 抠像",
+        "tooltip": "基于 clean plate 的图像抠像（IBK 思路）"
+      },
+      "keyer": {
+        "label": "通用键控",
+        "tooltip": "亮度/颜色/屏幕三模式 + 软边包络"
+      },
+      "despill": {
+        "label": "去溢色",
+        "tooltip": "清除绿幕/蓝幕反射溢色"
+      },
+      "color-suppress": {
+        "label": "压色",
+        "tooltip": "按 R/G/B/C/M/Y 通道压制颜色并可出遮罩"
+      },
+      "key-mix": {
+        "label": "遮罩合成",
+        "tooltip": "用外部遮罩把 A 合到 B 上"
+      },
+      "matte-monitor": {
+        "label": "遮罩质检",
+        "tooltip": "把半透明 alpha 拉向 0.5 便于检查"
+      },
+      "matte-morph": {
+        "label": "遮罩形态学",
+        "tooltip": "腐蚀/膨胀/开/闭运算收拾遮罩边缘"
+      },
+      "frame-blend": {
+        "label": "帧混合",
+        "tooltip": "帧窗口混合或快门采样运动模糊"
+      },
+      "selective-color": {
+        "label": "可选颜色",
+        "tooltip": "九色域二级调色"
+      },
+      "chroma-shift": {
+        "label": "色度错位",
+        "tooltip": "红蓝通道错位色散"
+      },
+      "pseudocolor": {
+        "label": "伪彩色",
+        "tooltip": "伪彩色调色板映射"
+      },
+      "posterize": {
+        "label": "海报化",
+        "tooltip": "ELBG 聚类色彩量化"
+      },
+      "colorspace": {
+        "label": "色彩空间",
+        "tooltip": "bt601/bt709/bt2020 互转"
+      },
+      "gray-world": {
+        "label": "自动白平衡",
+        "tooltip": "灰世界自动白平衡"
+      },
+      "old-film": {
+        "label": "老电影",
+        "tooltip": "竖移抖动 + 亮度闪烁 + 随机划痕"
+      },
+      "annotate": {
+        "label": "标注",
+        "tooltip": "画框/网格/补边/无限滚动"
+      },
+      "audio-reactive": {
+        "label": "音频反应",
+        "tooltip": "频段能量包络 → 关键帧曲线"
+      },
+      "audio-meter": {
+        "label": "电平表叠加",
+        "tooltip": "把实时音量表烧录到画面上"
+      },
+      "fx-chain": {
+        "label": "特效链",
+        "tooltip": "将多个特效串成一次渲染"
+      }
+    },
+    "audioChange": {
+      "clip": { "label": "修剪", "tooltip": "在波形时间线上修剪音频" },
+      "split": { "label": "分割", "tooltip": "在指定点把音频一分为二" },
+      "dynamics": { "label": "压缩器", "tooltip": "压缩 / 门限 / 限幅 / 咝声消除" },
+      "loudness": { "label": "响度", "tooltip": "响度标准化（EBU R128 等）" },
+      "duck": { "label": "闪避", "tooltip": "被侧链人声压低本轨音量" },
+      "eq": { "label": "均衡器", "tooltip": "交互曲线的参数均衡器" },
+      "saturate": { "label": "饱和", "tooltip": "温暖度、过载与软削波" },
+      "modulation": { "label": "调制", "tooltip": "合唱、镶边、移相、颤音、震音" },
+      "echo": { "label": "回声", "tooltip": "延迟与回声预设" },
+      "stereo": { "label": "声场", "tooltip": "声像、宽度与中侧处理" },
+      "time-pitch": { "label": "变速变调", "tooltip": "独立调整速度与音高" },
+      "denoise": { "label": "降噪", "tooltip": "宽带噪声滤除" },
+      "noise-reduction": { "label": "谱门控", "tooltip": "谱门控降噪，可接噪声样本" },
+      "repair": { "label": "修复工具", "tooltip": "去咔哒、去削波、去电流声" },
+      "convolve": { "label": "卷积混响", "tooltip": "用脉冲响应做卷积混响" },
+      "deconvolve": { "label": "逆卷积", "tooltip": "从扫频录音还原脉冲响应" },
+      "muse-reverb": { "label": "算法混响", "tooltip": "FDN 算法混响" },
+      "mix": { "label": "调音台", "tooltip": "最多四轨混音，带增益与声像" },
+      "crossfade": { "label": "交叉淡化", "tooltip": "两轨交叉淡化，可选曲线" },
+      "stem-split": { "label": "分轨", "tooltip": "分离人声、鼓、贝斯与伴奏" },
+      "analyze": { "label": "分析", "tooltip": "响度、统计与静音分析报告" },
+      "mir": { "label": "乐理探测", "tooltip": "检测节拍、起音与音符生成标签" },
+      "visualize": { "label": "频谱图", "tooltip": "渲染波形或频谱图片" },
+      "segment-export": { "label": "分段导出", "tooltip": "检测分段并逐段导出文件" },
+      "reactive": { "label": "节奏打点", "tooltip": "把节拍转成动画关键帧" }
+    }
+  },
+  "shotCell": {
+    "pick": "选择 {tag}",
+    "refine": "微调 {tag}"
+  },
+  "poster": {
+    "edit": "布局",
+    "editTooltip": "编辑布局：在画布上拖拽 / 缩放元素",
+    "snapTooltip": "吸附：拖拽/拉伸时对齐其它元素与画布的边、中线（按住 Alt 临时关闭）",
+    "addTooltip": "添加元素（文本 / 图片 / 形状）",
+    "addText": "＋ 文本",
+    "addImage": "＋ 图片",
+    "addShape": "＋ 形状",
+    "deleteTooltip": "删除此元素",
+    "fontToggle": "字体：标题 / 正文",
+    "fontTitleShort": "标",
+    "fontBodyShort": "正",
+    "fontTitle": "标题字体",
+    "fontBody": "正文字体",
+    "alignLeft": "左",
+    "alignCenter": "中",
+    "alignRight": "右",
+    "alignJustify": "齐",
+    "colorPrimary": "主",
+    "colorAccent": "强",
+    "colorMuted": "淡",
+    "colorBg": "背",
+    "colorPrimaryTitle": "主色",
+    "colorAccentTitle": "强调色",
+    "colorBgTitle": "背景色",
+    "imgAdjustTooltip": "调整图片：拖拽移动 / 滑块缩放（再次点击回到操作框）",
+    "imgDragHint": "✥ 拖拽移动图片",
+    "slotTitle": "图源 · {label}",
+    "slotN": "图 #{n}",
+    "shapeTitle": "形状 / 填充 / 描边",
+    "shapeRect": "矩形",
+    "shapeEllipse": "椭圆",
+    "shapeLine": "线条",
+    "fillAccent": "填充：强调色",
+    "fillPrimary": "填充：主色",
+    "fillBg": "填充：背景色",
+    "fillNone": "填充：无",
+    "strokeAccent": "描边：强调色",
+    "strokePrimary": "描边：主色",
+    "strokeNone": "描边：无",
+    "sizeCustom": "自定义",
+    "previewFailed": "预览失败：{detail}",
+    "alignEdgeLeft": "⇤",
+    "alignEdgeHCenter": "⇹",
+    "alignEdgeRight": "⇥",
+    "alignEdgeTop": "⤒",
+    "alignEdgeVCenter": "⇳",
+    "alignEdgeBottom": "⤓",
+    "distHSpread": "↔ 均布",
+    "distVSpread": "↕ 均布",
+    "distHGap": "↔ 等距",
+    "distVGap": "↕ 等距",
+    "gridTooltip": "吸附网格（12 列）——同时作为吸附目标",
+    "addGuideV": "添加竖参考线（拖动摆放，拖出画布删除）",
+    "addGuideH": "添加横参考线（拖动摆放，拖出画布删除）",
+    "rotateTooltip": "拖动圆形手柄旋转（Shift = 15° 步进）"
+  },
+  "videoTrim": {
+    "frameStepHint": "拖动定位 · ←/→ 逐帧微调",
+    "noInputVideo": "无输入视频 — 请上游连接一个视频",
+    "loading": "加载中…",
+    "loadError": "视频加载失败",
+    "playSelection": "播放选段",
+    "pause": "暂停",
+    "mute": "静音",
+    "unmute": "取消静音",
+    "start": "入点",
+    "end": "出点",
+    "reset": "重置",
+    "resetTooltip": "选中整段视频",
+    "trimming": "剪辑中…",
+    "trimmed": "剪辑完成 — 下游可直接使用",
+    "adjustThenRun": "拖动把手选择范围，然后 Run"
+  },
+  "videoConcat": {
+    "noInputs": "无输入视频 — 请上游连接视频",
+    "needTwo": "至少接入两个视频才能拼接",
+    "dragToReorder": "拖动方块调整拼接顺序",
+    "concatenating": "拼接中…",
+    "done": "拼接完成 — 下游可直接使用",
+    "readyToRun": "已排好 {n} 段 — 点 Run 拼接"
+  },
+  "videoSpeed": {
+    "speed": "速度",
+    "reverse": "倒放",
+    "reverseTip": "倒序播放整段视频（Run 时生效）",
+    "reverseNote": "倒放在 Run 时生效 — 预览仍为正向播放",
+    "processing": "处理中…",
+    "done": "变速完成 — 下游可直接使用",
+    "adjustThenRun": "选择速度（预览即时生效），然后 Run"
+  },
+  "videoRotate": {
+    "rotateLeft": "逆时针旋转 90°",
+    "rotateRight": "顺时针旋转 90°",
+    "flipH": "水平翻转",
+    "flipV": "垂直翻转",
+    "processing": "处理中…",
+    "done": "变换完成 — 下游可直接使用",
+    "adjustThenRun": "旋转 / 翻转（预览即时生效），然后 Run"
+  },
+  "videoSplit": {
+    "splitPoint": "切割点",
+    "splitting": "分割中…",
+    "done": "分割完成 — A、B 两段可供下游使用",
+    "adjustThenRun": "拖动把手确定切割点，然后 Run"
+  },
+  "audioTrim": {
+    "frameStepHint": "拖动定位 · ←/→ 10 毫秒微调",
+    "noInputAudio": "无输入音频 — 请上游连接音频或视频",
+    "loading": "加载中…",
+    "loadError": "音频加载失败",
+    "playSelection": "播放选段",
+    "pause": "暂停",
+    "start": "入点",
+    "end": "出点",
+    "reset": "重置",
+    "resetTooltip": "选中整段音频",
+    "trimming": "剪辑中…",
+    "trimmed": "剪辑完成 — 下游可直接使用",
+    "adjustThenRun": "拖动把手选择范围，然后 Run"
+  },
+  "audioSplit": {
+    "splitPoint": "切割点",
+    "splitting": "分割中…",
+    "done": "分割完成 — A、B 两段可供下游使用",
+    "adjustThenRun": "拖动把手确定切割点，然后 Run"
+  },
+  "videoVolume": {
+    "volume": "音量",
+    "fadeIn": "淡入",
+    "fadeOut": "淡出",
+    "previewCapNote": "预览最高 100% — 超出部分在 Run 时生效",
+    "processing": "处理中…",
+    "done": "音频已调整 — 下游可直接使用",
+    "adjustThenRun": "调整音量 / 淡入淡出（≤100% 可预览），然后 Run"
+  },
+  "videoMux": {
+    "audioTrack": "音频",
+    "noAudio": "无音频输入 — 请上游连接",
+    "replace": "替换",
+    "mix": "混合",
+    "offset": "偏移",
+    "needBoth": "需要同时接入视频和音频",
+    "processing": "合成中…",
+    "done": "音轨已合成 — 下游可直接使用",
+    "adjustThenRun": "选择替换/混合和偏移，然后 Run"
+  },
+  "videoFrames": {
+    "marks": "{n} 个标记",
+    "addMark": "在播放头打点",
+    "uniform": "均匀打点",
+    "clear": "清空",
+    "removeMarkTip": "移除 {t}s 处的标记",
+    "addFirst": "拖到目标帧打点，然后 Run",
+    "readyToRun": "已标记 {n} 帧 — 点 Run 抽取",
+    "processing": "抽取中…",
+    "done": "抽帧完成 — 下游可直接使用"
+  },
+  "videoExtractFrame": {
+    "first": "首帧",
+    "middle": "中间",
+    "last": "尾帧",
+    "custom": "自定义",
+    "usePlayhead": "取当前帧",
+    "adjustThenRun": "选首帧/中间/尾帧，或拖到目标帧点「取当前帧」，然后 Run",
+    "processing": "抽帧中…",
+    "done": "抽帧完成 — 下游可直接使用"
+  },
+  "videoResize": {
+    "source": "原尺寸",
+    "processing": "缩放中…",
+    "done": "缩放完成 — 下游可直接使用",
+    "adjustThenRun": "设定目标尺寸或选择预设，然后 Run"
+  },
+  "videoCrop": {
+    "play": "播放",
+    "cropping": "裁剪中…",
+    "cropped": "视频已裁剪 — 下游可直接使用",
+    "adjustThenRun": "拖动矩形框定裁剪区域，然后 Run"
+  },
+  "imageCrop": {
+    "noInputImage": "无输入图像 — 请上游连接一张图",
+    "cropPreviewAlt": "裁剪预览",
+    "loading": "加载中…",
+    "ratio": "比例",
+    "custom": "自定义",
+    "lockRatio": "锁定纵横比",
+    "unlockRatio": "解锁纵横比",
+    "applying": "应用裁剪中…",
+    "applied": "裁剪已应用 — 下游可直接使用",
+    "adjustToApply": "拖动矩形或选择比例以应用"
+  },
+  "panorama": {
+    "empty": "暂无全景图 — 上传 HDRI / 等距柱状投影图，或接入上游图后点 Run",
+    "uploading": "上传中…",
+    "upload": "上传全景图",
+    "clearUpload": "清除上传",
+    "clearUploadTooltip": "丢弃手动来源 — 之后 Run 会重新从上游派生",
+    "manualSourceBadge": "手动",
+    "loadError": "加载全景图失败"
+  },
+  "imageCompare": {
+    "before": "之前",
+    "after": "之后",
+    "noImages": "连接两张图进行对比（A / B）"
+  },
+  "storyboard": {
+    "shots": "分镜",
+    "addShot": "添加分镜",
+    "empty": "暂无分镜 — 点 Run 从剧本生成，或手动添加",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "remove": "删除分镜",
+    "regenerate": "用 LLM 重新生成此镜头(其他镜头保持)",
+    "noRef": "无参考图",
+    "uploadRef": "上传参考图",
+    "clearRef": "清除参考图",
+    "promptPlaceholder": "描述这个镜头…",
+    "cols": {
+      "scene_purpose": "画面描述",
+      "character": "角色",
+      "character_desc": "角色描述",
+      "shot_size": "景别",
+      "action": "角色动作",
+      "emotion": "情绪",
+      "scene_tags": "场景标签",
+      "lighting": "光影氛围",
+      "sfx": "音效",
+      "dialogue": "对白",
+      "image_prompt": "分镜提示词",
+      "motion_prompt": "视频运动提示词"
+    },
+    "regenerateFailed": "重新生成镜头失败"
+  },
+  "storyboardEditor": {
+    "boards": "画板",
+    "addBoard": "添加画板",
+    "deleteBoard": "删除画板",
+    "moveLeft": "左移",
+    "moveRight": "右移",
+    "importUpstream": "导入上游分镜",
+    "imported": "已导入 {count} 个分镜",
+    "noUpstreamData": "上游分镜为空 — 先运行 Storyboard 节点",
+    "play": "播放动画稿",
+    "stop": "停止",
+    "onionPrev": "洋葱皮：上一板",
+    "onionNext": "洋葱皮：下一板",
+    "newShot": "新镜头",
+    "duration": "时长",
+    "defaultDuration": "默认时长",
+    "tabBoard": "分镜",
+    "tabLayers": "图层",
+    "refImage": "参考图",
+    "noRef": "无参考图",
+    "uploadRef": "上传",
+    "clearRef": "清除",
+    "addRefToCanvas": "加入画布",
+    "fields": {
+      "scenePurpose": "画面描述",
+      "dialogue": "对白",
+      "action": "角色动作",
+      "notes": "备注",
+      "character": "角色",
+      "shotSize": "景别",
+      "imagePrompt": "分镜提示词",
+      "motionPrompt": "视频运动提示词"
+    },
+    "importScript": "导入剧本",
+    "exportAnimatic": "导出动画稿",
+    "exportPdf": "导出 PDF",
+    "animaticReady": "动画稿已生成 — video 输出可接下游",
+    "animaticFailed": "动画稿导出失败",
+    "pdfFailed": "PDF 导出失败",
+    "psdFailed": "PSD 导出失败",
+    "exportPsdHint": "把所有分镜板导出为一个带画板（Artboard）的 PSD",
+    "exportPsdAnim": "动画 PSD",
+    "exportPsdAnimHint": "把分镜板导出为 Photoshop 帧动画 PSD",
+    "noScenesFound": "剧本里没有识别到场景（支持 Fountain 格式，角色名可用 {'@'} 前缀）",
+    "importImages": "导入图片",
+    "importUpstreamImages": "导入上游图组",
+    "duplicateBoard": "复制画板 (D)",
+    "dragDuration": "左右拖动调整时长",
+    "suggestDurationHint": "按对白长度估算时长，点击应用",
+    "guideCenter": "中心十字线",
+    "guideThirds": "三分线",
+    "guideGrid": "网格",
+    "flipH": "水平翻转整板 (Shift+H)",
+    "flipV": "垂直翻转整板 (Shift+V)",
+    "captions": "字幕 (C) — 播放与导出时叠加对白",
+    "loop": "循环播放",
+    "gifReady": "GIF 已生成并开始下载",
+    "gifFailed": "GIF 导出失败",
+    "zipEmpty": "没有可打包的画板图片",
+    "hotkeysHint": ", . 切板 · N 新板 · D 复制 · P 播放 · O 洋葱皮 · / 新镜头"
+  },
+  "timeline": {
+    "keyframes": "关键帧",
+    "connectImages": "上游连接图片作为分镜素材",
+    "addSegment": "添加为分镜",
+    "clickKeyframe": "点击上方关键帧添加分镜",
+    "addAudio": "添加音频轨",
+    "noAudio": "上游连接音频以添加音轨",
+    "segmentPrompt": "分镜提示词",
+    "promptPlaceholder": "这个镜头里发生什么…",
+    "length": "时长",
+    "fps": "帧率",
+    "shots": "镜头"
+  },
+  "director": {
+    "clips": "片段",
+    "addClip": "添加片段",
+    "empty": "点击 + 添加第一个片段",
+    "chain": "衔接",
+    "chainTooltip": "把每个片段的末帧作为下一个片段的图片参考",
+    "chainMode": {
+      "off": "关闭",
+      "prepend": "末帧前插",
+      "replace": "末帧替换参考"
+    },
+    "clipPrompt": "片段提示词",
+    "workflow": "工作流",
+    "sharedRefsHint": "全片的参考资源池。在每个片段的提示词里 {'@'} 该片段要用的参考；一个 {'@'} 都没写的片段会自动使用整个池子。",
+    "kind": {
+      "image": "图片",
+      "video": "视频",
+      "audio": "音频"
+    },
+    "refNotConsumed": "「{workflow}」不消费{kind}参考——运行时会被忽略",
+    "refOverLimit": "这个工作流最多消费 {n} 个此类参考——多出的会被忽略",
+    "transition": "入场转场",
+    "transitionTooltip": "这个片段从上一个片段过渡进来的方式",
+    "workflowDefault": "（默认工作流）",
+    "promptPlaceholder": "这个片段里发生什么…",
+    "duration": "时长（秒）",
+    "rerunClip": "立即重新生成这一段——其他片段沿用已生成的结果",
+    "enabled": "启用",
+    "deleteClip": "删除片段",
+    "duplicateClip": "复制片段",
+    "cached": "已缓存——不会重新生成",
+    "generated": "本次运行已生成",
+    "previewClip": "预览这个片段",
+    "clipPreview": "片段预览",
+    "play": "播放预览",
+    "pause": "暂停",
+    "playDisabled": "还没有可预览的内容——先运行导演台",
+    "filmPreview": "成片预览",
+    "clipsPreview": "粗剪连播（成片尚未合成）"
+  },
+  "gridSplit": {
+    "connectImage": "请连接一张图以切分",
+    "pickGrid": "选择宫格预设或设置行 × 列",
+    "splitting": "切分为 {n} 块中…",
+    "done": "已切分为 {n} 块 — 下游可直接使用",
+    "rows": "行",
+    "cols": "列",
+    "border": "边框",
+    "outerBorder": "包括外框"
+  },
+  "imageConcat": {
+    "connectImages": "请连接图片或图片批次以拼接",
+    "noInputs": "没有输入图片 — 请在上游连接图片",
+    "dragToReorder": "拖动缩略图调整拼接顺序",
+    "composing": "正在拼接 {n} 张图…",
+    "done": "已拼成 {w} × {h} — 下游可直接使用",
+    "layout": {
+      "horizontal": "横排",
+      "vertical": "竖排",
+      "grid": "宫格"
+    },
+    "cols": "列",
+    "gap": "间距",
+    "outerGap": "包括外框",
+    "bg": "填充",
+    "transparent": "透明",
+    "white": "白",
+    "black": "黑"
+  },
+  "panoramaView": {
+    "connectPanorama": "请在上游接入全景图",
+    "orbitToCapture": "拖动环视 — 松开后自动截取当前视角",
+    "capturing": "截取视角中…",
+    "captured": "视角已截取 — 下游可直接使用",
+    "aspect": "比例",
+    "resolution": "分辨率",
+    "viewCount": "视角数",
+    "adjustCountToCapture": "拖动滑块以批量截取",
+    "capturingCount": "截取中 {i}/{n}…",
+    "capturedN": "已截取 {n} 张 — 下游可直接使用"
+  },
+  "rotate": {
+    "angle": "角度",
+    "applying": "旋转应用中…",
+    "applied": "旋转已应用 — 下游可直接使用",
+    "adjustToApply": "拖动滑块或点击快速角度以应用"
+  },
+  "colorGrade": {
+    "effect": "效果",
+    "reset": "重置",
+    "resetCurve": "重置曲线",
+    "on": "开",
+    "off": "关",
+    "applying": "调色应用中…",
+    "applied": "调色已应用 — 下游可直接使用",
+    "adjustToApply": "拖动滑块以应用",
+    "noInputImage": "连接图片以调色",
+    "effects": {
+      "brightnessContrast": "亮度 / 对比度",
+      "colorAdjustment": "色彩调整",
+      "colorBalance": "色彩平衡",
+      "hueSaturation": "色相 / 饱和度",
+      "imageLevels": "色阶",
+      "colorCurves": "曲线"
+    },
+    "params": {
+      "brightness": "亮度",
+      "contrast": "对比度",
+      "temperature": "色温",
+      "tint": "色调",
+      "vibrance": "自然饱和度",
+      "saturation": "饱和度",
+      "shadowsR": "阴影 R",
+      "shadowsG": "阴影 G",
+      "shadowsB": "阴影 B",
+      "midtonesR": "中间调 R",
+      "midtonesG": "中间调 G",
+      "midtonesB": "中间调 B",
+      "highlightsR": "高光 R",
+      "highlightsG": "高光 G",
+      "highlightsB": "高光 B",
+      "preserveLuminosity": "保持明度",
+      "mode": "范围",
+      "colorspace": "色彩空间",
+      "hue": "色相",
+      "lightness": "明度",
+      "overlap": "过渡",
+      "channel": "通道",
+      "inputBlack": "输入黑场",
+      "inputWhite": "输入白场",
+      "gamma": "伽马",
+      "outputBlack": "输出黑场",
+      "outputWhite": "输出白场",
+      "curveMaster": "RGB",
+      "curveRed": "红",
+      "curveGreen": "绿",
+      "curveBlue": "蓝"
+    },
+    "options": {
+      "hsMode": {
+        "master": "全图",
+        "reds": "红色",
+        "yellows": "黄色",
+        "greens": "绿色",
+        "cyans": "青色",
+        "blues": "蓝色",
+        "magentas": "洋红",
+        "colorize": "着色"
+      },
+      "colorspace": {
+        "hsl": "HSL",
+        "hsv": "HSV"
+      },
+      "channel": {
+        "rgb": "RGB",
+        "r": "红",
+        "g": "绿",
+        "b": "蓝"
+      }
+    }
+  },
+  "mirror": {
+    "horizontal": "水平翻转",
+    "vertical": "垂直翻转",
+    "applying": "镜像应用中…",
+    "applied": "镜像已应用 — 下游可直接使用",
+    "adjustToApply": "切换翻转开关以应用"
+  },
+  "painter": {
+    "tool": "工具",
+    "brush": "画笔",
+    "eraser": "橡皮",
+    "fill": "填充",
+    "rect": "矩形",
+    "ellipse": "椭圆",
+    "label": "编号标记",
+    "size": "大小",
+    "color": "颜色",
+    "opacity": "不透明度",
+    "hardness": "硬度",
+    "clear": "清除"
+  },
+  "camera": {
+    "horizontal": "水平",
+    "vertical": "垂直",
+    "zoom": "距离",
+    "resetToDefaults": "重置为默认值",
+    "azimuth": {
+      "frontView": "正面视角",
+      "frontRightQuarterView": "右前方视角",
+      "rightSideView": "右侧视角",
+      "backRightQuarterView": "右后方视角",
+      "backView": "背面视角",
+      "backLeftQuarterView": "左后方视角",
+      "leftSideView": "左侧视角",
+      "frontLeftQuarterView": "左前方视角"
+    },
+    "elevation": {
+      "lowAngleShot": "仰拍",
+      "eyeLevelShot": "平视",
+      "elevatedShot": "高角度",
+      "highAngleShot": "俯拍"
+    },
+    "distance": {
+      "wideShot": "远景",
+      "mediumShot": "中景",
+      "closeUp": "特写"
+    }
+  },
+  "relight": {
+    "presets": "灯光预设",
+    "preset": {
+      "threePoint": "三点布光",
+      "rembrandt": "伦勃朗光",
+      "butterfly": "蝴蝶光",
+      "rim": "轮廓逆光",
+      "side": "侧光"
+    }
+  },
+  "lightBall": {
+    "directional": "定向光",
+    "point": "点光源",
+    "spot": "聚光灯",
+    "addLight": "添加灯光",
+    "removeLight": "删除灯光",
+    "noLights": "点 + 添加一盏灯开始打光。",
+    "color": "颜色",
+    "intensity": "强度",
+    "range": "范围",
+    "innerCone": "内锥角",
+    "outerCone": "外锥角",
+    "showGizmos": "显示手柄",
+    "hideGizmos": "隐藏手柄",
+    "transformNone": "无",
+    "transformPosition": "灯光位置",
+    "transformTarget": "目标点",
+    "outputView": "输出视角",
+    "lockCamera": "锁定相机",
+    "unlockCamera": "解锁相机"
+  },
+  "outpaint": {
+    "left": "左",
+    "top": "上",
+    "right": "右",
+    "bottom": "下",
+    "reset": "重置",
+    "output": "输出",
+    "noInputImage": "先把一张图片连进来"
+  },
+  "fileSlot": {
+    "releaseToUpload": "松开上传",
+    "clickOrDrag": "点击或拖入{kind}",
+    "remove": "移除{kind}",
+    "image": "图片",
+    "video": "视频"
+  },
+  "mention": {
+    "promptPlaceholder": "提示词 — 输入 {'@'} 插入已保存的片段",
+    "newTag": "新建",
+    "create": "+ 新建",
+    "newFragment": "新建片段",
+    "createFragment": "+ 新建片段",
+    "invalidLabel": "标签无效 — 以字母 / 下划线开头(支持中文),后跟字母 / 数字 / _ / -",
+    "noEntries": "还没有条目 — 输入标签即可新建",
+    "contentPlaceholder": "此 {'@'} 标记展开后的内容。(角色等其他类型请用 ComfyTV 按钮 → 条目对话框。)",
+    "save": "保存 (Ctrl+Enter)",
+    "parse": "识别粘贴的引用（如 {'@'}图片#0 / {'@'}image #0）并转换为标签",
+    "promptBadge": "插入即展开",
+    "imageSlots": "已连接的输入",
+    "imageChip": "图{n}",
+    "imageExpand": "图{n}",
+    "videoChip": "视频{n}",
+    "videoExpand": "视频{n}",
+    "audioChip": "音频{n}",
+    "audioExpand": "音频{n}",
+    "imageItemTitle": "运行时发送为「{text}」· {note}",
+    "imageTooltipMissing": "第 {n} 位当前为空 —— 运行时此标记会被移除"
+  },
+  "entries": {
+    "title": "条目",
+    "movedNotice": "条目管理已移到 ComfyTV 左侧边栏的「条目」tab。",
+    "movedNoticeDeprecation": "此弹窗将在下个版本移除。",
+    "import": "导入",
+    "importTooltip": "从 JSON 备份导入词条——与现有词条完全相同的跳过,其余一律新增",
+    "export": "导出",
+    "exportTooltip": "把当前项目的全部词条导出为 JSON 备份",
+    "exportEmpty": "没有可导出的词条。",
+    "importResult": "导入 {added} 条新词条,跳过 {dup} 条重复、{invalid} 条无效。",
+    "importError": "导入失败:不是有效的词条 JSON 文件。",
+    "refHelpPre": "在 stage 提示词里用",
+    "refHelpPost": "引用任意条目;未知标记保持原文。",
+    "colLabel": "标签",
+    "colContent": "内容",
+    "deleteTitle": "删除 {'@'}{label}",
+    "confirmDelete": "删除 {'@'}{label}?现有的 {'@'}{label} 标记将回退为原文。",
+    "labelError": "以字母 / 下划线开头(支持中文),后跟字母 / 数字 / _ / -",
+    "emptyKind": "还没有{kind}。点击下方 + 添加。",
+    "labelPlaceholder": "标签",
+    "save": "保存",
+    "addKind": "+ 添加{kind}",
+    "promptHelp": "提示词资产插入时会直接展开进提示词(文本+槽位标签),不以 {'@'} 标记形式存在。内容可引用槽位({'@'}image_N / {'@'}video_N / {'@'}audio_N),不允许引用其他条目。",
+    "promptRefsError": "提示词资产不能引用其他条目——请移除:{tokens}"
+  },
+  "promptUpstream": {
+    "connected": "已接入 {n} 段上游文本,运行时将拼接在提示词之后",
+    "pending": "(上游尚未运行)"
+  },
+  "promptSave": {
+    "open": "把当前提示词保存为可复用资产(条目 → Prompts)",
+    "hint": "槽位引用({'@'}image_N …)会保留;不允许包含对其他条目的引用。",
+    "labelPlaceholder": "资产名称",
+    "save": "保存提示词",
+    "entryRefsError": "保存前请移除条目引用:{tokens}"
+  },
+  "promptEntries": {
+    "open": "浏览已保存的条目并插入提示词",
+    "insert": "插入",
+    "empty": "还没有条目——用书签按钮保存一个,或在侧边栏「条目」tab 里管理。",
+    "searchPlaceholder": "搜索标签或内容…",
+    "noMatch": "没有匹配的条目。"
+  },
+  "collab": {
+    "editName": "修改显示名",
+    "you": "我",
+    "offline": "协作连接中…",
+    "alone": "还没有其他人在线。",
+    "stale": "未更新",
+    "badgeOnline": "{count} 人在线",
+    "badgeEditing": "共同编辑 · {count}",
+    "badgeTooltip": "ComfyTV 协作——详见 ComfyTV 侧边栏",
+    "toastTitle": "ComfyTV 协作",
+    "someoneStarted": "有人开启了本项目的共同编辑，可在 ComfyTV 侧边栏加入。",
+    "start": "开启共同编辑",
+    "joinEdit": "加入共同编辑",
+    "joinEditConfirm": "加入后本标签页的画布会被替换为共享的图，未保存的本地修改会丢失。继续？",
+    "coEditing": "共同编辑",
+    "liveSession": "共同编辑进行中",
+    "emptyCanvas": "共享画布上还没有 stage。"
+  },
+  "menu": {
+    "openEntryManager": "ComfyTV — 打开条目管理",
+    "entriesTitle": "ComfyTV 条目",
+    "entriesButtonTooltip": "ComfyTV — 条目(片段 / 角色 / …)",
+    "configSidebarTooltip": "ComfyTV — 工作流配置与素材库",
+    "botSidebarTooltip": "ComfyTV Bot——能直接操作画布的聊天代理"
+  },
+  "valuePreview": {
+    "moreShots": "+ 还有 {n} 个",
+    "emptyTimeline": "空时间轴",
+    "fromUpstream": "来自上游接入的 batch —— 请在上游移除，这里删不掉"
+  },
+  "run": {
+    "stagesRunPerNode": "ComfyTV 节点各自独立运行 — 请用每个节点上的运行按钮。全局 Run 在这里没有可执行的节点。"
+  },
+  "nodeCategories": {
+    "ComfyTV": "ComfyTV",
+    "Project": "项目",
+    "Generate": "生成",
+    "Compose": "合成",
+    "Panorama": "全景",
+    "Image": "图像",
+    "Video": "视频",
+    "Audio": "音频",
+    "Input": "输入",
+    "Bridge": "桥接"
+  },
+  "workflowLink": {
+    "title": "链接 ComfyUI 工作流",
+    "intro": "从 ComfyUI 自带的工作流库里链接一个工作流。在 ComfyUI 里正常编辑并保存，ComfyTV 会自动同步你的修改。",
+    "searchPlaceholder": "搜索工作流…",
+    "loading": "工作流加载中…",
+    "empty": "ComfyUI 工作流库里没有工作流。",
+    "loadFailed": "无法列出工作流：{detail}",
+    "link": "链接",
+    "linking": "链接中…",
+    "linkedBadge": "已链接",
+    "linkedToast": "已链接「{label}」",
+    "linkFailed": "链接失败",
+    "unlink": "解除",
+    "unlinking": "解除中…",
+    "unlinkedToast": "已解除「{label}」",
+    "unlinkFailed": "解除链接失败",
+    "sourceLabel": "来源",
+    "sourceLocal": "本机",
+    "introRemote": "浏览远端机器的 ComfyUI 工作流库。拉取会把原始 graph 格式的工作流复制进本地 ComfyTV 工作流库——在这里配置好绑定后，就可以在任意服务器上运行。",
+    "pull": "拉取",
+    "pulling": "拉取中…",
+    "repull": "重新拉取",
+    "pulledBadge": "已拉取",
+    "pulledToast": "已拉取「{label}」",
+    "pullFailed": "拉取失败"
+  },
+  "openInComfy": {
+    "open": "在 ComfyUI 中打开",
+    "tooltip": "在新的 ComfyUI 标签页中打开该工作流",
+    "failed": "在 ComfyUI 中打开失败：{detail}"
+  },
+  "scene3d": {
+    "undo": "撤销",
+    "redo": "重做",
+    "position": "位置",
+    "rotation": "旋转",
+    "scale": "缩放",
+    "animationClip": "动画",
+    "speed": "速度",
+    "startOffset": "偏移",
+    "loop": "循环",
+    "color": "颜色",
+    "intensity": "强度",
+    "range": "范围",
+    "innerCone": "内锥角",
+    "outerCone": "外锥角",
+    "target": "目标",
+    "cube": "立方体",
+    "sphere": "球体",
+    "cylinder": "圆柱",
+    "plane": "平面",
+    "directional": "平行光",
+    "point": "点光源",
+    "spot": "聚光灯",
+    "addCharacter": "角色",
+    "addObject": "物体",
+    "addLight": "灯光",
+    "lightPresets": "灯光预设",
+    "preset_studio": "摄影棚",
+    "preset_outdoor": "户外",
+    "preset_dramatic": "戏剧化",
+    "preset_none": "无灯光",
+    "removeObject": "删除所选",
+    "fitToScene": "适配场景",
+    "fitToSceneHint": "将模型缩放到场景尺寸,居中并贴合地面",
+    "noSelection": "添加角色、物体或灯光开始搭建场景。",
+    "gizmoNone": "无操纵杆",
+    "gizmoTranslate": "移动",
+    "gizmoRotate": "旋转",
+    "gizmoScale": "缩放",
+    "cameraPreset": "相机",
+    "freeCamera": "自由相机",
+    "playPause": "播放 / 暂停",
+    "timelineLoop": "循环播放",
+    "shotsTrack": "镜头轨",
+    "addShot": "镜头",
+    "shotCamera": "相机",
+    "shotLock": "锁定目标",
+    "shotLockNone": "无（自由）",
+    "shotDuration": "帧数",
+    "shotMoveUp": "前移",
+    "shotMoveDown": "后移",
+    "addPath": "添加路径",
+    "addPathHint": "铺一条行走路径，在视口中拖拽锚点调整形状",
+    "removePath": "移除路径",
+    "addPrompt": "提示词",
+    "promptEmpty": "（空）",
+    "promptStart": "起始帧",
+    "promptEnd": "结束帧",
+    "promptPlaceholder": "该帧区间的提示词（供下游生成使用）",
+    "autoPrompts": "自动生成",
+    "autoPromptsHint": "按每个镜头的机位几何自动生成电影语汇提示词（景别/角度/焦段/运镜）",
+    "planView": "俯视布局",
+    "floorOnly": "仅地面",
+    "tintColor": "染色",
+    "presetFovScale": "视场缩放",
+    "presetPathScale": "路径缩放",
+    "presetYaw": "偏航",
+    "presetRoll": "翻滚",
+    "presetReverse": "反向",
+    "presetOffset": "偏移 (XYZ)",
+    "resetTuning": "重置",
+    "width": "宽度",
+    "height": "高度",
+    "channel": "通道",
+    "channelOption": {
+      "color": "图像",
+      "depth": "深度",
+      "normal": "法线",
+      "openpose": "OpenPose",
+      "id": "ID 遮罩"
+    },
+    "fps": "帧率",
+    "frameCount": "帧数",
+    "capture": "截取",
+    "record": "录制",
+    "recording": "录制中…",
+    "captureFailed": "截取失败",
+    "recordFailed": "录制失败",
+    "webcodecsUnsupported": "视频录制需要 WebCodecs（VideoEncoder），当前浏览器不支持。",
+    "noDurationToRecord": "没有可录制的内容：请添加相机预设、带动画的角色，或设置帧数。",
+    "failedToInit": "3D 场景编辑器初始化失败。",
+    "failedToLoadAssets": "3D 场景资源加载失败。",
+    "lightGizmoHint": "灯光使用专用手柄：平行光为环绕圆环，点光/聚光为位置与目标箭头。",
+    "showGrid": "网格",
+    "showRoom": "格子房",
+    "background": "背景",
+    "addCamera": "相机",
+    "addModel": "模型",
+    "failedToLoadModelAsset": "3D 模型资产加载失败。",
+    "cameraFov": "视场角",
+    "lookThrough": "切换到该相机视角",
+    "exitLookThrough": "回到自由相机",
+    "outputCamera": "渲染相机",
+    "closePipPreview": "关闭相机预览",
+    "sectionOutput": "输出",
+    "fullscreen": "全屏",
+    "exitFullscreen": "退出全屏",
+    "environment": "环境",
+    "lookThroughGizmoHint": "正在透过该相机观察——退出相机视角后才能移动它。",
+    "cameraPresetGizmoHint": "该相机跟随预设路径——拖动（移动）会调整路径偏移；旋转已烘焙（用偏航/翻滚微调）。",
+    "switchToPipView": "切换到该相机视角",
+    "renameHint": "双击重命名",
+    "hideObject": "隐藏",
+    "showObject": "显示"
+  },
+  "modelPreview": {
+    "loading": "模型加载中…",
+    "loadFailed": "模型加载失败"
+  },
+  "modelLoader": {
+    "upload": "上传",
+    "uploading": "上传中…",
+    "empty": "input/3d 还没有 3D 模型——先上传一个吧。",
+    "pickHint": "选择 3D 模型…"
+  },
+  "modelBinder": {
+    "noModel": "先在上方选择或上传一个模型",
+    "pickHint": "点击模型选中部件，再点材质完成绑定",
+    "selected": "部件：{part}",
+    "unbind": "解绑"
+  },
+  "meshPrimitive": {
+    "kind": {
+      "cube": "立方体",
+      "sphere": "球体",
+      "cylinder": "圆柱",
+      "cone": "圆锥",
+      "plane": "平面",
+      "torus": "圆环"
+    },
+    "width": "宽度",
+    "height": "高度",
+    "depth": "深度",
+    "radius": "半径",
+    "radiusTop": "顶部半径",
+    "radiusBottom": "底部半径",
+    "tube": "管径",
+    "widthSegments": "宽度细分",
+    "heightSegments": "高度细分",
+    "depthSegments": "深度细分",
+    "radialSegments": "径向细分",
+    "tubularSegments": "环向细分",
+    "openEnded": "开口(无端盖)",
+    "phiStart": "经度起点",
+    "phiLength": "经度跨度",
+    "thetaStart": "纬度起点",
+    "thetaLength": "纬度跨度",
+    "arc": "弧度"
+  },
+  "lineArt": {
+    "noInputModel": "连接一个 3D 模型后即可出线稿",
+    "model": "模型",
+    "result": "线稿",
+    "orbitHint": "拖动摆好视角，运行时以当前视角出图",
+    "width": "宽度",
+    "height": "高度",
+    "thickness": "线宽",
+    "silhouette": "轮廓线",
+    "crease": "折痕线",
+    "creaseAngle": "折痕角度",
+    "boundary": "边界线",
+    "occlusion": "遮挡剔除",
+    "invert": "黑线白底",
+    "on": "开",
+    "off": "关",
+    "processing": "线稿渲染中…",
+    "done": "完成——结果见上方视口",
+    "frameThenRun": "摆好视角后点击运行"
+  },
+  "meshOps": {
+    "operation": "操作",
+    "op": {
+      "decimate": "减面",
+      "remesh": "重构",
+      "weld": "焊接",
+      "fill_holes": "补洞",
+      "smooth_normals": "平滑法线",
+      "subdivide": "细分",
+      "unwrap": "UV 展开",
+      "export": "导出"
+    },
+    "noInputModel": "连接一个 3D 模型后即可处理",
+    "source": "原始",
+    "result": "结果",
+    "uvAtlas": "UV 图集",
+    "processing": "网格处理中…",
+    "done": "完成——结果见上方视口",
+    "adjustThenRun": "调整参数后点击运行",
+    "targetFaces": "目标面数",
+    "placementMode": "顶点放置",
+    "featureEdgeWeight": "特征边权重",
+    "featureEdgeAngle": "特征边角度",
+    "voxelResolution": "体素分辨率",
+    "signMode": "距离场",
+    "smoothIters": "平滑迭代",
+    "projectBack": "回投原面",
+    "weldTolerance": "焊接容差",
+    "maxPerimeter": "最大洞周长",
+    "maxHoleVerts": "洞边界点上限",
+    "creaseAngle": "折痕角度",
+    "segmenter": "分块算法",
+    "atlasResolution": "图集分辨率",
+    "padding": "分块间距",
+    "bakedMaps": "烘焙贴图",
+    "bakeNormal": "法线贴图",
+    "bakeAo": "环境光遮蔽",
+    "mapResolution": "贴图分辨率",
+    "cageDistance": "包壳距离",
+    "aoSamples": "AO 采样数",
+    "aoStrength": "AO 强度",
+    "exportFormat": "导出格式",
+    "primitiveKind": "基元类型",
+    "primitiveSize": "尺寸",
+    "segments": "分段数",
+    "booleanOp": "运算",
+    "subdivideIters": "细分次数",
+    "runToGenerate": "设好参数后点击运行生成",
+    "needTwoModels": "连接两个模型（A 和 B）后即可运算",
+    "placeThenRun": "选中 A 或 B，拖动 gizmo 摆放后点击运行",
+    "modelsConnected": "已接入 {n}/2",
+    "target": {
+      "a": "模型 A",
+      "b": "模型 B"
+    },
+    "gizmo": {
+      "translate": "移动",
+      "rotate": "旋转",
+      "scale": "缩放",
+      "reset": "复位"
+    },
+    "channel": {
+      "material": "材质",
+      "clay": "素模",
+      "normal": "法线",
+      "wire": "线框",
+      "uv": "UV"
+    },
+    "on": "开",
+    "off": "关",
+    "opt": {
+      "midpoint": "中点（稳健）",
+      "qem": "QEM 最优",
+      "udf": "UDF（容错）",
+      "sdf": "SDF（干净）",
+      "pec": "PEC（GPU）",
+      "adaptive": "自适应（CPU）",
+      "glb": "GLB",
+      "obj": "OBJ",
+      "stl": "STL",
+      "cube": "立方体",
+      "sphere": "球体",
+      "cylinder": "圆柱",
+      "cone": "圆锥",
+      "plane": "平面",
+      "torus": "圆环",
+      "union": "并集",
+      "difference": "差集",
+      "intersect": "交集"
+    }
+  },
+  "splitPart": {
+    "noInputImage": "连接一张图片后即可标注部件",
+    "tool": {
+      "point-pos": "＋ 点",
+      "point-neg": "－ 点",
+      "box": "框选"
+    },
+    "newGroup": "新建部件",
+    "clear": "清空",
+    "chipBox": "框 {n}",
+    "chipPoints": "部件 {n}（{count} 点）",
+    "hint": "点击给当前部件加点（右键=排除点）；框选工具拖拽一个框即一个部件。也可以不标注，直接在提示词里输入概念走文本工作流。"
+  },
+  "materialStage": {
+    "presets": "预设",
+    "preset": {
+      "plasticGlossy": "亮面塑料",
+      "plasticMatte": "哑光塑料",
+      "metalPolished": "抛光金属",
+      "metalBrushed": "拉丝金属",
+      "glassClear": "透明玻璃",
+      "glassFrosted": "磨砂玻璃",
+      "rubber": "橡胶",
+      "ceramic": "陶瓷"
+    },
+    "color": "颜色",
+    "param": {
+      "metalness": "金属度",
+      "roughness": "粗糙度",
+      "transmission": "透射",
+      "opacity": "不透明度",
+      "clearcoat": "清漆",
+      "ior": "折射率"
+    }
+  },
+  "loaderDrop": {
+    "mismatchTitle": "文件类型不匹配",
+    "typeMismatch": "该节点只能加载{kind}。",
+    "assetTypeMismatch": "该节点加载{expected}，拖入的素材是{actual}。",
+    "failedTitle": "ComfyTV 上传",
+    "uploadFailed": "上传失败: {detail}"
+  },
+  "fxChain": {
+    "title": "特效链",
+    "empty": "沿 video 线把 FX 节点串联接入本节点即可成链",
+    "noPreview": "无实时预览",
+    "delivery": "交付出片",
+    "dColorspace": "色彩空间",
+    "dSize": "分辨率(短边)",
+    "dFps": "帧率",
+    "dCodec": "编码",
+    "dQuality": "质量",
+    "sourceOpt": "原始",
+    "qDraft": "草稿",
+    "qStandard": "标准",
+    "qHigh": "高"
+  },
+  "fxPreview": {
+    "run": "预览片段",
+    "stale": "参数已变 — 请重新预览",
+    "window": "真实滤镜预览 · {s} 秒",
+    "failed": "预览失败 — 请重试"
+  },
+  "fx": {
+    "processing": "处理中…",
+    "done": "完成 — 可供下游使用",
+    "adjustThenRun": "调整参数后点击 Run",
+    "fullscreen": "全屏编辑",
+    "exitFullscreen": "退出全屏",
+    "chainMode": "自由调整——由下游 FX Chain 节点一次渲染",
+    "makeProxy": "PROXY?",
+    "makeProxyHint": "源文件较大——生成轻量代理让预览流畅（运行仍使用原片）",
+    "needsTwoInputs": "需要接入两个视频（A 和 B）",
+    "needsAudioOrVideo": "需要接入音频或视频",
+    "previewNote": "预览为近似效果 — Run 后精确渲染",
+    "mode": "模式",
+    "method": "方法",
+    "effect": "效果",
+    "scope": "示波器",
+    "preset": "预设",
+    "transition": "转场",
+    "amount": "强度",
+    "size": "尺寸",
+    "strength": "力度",
+    "edgePreserve": "保边",
+    "exposure": "曝光",
+    "black": "黑位",
+    "temperature": "色温 (K)",
+    "tempMix": "色温混合",
+    "hue": "色相",
+    "saturation": "饱和度",
+    "vibrance": "自然饱和",
+    "shadows": "阴影",
+    "midtones": "中间调",
+    "highlights": "高光",
+    "preserveLightness": "保持明度",
+    "resetWheels": "重置色轮",
+    "master": "主通道",
+    "red": "红",
+    "green": "绿",
+    "blue": "蓝",
+    "resetCurve": "重置曲线",
+    "curveHint": "单击添加 · 拖动移动 · 右键删除",
+    "keyColor": "键色",
+    "pickFromVideo": "从画面取色",
+    "similarity": "相似度",
+    "blend": "边缘融合",
+    "despill": "去溢色",
+    "despillExpand": "溢色扩展",
+    "outAlpha": "透明通道 (WebM)",
+    "outMatte": "黑白遮罩",
+    "duration": "时长",
+    "offset": "起始位置",
+    "offsetAuto": "0 = 自动（A 末尾）",
+    "lumaPattern": "亮度图案",
+    "lumaWiredHint": "使用接入的亮度图",
+    "softness": "柔和度",
+    "rangeX": "水平搜索",
+    "rangeY": "垂直搜索",
+    "edgeMode": "边缘填充",
+    "threshold": "阈值",
+    "minGap": "最小间隔",
+    "detectHint": "Run 扫描硬切点，每个场景输出一张缩略图",
+    "sceneFrames": "场景帧",
+    "sceneClips": "场景片段",
+    "sceneClipsHint": "Run 在每个切点拆条，输出逐场景片段——把 clips 输出接到视频挑选器",
+    "sceneClipPickHint": "点击选中片段——重新 Run 后 clips 输出即为所选片段",
+    "cutFast": "快速（关键帧）",
+    "cutPrecise": "精确（重编码）",
+    "targetFps": "目标帧率",
+    "slowFactor": "慢放倍数",
+    "miMode": "补偿模式",
+    "rateFrame": "同帧率",
+    "rateField": "倍帧率",
+    "block": "块大小",
+    "atSeconds": "取帧时间 (s)",
+    "middle": "中点",
+    "thresholdDb": "阈值",
+    "ratio": "压缩比",
+    "attack": "启动",
+    "release": "释放",
+    "makeup": "增益补偿",
+    "knee": "拐点",
+    "intensity": "强度",
+    "eqHint": "双击空白添加频段 · 拖动调节 · 滚轮调 Q · 双击圆点删除",
+    "targetI": "目标响度 LUFS",
+    "targetTp": "真峰值",
+    "targetLra": "响度范围",
+    "frameLen": "帧长 (ms)",
+    "gaussWin": "高斯窗",
+    "silenceDb": "静音阈值 (dB)",
+    "minSilence": "最短静音 (s)",
+    "lutFile": "LUT 文件",
+    "upload": "上传",
+    "interp": "插值",
+    "noLuts": "暂无 LUT — 请上传 .cube 文件",
+    "lutPreviewUnavailable": "实时预览仅支持 .cube 和 .3dl —— 该 LUT 将在运行时生效",
+    "refresh": "刷新",
+    "operator": "混合模式",
+    "opacity": "不透明度",
+    "position": "位置",
+    "scale": "缩放",
+    "rotation": "旋转",
+    "skew": "斜切",
+    "motionBlur": "运动模糊",
+    "keyframes": "关键帧",
+    "addKey": "打帧",
+    "delKey": "删帧",
+    "clearKeys": "清空",
+    "dragHint": "拖动画面移动 · 滚轮缩放",
+    "cornerHint": "拖动四个角点",
+    "rotoHint": "单击加点 · 拖动移动 · 双击点删除",
+    "trackHint": "在画面上单击设置跟踪点",
+    "needsBgFg": "需要接入背景和前景视频",
+    "foreground": "前景",
+    "background": "背景",
+    "text": "文本",
+    "fontLbl": "字体",
+    "fontSize": "字号",
+    "colorLbl": "颜色",
+    "strokeLbl": "描边",
+    "boxLbl": "底框",
+    "boxOpacity": "底框不透明度",
+    "edgeMargin": "边距",
+    "anchor": "锚点",
+    "tStart": "开始 (s)",
+    "tEnd": "结束 (s)",
+    "tEndAuto": "-1 = 到结尾",
+    "fade": "淡入淡出 (s)",
+    "subsPlaceholder": "在此粘贴 SRT / WebVTT 字幕…",
+    "cues": "条字幕",
+    "trackPoint": "跟踪点",
+    "pattern": "模板半径",
+    "searchR": "搜索半径",
+    "feather": "羽化",
+    "invert": "反转",
+    "transitionGroup": {
+      "fade": "淡变",
+      "wipe": "擦除",
+      "slide": "滑动与平滑",
+      "shape": "形状开合",
+      "diagslice": "对角与切片",
+      "coverreveal": "覆盖与揭示",
+      "wind": "风蚀",
+      "fx": "特效"
+    },
+    "echoHint": "多帧残影叠加,带反馈拖尾。",
+    "needsRetimeMap": "Map 模式需要接入灰度重定时图",
+    "expressionHint": "变量:t、frame、duration、fps;函数:noise、fbm、turbulence、smoothstep、remap、mix、hash、random、sin/cos…",
+    "stab360Hint": "两遍:分析 equirect 的 yaw/pitch 运动,平滑相机路径后重渲染。",
+    "stmapGenHint": "16-bit STMap,用于 undistort→合成→redistort 工作流;接入 STMap 节点使用。"
+  },
+  "afx": {
+    "custom": "自定义",
+    "compliance": "平台合规",
+    "hum": "去电流声",
+    "harmonics": "谐波数",
+    "waveformPro": "波形+",
+    "spectrumPro": "频谱+",
+    "rmsLayer": "RMS 内层",
+    "clipMarks": "标记削波",
+    "dbAxis": "dB 纵轴",
+    "rangeDb": "动态范围",
+    "gainDb": "增益",
+    "freqGain": "频率增益 (dB/oct)",
+    "normalize": "归一化",
+    "peakTarget": "峰值目标",
+    "rmsConstraint": "RMS 约束",
+    "lufsConstraint": "LUFS 约束",
+    "strictestNote": "取最严格的约束（恒定增益）",
+    "gain": "增益",
+    "pan": "声像",
+    "panLaw": "声像定律",
+    "panLawLinear": "线性（Audacity）",
+    "panLawPower": "等功率（Ardour）",
+    "dither": "抖动",
+    "detect": "检测方式",
+    "bySilence": "按静音",
+    "byJson": "手动 JSON",
+    "minSegment": "最短片段",
+    "edgeFade": "边缘淡化",
+    "namingLbl": "命名",
+    "prefixPh": "文件名前缀…",
+    "filesOut": "个文件已导出",
+    "sourceLbl": "源",
+    "wet": "湿声",
+    "dryLbl": "干声",
+    "normalizePeak": "峰值归一",
+    "needsSrcAndIr": "接入源音频和 IR 音频",
+    "sweepHint": "生成 Farina ESS 扫频——在房间播放并录下响应，再用反卷积节点",
+    "fminLbl": "起始",
+    "fmaxLbl": "结束",
+    "ampLbl": "幅度",
+    "tailLbl": "尾部静音",
+    "deconvHint": "输入录到的扫频响应；参数须与扫频节点一致",
+    "irLen": "IR 长度",
+    "echoFeedback": "无限回声（Audacity）",
+    "echoFeedbackNote": "反馈式无限重复，与 Audacity Echo 结构一致",
+    "keepSilence": "保留静音 (s)",
+    "echoMountains": "山谷回声",
+    "echoMountains2": "双重山谷",
+    "echoDoubled": "加倍声部",
+    "echoRobot": "机器人",
+    "inGain": "输入增益",
+    "outGain": "输出增益",
+    "delayMs": "延迟",
+    "decay": "衰减",
+    "rateHz": "速率",
+    "depth": "深度",
+    "regen": "反馈",
+    "width": "宽度",
+    "triangular": "三角波",
+    "sinusoidal": "正弦波",
+    "chorusSingle": "单声部",
+    "chorusDouble": "双声部",
+    "chorusTriple": "三声部",
+    "widen": "加宽",
+    "balance": "平衡",
+    "mono": "并成单声道",
+    "swap": "交换左右",
+    "feedback": "反馈",
+    "drymix": "干声比例",
+    "range": "范围",
+    "sideGain": "侧声增益",
+    "leftDelay": "左延迟",
+    "rightDelay": "右延迟",
+    "speed": "变速",
+    "pitch": "变调",
+    "reverse": "倒放",
+    "tempo": "速度",
+    "semitones": "半音",
+    "speedNote": "atempo 变速不变调",
+    "pitchNote": "变调不变时长（重采样 + atempo）",
+    "declick": "去咔嗒",
+    "declip": "去削波",
+    "denorm": "去非规格化",
+    "wavelet": "小波降噪",
+    "window": "窗口",
+    "burst": "突发",
+    "hsize": "历史长度",
+    "levelDb": "电平",
+    "sigma": "Sigma",
+    "percent": "百分比",
+    "levels": "层数",
+    "clipLevel": "削波电平",
+    "adaptive": "自适应",
+    "bits": "位深",
+    "mix": "混合",
+    "drive": "驱动",
+    "freqHz": "频率",
+    "curveOutA": "淡出曲线（A）",
+    "curveInB": "淡入曲线（B）",
+    "overlap": "重叠（B 在 A 淡出时进入）",
+    "needsTwoAudio": "把两路音频（或视频）接入 A 和 B",
+    "loudness": "响度",
+    "volume": "音量",
+    "stats": "统计",
+    "silence": "静音",
+    "analyzeHint": "点 Run 测量音频并输出报告",
+    "waveform": "波形图",
+    "spectrum": "频谱图",
+    "splitChannels": "分声道",
+    "legend": "图例",
+    "mixBack": "闪避后混回人声",
+    "threshold": "阈值",
+    "pitchHq": "变调 HQ",
+    "stretchHq": "变速 HQ",
+    "hqNote": "相位锁定声码器(StaffPad 算法)——更慢,但音质远超普通模式。",
+    "stemSplitHint": "Hybrid Demucs 四轨分离;首次运行自动下载模型(~319MB)。人声/伴奏两路输出即卡拉OK工作流。",
+    "reduction": "降噪量",
+    "sensitivity": "灵敏度",
+    "freqSmoothing": "频率平滑",
+    "nrProfileWired": "噪声样本:来自接入的 noise_sample 输入。",
+    "nrProfileAuto": "噪声样本:自动(取最安静的 10% 帧)。接入纯噪声片段到 noise_sample 效果最佳。",
+    "beats": "节拍",
+    "onsets": "瞬态",
+    "notes": "音符",
+    "minGap": "最小间隔",
+    "mirHint": "输出关键帧脉冲(接 Transform/Composite 的 track 输入)和带时间的 labels JSON。",
+    "reverbTime": "混响时长",
+    "roomScale": "房间尺度",
+    "predelay": "预延迟",
+    "dry": "干声",
+    "late": "晚期混响",
+    "early": "早反射",
+    "timeLow": "低频衰减",
+    "timeHigh": "高频衰减",
+    "modulation": "调制",
+    "stereoSpread": "立体声宽度"
+  },
+  "scopes": {
+    "liveSampling": "实时采样上游预览",
+    "wireHint": "连接带实时预览的节点（调色/曲线/模糊/风格化/抠像）以启用实时示波"
+  },
+  "optics": {
+    "needsDepth": "先接入深度图(图片或视频)"
+  },
+  "music": {
+    "scorePlaceholder": "在此粘贴 MusicXML(score-partwise)…",
+    "scoreFromInput": "乐谱来自接入的 text 输入。",
+    "scoreHint": "可来自 LLM、MuseScore 导出或手写。Run 校验后传给下游。",
+    "needsScore": "请接入乐谱节点",
+    "needsPerformance": "请接入演奏引擎(或节拍器轨)",
+    "swing": "摇摆",
+    "humanize": "人性化",
+    "downloadMidi": "下载 .mid",
+    "soundfont": "音色库",
+    "builtinSynth": "内置合成(无音色库)",
+    "instrument": "乐器",
+    "gain": "增益",
+    "sfHint": "使用自研 SF2/SF3 引擎渲染(非 fluidsynth)。",
+    "builtinHint": "未选音色库——使用内置加法合成兜底。把 .sf2/.sf3(如 FluidR3Mono_GM)拖进资源面板即可获得真实乐器音色。",
+    "beatsPerBar": "每小节拍数",
+    "bars": "小节",
+    "clickFromLabels": "打点跟随接入的 labels(如节拍分析输出)。",
+    "clickHint": "强拍=GM 高音梆子,弱拍=低音。接节拍分析的 labels 可跟真实音乐打点。",
+    "engraving": "刻谱中…",
+    "noScoreYet": "粘贴或接入 MusicXML 即可看到刻谱",
+    "following": "跟随播放中",
+    "octave": "八度",
+    "velocity": "力度",
+    "repeats": "循环次数",
+    "chordHint": "小节用 | 分隔,小节内和弦均分拍。支持转位(C/E)与 m/7/maj7/m7/dim/aug/sus4/6/9/m7b5 等。",
+    "channelPrograms": "分轨乐器",
+    "channelProgramsHint": "通道按声部顺序对应(第 1 声部 = ch 0);未列出的通道用上面的乐器,鼓(通道 9)自动。",
+    "draw": "画音符",
+    "select": "选择",
+    "snap": "对齐",
+    "tempo": "速度",
+    "timeSig": "拍号",
+    "part": "声部",
+    "addPart": "加声部",
+    "removePart": "删声部",
+    "importScore": "导入上游乐谱",
+    "importFailed": "导入失败",
+    "clearPart": "清空声部",
+    "undo": "撤销",
+    "rollHint": "画音符:按下拖出时值 · 拖动移动 · 右缘拉长短 · 双击删除 · Del 删选中 · Ctrl+滚轮缩放",
+    "skippedPercussion": "打击乐声部导入时被跳过",
+    "step": "键入",
+    "stepHint": "键入模式:A-G 在光标处进音(就近八度) · 7-2 选时值 · . 附点 · 0/空格 休止 · Backspace 回退 · ↑↓ 移调(Shift=八度) · 点击网格定位光标",
+    "percussion": "鼓声部(GM 鼓组)",
+    "quantize": "量化选中",
+    "renamePart": "重命名声部(双击)",
+    "rollHint2": "选择模式:拖拽框选 · Ctrl+A 全选 · Ctrl+D 复制 · 网格下方是力度条",
+    "channel": "通道",
+    "addChannel": "加通道",
+    "removeChannel": "删通道",
+    "clearChannel": "清空通道",
+    "importMidi": "导入上游 MIDI",
+    "notMidi": "上游输入不是 MIDI",
+    "solo": "独奏(静音其它通道)",
+    "muteChannel": "静音通道",
+    "unmuteChannel": "取消静音"
+  },
+  "pictorActions": {
+    "capture": "截取",
+    "captureHint": "上传合成图 + 每个可见图层一张",
+    "saveToLibraryHint": "把分层 PSD 存入资产库"
+  },
+  "appMode": {
+    "hint": "此工作流包含 ComfyTV stage，它们只在 Graph 视图下显示，App Mode 里什么都看不到。",
+    "back": "返回工作流"
+  },
+  "bot": {
+    "title": "ComfyTV Bot",
+    "newChat": "新对话",
+    "backToList": "全部对话",
+    "untitled": "新对话",
+    "noChats": "还没有对话。Bot 可以通过 ComfyTV 工具直接操作画布。",
+    "startFirst": "开始对话",
+    "emptyChat": "随便聊聊——Bot 能读取并编辑画布。",
+    "inputPlaceholder": "给 Bot 发消息…(Enter 发送,Shift+Enter 换行)",
+    "send": "发送",
+    "stop": "停止",
+    "thinking": "工作中…",
+    "aborted": "已停止。",
+    "turnError": "本轮出错了,详情见服务器日志。",
+    "toolResult": "工具结果",
+    "activitySteps": "过程 · {n} 次工具调用",
+    "noToolCalls": "0 次工具调用 — 本轮没有动过画布",
+    "rename": "重命名",
+    "pin": "置顶",
+    "unpin": "取消置顶",
+    "delete": "删除",
+    "deleteConfirm": "删除对话「{title}」?此操作不可撤销。",
+    "multiSelect": "多选",
+    "selectAll": "全选",
+    "selectedCount": "已选 {count} 个对话",
+    "deleteSelected": "删除所选",
+    "cancelSelect": "退出多选",
+    "batchDeleteConfirm": "删除所选的 {count} 个对话?此操作不可撤销。",
+    "noProviderTitle": "未检测到本地 agent CLI",
+    "noProviderBody": "ComfyTV Bot 通过本机安装的 agent CLI(Claude Code)驱动画布。安装并登录一次即可,全程不存任何 API key。",
+    "recheck": "重新检测",
+    "attachImage": "添加媒体文件",
+    "removeAttachment": "移除",
+    "dropHint": "拖入图片 / 视频 / 音频作为附件",
+    "attachFromLibrary": "从资产库选择",
+    "newChatWith": "选择对话引擎:",
+    "removeSkill": "移除技能",
+    "noResult": "(无结果)",
+    "copyCode": "复制代码",
+    "runModeAuto": "自动",
+    "runModeAsk": "询问",
+    "runModeHint": "自动模式立即执行;询问模式每次运行前先经你批准",
+    "askSubmit": "提交",
+    "askOtherPlaceholder": "或用自己的话回答…",
+    "askExpired": "超时未回答",
+    "askCancelled": "已取消",
+    "insertFromCanvas": "引用画布上选中的 stage",
+    "removeRef": "移除引用",
+    "branch": "分支",
+    "branchFrom": "从这条回复分支出新对话继续",
+    "queue": "排队",
+    "queuedHint": "已排队 — 当前轮结束后自动发送"
+  }
+}
