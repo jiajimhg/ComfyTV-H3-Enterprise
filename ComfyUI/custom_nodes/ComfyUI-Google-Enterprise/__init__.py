@@ -58,6 +58,38 @@ def _default_root_config_path() -> Path:
 
 
 ROOT_CONFIG_PATH = _default_root_config_path()
+
+_TRANSIENT_ERR_KEYS = (
+    "499", "cancelled", "canceled", "500 ", "503", "504", "unavailable", "deadline",
+    "overloaded", "resource_exhausted", "429", "timed out", "timeout", "connection reset",
+    "remoteprotocolerror", "server disconnected",
+)
+
+
+def _is_transient_err(exc: Any) -> bool:
+    s = str(exc).lower()
+    return any(k in s for k in _TRANSIENT_ERR_KEYS)
+
+
+def _with_transient_retry(fn, label: str = "", attempts: int = 3, base_delay: float = 3.0):
+    """Retry Google API calls on transient errors (499 CANCELLED / 503 / 429 / timeouts)."""
+    last_exc: Exception | None = None
+    for i in range(attempts):
+        try:
+            return fn()
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            if i >= attempts - 1 or not _is_transient_err(exc):
+                raise
+            delay = base_delay * (2 ** i)
+            _log.warning(
+                "[GoogleEnterprise] %s transient error (attempt %d/%d), retry in %.0fs: %s",
+                label, i + 1, attempts, delay, _sanitize_err(exc),
+            )
+            time.sleep(delay)
+    if last_exc:
+        raise last_exc
+    return None
 _VERTEX_INTERACTIONS_IMAGE_OK: dict[str, bool] = {}
 
 VERTEX_IMAGE_FALLBACKS: dict[str, list[str]] = {
@@ -655,6 +687,11 @@ class GoogleEnterpriseImage:
                                     "[GoogleEnterpriseImage] Vertex Interactions API fallback to generate_content (%s): %s",
                                     model, _sanitize_err(i_exc),
                                 )
+                            elif _is_transient_err(i_exc):
+                                _log.warning(
+                                    "[GoogleEnterpriseImage] Vertex Interactions transient error, retry via generate_content (%s): %s",
+                                    model, _sanitize_err(i_exc),
+                                )
                             else:
                                 raise
 
@@ -671,8 +708,11 @@ class GoogleEnterpriseImage:
                                 cfg_kw["seed"] = int((seed + call_idx) % 2147483647)
                             gen_cfg = genai_types.GenerateContentConfig(**cfg_kw)
                             try:
-                                resp = local_client.models.generate_content(
-                                    model=cand_m, contents=parts, config=gen_cfg
+                                resp = _with_transient_retry(
+                                    lambda: local_client.models.generate_content(
+                                        model=cand_m, contents=parts, config=gen_cfg
+                                    ),
+                                    label=f"generate_content {cand_m}",
                                 )
                                 used_cand = cand_m
                                 break
@@ -709,7 +749,10 @@ class GoogleEnterpriseImage:
             # Route 3: Gemini API Interactions API (Current SDK >= 3.5)
             def _call_mldev_once(call_idx: int) -> bytes:
                 local_client, _ = _build_client(cfg, timeout_s=240.0) if count > 1 else (client, False)
-                return _call_interaction_image_once(call_idx, local_client)
+                return _with_transient_retry(
+                    lambda: _call_interaction_image_once(call_idx, local_client),
+                    label=f"interactions {model}",
+                )
 
             if count == 1:
                 return (_stack_image_bytes([_call_mldev_once(0)]),)
