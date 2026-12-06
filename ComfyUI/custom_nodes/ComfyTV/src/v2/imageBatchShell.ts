@@ -141,8 +141,19 @@ function makeImageBatchShell(shellCfg: ImageBatchShellConfig = {}) {
 
   ensureMinSize(node, 360, 540)
 
-  const LGGlobal = (window as any).LiteGraph
-  const isValid = (a: unknown, b: unknown) => !!LGGlobal?.isValidConnection?.(a, b)
+  const isValid = (a: unknown, b: unknown): boolean => {
+    const fn = (window as any).LiteGraph?.isValidConnection
+    if (typeof fn === 'function') return !!fn(a, b)
+    if (!a || !b || a === '*' || b === '*') return true
+    const as = String(a).toLowerCase().split(',').map((s) => s.trim())
+    const bs = String(b).toLowerCase().split(',').map((s) => s.trim())
+    return as.some((x) => bs.includes(x))
+  }
+  const typeAccepts = (slotType: unknown, wanted: string): boolean => {
+    if (!slotType) return false
+    const parts = String(slotType).toUpperCase().split(',').map((s) => s.trim())
+    return parts.includes(wanted.toUpperCase())
+  }
   const prevCanConnectTo = anyNode.canConnectTo
   anyNode.canConnectTo = function (target: any, toSlot: any, fromSlot: any) {
     if (prevCanConnectTo?.call(this, target, toSlot, fromSlot)) return true
@@ -150,13 +161,18 @@ function makeImageBatchShell(shellCfg: ImageBatchShellConfig = {}) {
     return (this.outputs ?? []).some((o: any) => isValid(o.type, toSlot?.type))
   }
   const prevConnectSlots = anyNode.connectSlots
-  anyNode.connectSlots = function (fromSlot: any, targetNode: any, input: any, afterReroute: any) {
+  anyNode.connectSlots = function (fromSlot: any, targetNode: any, input: any, afterReroute: any, ...rest: unknown[]) {
     let slot = fromSlot
-    if (input && !isValid(fromSlot?.type, input.type)) {
-      const alt = (this.outputs ?? []).find((o: any) => isValid(o.type, input.type))
-      if (alt) slot = alt
+    if (input) {
+      if (typeAccepts(input.type, 'COMFYTV_IMAGES') && fromSlot?.type !== 'COMFYTV_IMAGES') {
+        const batchOut = (this.outputs ?? []).find((o: any) => o?.type === 'COMFYTV_IMAGES')
+        if (batchOut) slot = batchOut
+      } else if (!isValid(fromSlot?.type, input.type)) {
+        const alt = (this.outputs ?? []).find((o: any) => isValid(o.type, input.type))
+        if (alt) slot = alt
+      }
     }
-    return prevConnectSlots.call(this, slot, targetNode, input, afterReroute)
+    return prevConnectSlots.call(this, slot, targetNode, input, afterReroute, ...rest)
   }
 
   const refreshCount = () => {

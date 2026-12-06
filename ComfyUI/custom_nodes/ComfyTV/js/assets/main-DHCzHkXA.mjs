@@ -68133,7 +68133,7 @@ class ArrayStream {
 }
 let sparkPromise = null;
 function loadSpark() {
-  return sparkPromise ?? (sparkPromise = import("./spark.module-BF2bRf3Y.mjs"));
+  return sparkPromise ?? (sparkPromise = import("./spark.module-BbJ-11GV.mjs"));
 }
 const MESH_MODEL_EXTENSIONS = [".glb", ".gltf", ".fbx", ".obj", ".stl", ".dae"];
 const SPLAT_MODEL_EXTENSIONS = [".spz", ".splat", ".ksplat"];
@@ -95718,7 +95718,7 @@ const _sfc_main$4G = /* @__PURE__ */ defineComponent({
       }
     });
     const AgentPanelRoot = /* @__PURE__ */ defineAsyncComponent({
-      loader: () => import("./AgentPanelRoot-GHYZ84vw.mjs"),
+      loader: () => import("./AgentPanelRoot-By-DePLp.mjs"),
       errorComponent: AgentPanelLoadError,
       onError: (error2, _retry, fail) => {
         reportError(error2, { errorType: "agent_panel_load_failure" });
@@ -100397,6 +100397,8 @@ const useStageStore = /* @__PURE__ */ defineStore("comfytv-stage", () => {
   const stages = /* @__PURE__ */ new WeakMap();
   const nodeOf = /* @__PURE__ */ new WeakMap();
   const refreshers = /* @__PURE__ */ new WeakMap();
+  const appliedPayloads = /* @__PURE__ */ new WeakSet();
+  const inFlightExecSig = /* @__PURE__ */ new WeakMap();
   const stateTick = /* @__PURE__ */ ref(0);
   function registerStage(node, kind, variant = "generator") {
     const state2 = /* @__PURE__ */ reactive({
@@ -100429,14 +100431,14 @@ const useStageStore = /* @__PURE__ */ defineStore("comfytv-stage", () => {
     }
     const seen = /* @__PURE__ */ new Set();
     const visit = (n, depth) => {
-      var _a2, _b2, _c, _d;
+      var _a2, _b2, _c, _d, _e2;
       for (const out of n.outputs ?? []) {
         for (const linkId of (out == null ? void 0 : out.links) ?? []) {
-          const link2 = typeof ((_a2 = graph2.links) == null ? void 0 : _a2.get) === "function" ? graph2.links.get(linkId) : (_b2 = graph2.links) == null ? void 0 : _b2[linkId];
-          const target = link2 ? (_c = graph2.getNodeById) == null ? void 0 : _c.call(graph2, link2.target_id) : null;
+          const link2 = typeof ((_a2 = graph2.links) == null ? void 0 : _a2.get) === "function" ? graph2.links.get(linkId) : ((_b2 = graph2.links) == null ? void 0 : _b2[linkId]) ?? ((_c = graph2.getLink) == null ? void 0 : _c.call(graph2, linkId));
+          const target = link2 ? (_d = graph2.getNodeById) == null ? void 0 : _d.call(graph2, link2.target_id) : null;
           if (!target || seen.has(target)) continue;
           seen.add(target);
-          (_d = refreshers.get(target)) == null ? void 0 : _d();
+          (_e2 = refreshers.get(target)) == null ? void 0 : _e2();
           if (depth < 16 && isChainableFx(target)) visit(target, depth + 1);
         }
       }
@@ -100493,6 +100495,22 @@ const useStageStore = /* @__PURE__ */ defineStore("comfytv-stage", () => {
   }
   function applyExecutedPayload(state2, msg) {
     var _a2;
+    if (msg && typeof msg === "object") {
+      if (appliedPayloads.has(msg)) return;
+      appliedPayloads.add(msg);
+      let sig = "";
+      try {
+        sig = JSON.stringify(msg);
+      } catch {
+      }
+      if (sig) {
+        if (inFlightExecSig.get(state2) === sig) return;
+        inFlightExecSig.set(state2, sig);
+        queueMicrotask(() => {
+          if (inFlightExecSig.get(state2) === sig) inFlightExecSig.delete(state2);
+        });
+      }
+    }
     const payload = Array.isArray(msg == null ? void 0 : msg.output) ? msg.output[0] : msg == null ? void 0 : msg.output;
     const picked = Array.isArray(msg == null ? void 0 : msg.picked) ? msg.picked[0] : msg == null ? void 0 : msg.picked;
     const pickedIdxRaw = Array.isArray(msg == null ? void 0 : msg.picked_index) ? msg.picked_index[0] : msg == null ? void 0 : msg.picked_index;
@@ -186081,7 +186099,7 @@ function groundHeight(f2, x, z2) {
 const SPLAT_FORMATS = ["ply", "splat", "spz", "ksplat"];
 const useSplat = create(() => ({ loading: false, failed: false, ground: "idle" }));
 const MAX_CENTERS = 3e5;
-const spark = () => import("./spark.module-BF2bRf3Y.mjs");
+const spark = () => import("./spark.module-BbJ-11GV.mjs");
 class SplatSpace {
   constructor(scene2, root, renderer2, changed2) {
     __publicField(this, "group", new Group());
@@ -192728,7 +192746,7 @@ const _sfc_main$32 = /* @__PURE__ */ defineComponent({
 const _sfc_main$31 = /* @__PURE__ */ defineComponent({
   __name: "Host",
   setup(__props) {
-    const Editor3 = /* @__PURE__ */ defineAsyncComponent(() => import("./Editor-Ciz1Us_I.mjs"));
+    const Editor3 = /* @__PURE__ */ defineAsyncComponent(() => import("./Editor-pCCY8Cdk.mjs"));
     const nodeId = useDirector((s2) => s2.nodeId);
     const close2 = () => useDirector.getState().close();
     return (_ctx, _cache2) => {
@@ -253607,6 +253625,14 @@ const useExecutionStore = /* @__PURE__ */ defineStore("comfytv-execution", () =>
       const nodeId = (d == null ? void 0 : d.display_node) ?? (d == null ? void 0 : d.node) ?? null;
       currentNodeId.value = nodeId ? String(nodeId) : null;
     };
+    const onExecuted = (e) => {
+      var _a2, _b2;
+      const d = e == null ? void 0 : e.detail;
+      if (!d || d.output == null) return;
+      const nodeId = d.display_node ?? d.node;
+      if (nodeId == null) return;
+      (_b2 = (_a2 = handlersForId(String(nodeId))) == null ? void 0 : _a2.onExecuted) == null ? void 0 : _b2.call(_a2, d);
+    };
     const onExecutionSuccess = (e) => {
       var _a2;
       const d = e == null ? void 0 : e.detail;
@@ -253689,6 +253715,7 @@ const useExecutionStore = /* @__PURE__ */ defineStore("comfytv-execution", () =>
     api2.addEventListener("comfytv-remote-progress", onRemoteProgress);
     api2.addEventListener("execution_start", onExecutionStart);
     api2.addEventListener("executing", onExecuting);
+    api2.addEventListener("executed", onExecuted);
     api2.addEventListener("execution_success", onExecutionSuccess);
     api2.addEventListener("execution_error", onExecutionError);
     api2.addEventListener("execution_interrupted", onExecutionInterrupted);
@@ -253702,6 +253729,7 @@ const useExecutionStore = /* @__PURE__ */ defineStore("comfytv-execution", () =>
       api2.removeEventListener("comfytv-remote-progress", onRemoteProgress);
       api2.removeEventListener("execution_start", onExecutionStart);
       api2.removeEventListener("executing", onExecuting);
+      api2.removeEventListener("executed", onExecuted);
       api2.removeEventListener("execution_success", onExecutionSuccess);
       api2.removeEventListener("execution_error", onExecutionError);
       api2.removeEventListener("execution_interrupted", onExecutionInterrupted);
@@ -254010,8 +254038,17 @@ function createStageRun(opts) {
     if (!state2.running || runningJobId) return;
     store2.setLivePreview(state2, URL.createObjectURL(blob));
   };
+  const onExecuted = (d) => {
+    if (!d || d.output == null) return;
+    const a2 = app$1;
+    if ((a2 == null ? void 0 : a2.nodeOutputs) && (node == null ? void 0 : node.id) != null) {
+      a2.nodeOutputs[String(node.id)] = d.output;
+    }
+    store2.applyExecutedPayload(state2, d.output);
+  };
   const nodeRunHandlers = {
     getNodeId: () => String(node.id),
+    onExecuted,
     onProgress,
     onProgressText,
     onError: onExecError,
@@ -254054,16 +254091,37 @@ function inputFileUrl(value) {
   return `/view?${params2.toString()}`;
 }
 function bindStageWidgets(opts) {
-  var _a2, _b2, _c, _d, _e2, _f, _g, _h;
+  var _a2, _b2, _c, _d, _e2, _f, _g;
   const { node, state: state2, store: store2, kind, variant, applyPickedIndex } = opts;
   claimStageUid(node);
   node.onConfigure = useChainCallback(node.onConfigure, () => {
     claimStageUid(node);
   });
   if (variant === "generator") {
+    const syncGeneratorWidgets = () => {
+      var _a3, _b3, _c3;
+      const promptWidget2 = (_a3 = node.widgets) == null ? void 0 : _a3.find((w) => w.name === "main_prompt");
+      if (promptWidget2) {
+        state2.mainPrompt = String(promptWidget2.value ?? "");
+      }
+      if (isPoolPickerKind(kind) || kind === "image-batch") {
+        const idxWidget = (_b3 = node.widgets) == null ? void 0 : _b3.find((w) => w.name === "selected_index");
+        if (idxWidget) {
+          const initial = Number(idxWidget.value);
+          const safe = Number.isFinite(initial) && initial >= 1 ? Math.floor(initial) : 1;
+          if (idxWidget.value !== safe) idxWidget.value = safe;
+          state2.pickedIndex = safe;
+        }
+      }
+      if (isPoolPickerKind(kind)) {
+        const poolWidget = (_c3 = node.widgets) == null ? void 0 : _c3.find((w) => w.name === "pool");
+        state2.pool = poolWidget ? String(poolWidget.value ?? "") || null : null;
+      }
+    };
+    syncGeneratorWidgets();
+    node.onConfigure = useChainCallback(node.onConfigure, syncGeneratorWidgets);
     const promptWidget = (_a2 = node.widgets) == null ? void 0 : _a2.find((w) => w.name === "main_prompt");
     if (promptWidget) {
-      state2.mainPrompt = String(promptWidget.value ?? "");
       promptWidget.callback = useChainCallback(promptWidget.callback, () => {
         state2.mainPrompt = String(promptWidget.value ?? "");
       });
@@ -254071,10 +254129,6 @@ function bindStageWidgets(opts) {
     if (isPoolPickerKind(kind) || kind === "image-batch") {
       const idxWidget = (_b2 = node.widgets) == null ? void 0 : _b2.find((w) => w.name === "selected_index");
       if (idxWidget) {
-        const initial = Number(idxWidget.value);
-        const safe = Number.isFinite(initial) && initial >= 1 ? Math.floor(initial) : 1;
-        if (idxWidget.value !== safe) idxWidget.value = safe;
-        state2.pickedIndex = safe;
         idxWidget.callback = useChainCallback(idxWidget.callback, () => {
           const idx = Number(idxWidget.value) || 1;
           if (idx === state2.pickedIndex) return;
@@ -254082,16 +254136,12 @@ function bindStageWidgets(opts) {
         });
       }
     }
-    if (isPoolPickerKind(kind)) {
-      const poolWidget = (_c = node.widgets) == null ? void 0 : _c.find((w) => w.name === "pool");
-      state2.pool = poolWidget ? String(poolWidget.value ?? "") || null : null;
-    }
     return;
   }
   if (variant !== "loader") return;
-  const recipeWidget = (_d = node.widgets) == null ? void 0 : _d.find((w) => w.name === "recipe");
+  const recipeWidget = (_c = node.widgets) == null ? void 0 : _c.find((w) => w.name === "recipe");
   if (recipeWidget) {
-    const kindWidget = (_e2 = node.widgets) == null ? void 0 : _e2.find((w) => w.name === "kind");
+    const kindWidget = (_d = node.widgets) == null ? void 0 : _d.find((w) => w.name === "kind");
     const sync2 = () => {
       const raw = String(recipeWidget.value ?? "").trim();
       if (!raw) {
@@ -254112,8 +254162,8 @@ function bindStageWidgets(opts) {
     recipeWidget.callback = useChainCallback(recipeWidget.callback, sync2);
     if (kindWidget) kindWidget.callback = useChainCallback(kindWidget.callback, sync2);
   } else if (kind === "text") {
-    const textWidget = (_f = node.widgets) == null ? void 0 : _f.find((w) => w.name === "text");
-    const promptWidget = (_g = node.widgets) == null ? void 0 : _g.find((w) => w.name === "main_prompt");
+    const textWidget = (_e2 = node.widgets) == null ? void 0 : _e2.find((w) => w.name === "text");
+    const promptWidget = (_f = node.widgets) == null ? void 0 : _f.find((w) => w.name === "main_prompt");
     const sync2 = () => {
       const v = String((promptWidget == null ? void 0 : promptWidget.value) ?? "").trim() || String((textWidget == null ? void 0 : textWidget.value) ?? "");
       store2.setOutputSlot(state2, 0, v ? v : null);
@@ -254124,7 +254174,7 @@ function bindStageWidgets(opts) {
     watch(() => state2.mainPrompt, sync2);
   } else {
     const widgetName = kind === "image" ? "image" : kind === "video" ? "video" : kind === "audio" ? "audio" : kind === "model" ? "model" : null;
-    const uploadWidget = widgetName ? (_h = node.widgets) == null ? void 0 : _h.find((w) => w.name === widgetName) : null;
+    const uploadWidget = widgetName ? (_g = node.widgets) == null ? void 0 : _g.find((w) => w.name === widgetName) : null;
     if (uploadWidget) {
       const sync2 = () => {
         const v = String(uploadWidget.value ?? "");
@@ -254281,11 +254331,14 @@ function useStageNode(node, kind, variant = "generator") {
   const stopPickerWatch = isPoolPickerKind(kind) ? watch(
     () => {
       const inp = state2.inputs.find((i) => i.slot === "batch");
-      return [(inp == null ? void 0 : inp.source) ?? "", (inp == null ? void 0 : inp.content) ?? "", state2.pickedIndex ?? 0];
+      return [(inp == null ? void 0 : inp.source) ?? "", (inp == null ? void 0 : inp.content) ?? "", state2.pickedIndex ?? 0, state2.pool ?? ""];
     },
     () => {
       var _a3;
       const inp = state2.inputs.find((i) => i.slot === "batch");
+      if (!inp || inp.source !== "upstream" || !state2.pool) {
+        lastMergedBatch = "";
+      }
       if (inp && inp.source === "upstream" && inp.content && inp.content !== lastMergedBatch) {
         lastMergedBatch = inp.content;
         const appendW = (_a3 = node.widgets) == null ? void 0 : _a3.find((w) => w.name === "append_results");
@@ -255543,9 +255596,9 @@ async function dispatchCommand(app2, cmd) {
     case "director_edit":
       return handleDirectorEdit(app2, cmd);
     case "director_apply":
-      return (await import("./host-CmT-_byG.mjs")).applyDirector(cmd);
+      return (await import("./host-5ql24ORt.mjs")).applyDirector(cmd);
     case "director_code":
-      return (await import("./plugin-BZnZ4B66.mjs")).directorCode(cmd);
+      return (await import("./plugin-enjyuJZO.mjs")).directorCode(cmd);
     case "connect_stages":
       return handleConnectStages(app2, cmd);
     case "run_stage":
@@ -259539,10 +259592,19 @@ function makeImageBatchShell(shellCfg = {}) {
       serialize: false
     });
     ensureMinSize(node, 360, 540);
-    const LGGlobal = window.LiteGraph;
     const isValid = (a2, b) => {
       var _a3;
-      return !!((_a3 = LGGlobal == null ? void 0 : LGGlobal.isValidConnection) == null ? void 0 : _a3.call(LGGlobal, a2, b));
+      const fn3 = (_a3 = window.LiteGraph) == null ? void 0 : _a3.isValidConnection;
+      if (typeof fn3 === "function") return !!fn3(a2, b);
+      if (!a2 || !b || a2 === "*" || b === "*") return true;
+      const as = String(a2).toLowerCase().split(",").map((s2) => s2.trim());
+      const bs = String(b).toLowerCase().split(",").map((s2) => s2.trim());
+      return as.some((x) => bs.includes(x));
+    };
+    const typeAccepts = (slotType, wanted) => {
+      if (!slotType) return false;
+      const parts = String(slotType).toUpperCase().split(",").map((s2) => s2.trim());
+      return parts.includes(wanted.toUpperCase());
     };
     const prevCanConnectTo = anyNode.canConnectTo;
     anyNode.canConnectTo = function(target, toSlot, fromSlot) {
@@ -259551,13 +259613,18 @@ function makeImageBatchShell(shellCfg = {}) {
       return (this.outputs ?? []).some((o) => isValid(o.type, toSlot == null ? void 0 : toSlot.type));
     };
     const prevConnectSlots = anyNode.connectSlots;
-    anyNode.connectSlots = function(fromSlot, targetNode, input, afterReroute) {
+    anyNode.connectSlots = function(fromSlot, targetNode, input, afterReroute, ...rest) {
       let slot = fromSlot;
-      if (input && !isValid(fromSlot == null ? void 0 : fromSlot.type, input.type)) {
-        const alt = (this.outputs ?? []).find((o) => isValid(o.type, input.type));
-        if (alt) slot = alt;
+      if (input) {
+        if (typeAccepts(input.type, "COMFYTV_IMAGES") && (fromSlot == null ? void 0 : fromSlot.type) !== "COMFYTV_IMAGES") {
+          const batchOut = (this.outputs ?? []).find((o) => (o == null ? void 0 : o.type) === "COMFYTV_IMAGES");
+          if (batchOut) slot = batchOut;
+        } else if (!isValid(fromSlot == null ? void 0 : fromSlot.type, input.type)) {
+          const alt = (this.outputs ?? []).find((o) => isValid(o.type, input.type));
+          if (alt) slot = alt;
+        }
       }
-      return prevConnectSlots.call(this, slot, targetNode, input, afterReroute);
+      return prevConnectSlots.call(this, slot, targetNode, input, afterReroute, ...rest);
     };
     const refreshCount = () => {
       count2.textContent = t$1("v2.refsCount", { n: refCount(node) });
@@ -260194,6 +260261,24 @@ function makePoolPicker(previewKind) {
       serialize: false
     });
     ensureMinSize(node, 300, 360);
+    const isValid = (a2, b) => {
+      var _a3;
+      const fn3 = (_a3 = window.LiteGraph) == null ? void 0 : _a3.isValidConnection;
+      if (typeof fn3 === "function") return !!fn3(a2, b);
+      if (!a2 || !b || a2 === "*" || b === "*") return true;
+      const as = String(a2).toLowerCase().split(",").map((s2) => s2.trim());
+      const bs = String(b).toLowerCase().split(",").map((s2) => s2.trim());
+      return as.some((x) => bs.includes(x));
+    };
+    const prevCanConnectTo = anyNode.canConnectTo;
+    anyNode.canConnectTo = function(target, toSlot, fromSlot) {
+      if (prevCanConnectTo == null ? void 0 : prevCanConnectTo.call(this, target, toSlot, fromSlot)) return true;
+      if (!target || this.id === target.id) return false;
+      if (Array.isArray(target.outputs) && (this.inputs ?? []).includes(toSlot)) {
+        return target.outputs.some((o) => isValid(o == null ? void 0 : o.type, toSlot == null ? void 0 : toSlot.type));
+      }
+      return false;
+    };
     const stageStore = useStageStore();
     const stageApi2 = useStageNode(node, kind, variant);
     const { state: stageState, onAction } = stageApi2;
@@ -260231,6 +260316,7 @@ function makePoolPicker(previewKind) {
     });
     const renderStrip = () => {
       strip.replaceChildren();
+      const gridEl = el$8("div", "v2-strip__grid");
       for (let i = 0; i < batchList.length; i++) {
         const cell = el$8("button", "v2-strip__cell");
         if (i + 1 === pickedIdx) cell.dataset.current = "1";
@@ -260250,6 +260336,7 @@ function makePoolPicker(previewKind) {
         rm2.addEventListener("click", (e) => {
           e.stopPropagation();
           onAction("remove-pool-item", { index: String(i + 1), imageUrl: batchList[i].url });
+          if (batchList.length <= 1) strip.dataset.open = "";
         });
         cell.appendChild(rm2);
         cell.addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -260258,8 +260345,9 @@ function makePoolPicker(previewKind) {
           applyPick(i + 1);
           strip.dataset.open = "";
         });
-        strip.appendChild(cell);
+        gridEl.appendChild(cell);
       }
+      strip.appendChild(gridEl);
     };
     let confirming = false;
     const setConfirming = (on) => {
@@ -260347,6 +260435,9 @@ function makePoolPicker(previewKind) {
       if (batchList.length < 2) return;
       e.stopPropagation();
       strip.dataset.open = strip.dataset.open === "1" ? "" : "1";
+    });
+    preview.addEventListener("click", () => {
+      if (strip.dataset.open === "1") strip.dataset.open = "";
     });
     const appendW = getW("append_results");
     const appendOn = () => !appendW || appendW.value !== false;
@@ -267523,4 +267614,4 @@ export {
   DoubleSide as y,
   DropdownMenuContent_default as z
 };
-//# sourceMappingURL=main-CQY-KtnV.mjs.map
+//# sourceMappingURL=main-DHCzHkXA.mjs.map

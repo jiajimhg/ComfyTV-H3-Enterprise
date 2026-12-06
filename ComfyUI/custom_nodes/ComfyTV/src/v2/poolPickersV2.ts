@@ -155,6 +155,24 @@ function makePoolPicker(previewKind: 'image' | 'video' | 'audio') {
 
     ensureMinSize(node, 300, 360)
 
+    const isValid = (a: unknown, b: unknown): boolean => {
+      const fn = (window as any).LiteGraph?.isValidConnection
+      if (typeof fn === 'function') return !!fn(a, b)
+      if (!a || !b || a === '*' || b === '*') return true
+      const as = String(a).toLowerCase().split(',').map((s) => s.trim())
+      const bs = String(b).toLowerCase().split(',').map((s) => s.trim())
+      return as.some((x) => bs.includes(x))
+    }
+    const prevCanConnectTo = anyNode.canConnectTo
+    anyNode.canConnectTo = function (target: any, toSlot: any, fromSlot: any) {
+      if (prevCanConnectTo?.call(this, target, toSlot, fromSlot)) return true
+      if (!target || this.id === target.id) return false
+      if (Array.isArray(target.outputs) && (this.inputs ?? []).includes(toSlot)) {
+        return target.outputs.some((o: any) => isValid(o?.type, toSlot?.type))
+      }
+      return false
+    }
+
     const stageStore = useStageStore()
     const stageApi = useStageNode(node as any, kind, variant)
     const { state: stageState, onAction } = stageApi
@@ -193,6 +211,7 @@ function makePoolPicker(previewKind: 'image' | 'video' | 'audio') {
 
     const renderStrip = () => {
       strip.replaceChildren()
+      const gridEl = el('div', 'v2-strip__grid')
       for (let i = 0; i < batchList.length; i++) {
         const cell = el('button', 'v2-strip__cell') as HTMLButtonElement
         if (i + 1 === pickedIdx) cell.dataset.current = '1'
@@ -212,6 +231,7 @@ function makePoolPicker(previewKind: 'image' | 'video' | 'audio') {
         rm.addEventListener('click', (e) => {
           e.stopPropagation()
           onAction('remove-pool-item', { index: String(i + 1), imageUrl: batchList[i].url })
+          if (batchList.length <= 1) strip.dataset.open = ''
         })
         cell.appendChild(rm)
         cell.addEventListener('pointerdown', (e) => e.stopPropagation())
@@ -220,8 +240,9 @@ function makePoolPicker(previewKind: 'image' | 'video' | 'audio') {
           applyPick(i + 1)
           strip.dataset.open = ''
         })
-        strip.appendChild(cell)
+        gridEl.appendChild(cell)
       }
+      strip.appendChild(gridEl)
     }
 
     let confirming = false
@@ -316,6 +337,9 @@ function makePoolPicker(previewKind: 'image' | 'video' | 'audio') {
       if (batchList.length < 2) return
       e.stopPropagation()
       strip.dataset.open = strip.dataset.open === '1' ? '' : '1'
+    })
+    preview.addEventListener('click', () => {
+      if (strip.dataset.open === '1') strip.dataset.open = ''
     })
 
     const appendW = getW('append_results')

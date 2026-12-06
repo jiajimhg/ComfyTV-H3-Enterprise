@@ -154,10 +154,13 @@ export function useStageNode(
     ? watch(
         () => {
           const inp = state.inputs.find(i => i.slot === 'batch')
-          return [inp?.source ?? '', inp?.content ?? '', state.pickedIndex ?? 0] as const
+          return [inp?.source ?? '', inp?.content ?? '', state.pickedIndex ?? 0, state.pool ?? ''] as const
         },
         () => {
           const inp = state.inputs.find(i => i.slot === 'batch')
+          if (!inp || inp.source !== 'upstream' || !state.pool) {
+            lastMergedBatch = ''
+          }
 
           if (inp && inp.source === 'upstream' && inp.content && inp.content !== lastMergedBatch) {
             lastMergedBatch = inp.content
