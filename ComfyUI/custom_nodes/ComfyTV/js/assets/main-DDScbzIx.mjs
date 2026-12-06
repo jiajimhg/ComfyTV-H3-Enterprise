@@ -59826,7 +59826,7 @@ class ArrayStream {
 }
 let sparkPromise = null;
 function loadSpark() {
-  return sparkPromise ?? (sparkPromise = import("./spark.module-D9rbnSQ-.mjs"));
+  return sparkPromise ?? (sparkPromise = import("./spark.module-C2rqqJAp.mjs"));
 }
 const MESH_MODEL_EXTENSIONS = [".glb", ".gltf", ".fbx", ".obj", ".stl", ".dae"];
 const SPLAT_MODEL_EXTENSIONS = [".spz", ".splat", ".ksplat"];
@@ -87395,7 +87395,7 @@ const _sfc_main$4x = /* @__PURE__ */ defineComponent({
       }
     });
     const AgentPanelRoot = /* @__PURE__ */ defineAsyncComponent({
-      loader: () => import("./AgentPanelRoot-CHGZPZGf.mjs"),
+      loader: () => import("./AgentPanelRoot-CtEWUqHM.mjs"),
       errorComponent: AgentPanelLoadError,
       onError: (error2, _retry, fail) => {
         reportError(error2, { errorType: "agent_panel_load_failure" });
@@ -150750,7 +150750,7 @@ async function parseToObject(file) {
     return new OBJLoader2().parse(await file.text());
   }
   if (lower.endsWith(".stl")) {
-    const { STLLoader } = await import("./STLLoader-BkmE0kqc.mjs");
+    const { STLLoader } = await import("./STLLoader-2m3NahxO.mjs");
     const geometry = new STLLoader().parse(await file.arrayBuffer());
     const material = new MeshStandardMaterial({ color: 13421772 });
     const group = new Group();
@@ -150758,7 +150758,7 @@ async function parseToObject(file) {
     return group;
   }
   if (lower.endsWith(".dae")) {
-    const { ColladaLoader } = await import("./ColladaLoader-BJLRUAfx.mjs");
+    const { ColladaLoader } = await import("./ColladaLoader-DpnTY_bx.mjs");
     const collada = new ColladaLoader().parse(await file.text(), "");
     if (!(collada == null ? void 0 : collada.scene)) throw new Error(`failed to parse ${file.name}`);
     return collada.scene;
@@ -238416,7 +238416,7 @@ function bindCardHeight(node, opts) {
   };
   let chrome2 = -1;
   let applied = -1;
-  let wanted = 0;
+  let wanted = min2;
   let offset2 = 0;
   let offsetReady = false;
   let live = false;
@@ -238424,7 +238424,7 @@ function bindCardHeight(node, opts) {
     if (!laidOut() || !(node.size[1] > 0)) return;
     if (card.scrollHeight <= card.offsetHeight + 2) {
       const raw = card.offsetHeight - node.size[1];
-      if (raw >= -60 && raw <= 80) {
+      if (raw >= -100 && raw <= 100) {
         offset2 = raw;
         offsetReady = true;
       }
@@ -238439,9 +238439,16 @@ function bindCardHeight(node, opts) {
     applied = node.size[1];
   };
   const goLive = () => {
-    if (live || !measurable()) return;
+    if (live || !laidOut()) return;
     live = true;
-    sample2();
+    if (measurable()) {
+      sample2();
+    } else {
+      calibrateOffset();
+      chrome2 = chromeOf();
+      wanted = Math.max(min2, wanted);
+      applied = node.size[1];
+    }
   };
   const commitNodeHeight = (targetDomH) => {
     var _a2, _b2;
@@ -238477,7 +238484,7 @@ function bindCardHeight(node, opts) {
     commitNodeHeight(chrome2 + Math.max(min2, wanted));
   };
   apply2.setWanted = (px2) => {
-    if (!laidOut() || !(px2 > 0)) return;
+    if (!laidOut() || !(px2 > 0)) return false;
     if (!live) {
       live = true;
       calibrateOffset();
@@ -238485,6 +238492,7 @@ function bindCardHeight(node, opts) {
     chrome2 = chromeOf();
     wanted = Math.max(min2, Math.round(px2));
     commitNodeHeight(chrome2 + wanted);
+    return true;
   };
   apply2.enforceFloor = enforceFloor;
   card.dataset.v2Height = "1";
@@ -238506,7 +238514,7 @@ function bindCardHeight(node, opts) {
         if (!live) {
           calibrateOffset();
           chrome2 = nextChrome;
-          if (card.scrollHeight > card.offsetHeight + 4) {
+          if (flexEl().offsetHeight < min2 - 2 || card.scrollHeight > card.offsetHeight + 4) {
             goLive();
             apply2();
           }
@@ -238534,6 +238542,11 @@ function bindCardHeight(node, opts) {
     };
     useResizeObserver(card, onResize);
     useResizeObserver(opts.flexible, onResize);
+    for (const child of Array.from(card.children)) {
+      if (child instanceof HTMLElement && child !== opts.flexible) {
+        useResizeObserver(child, onResize);
+      }
+    }
   });
   return apply2;
 }
@@ -240164,7 +240177,7 @@ const nudgePending = /* @__PURE__ */ new Set();
 let nudged = [];
 const poke = (roots, on) => {
   for (const root of roots) {
-    const grid = root.querySelector("[data-widgets-grid-node-id]");
+    const grid = root.querySelector('[data-widgets-grid-node-id], [data-testid="node-widgets"]');
     const card = root.querySelector(".v2-card");
     if (!grid || !card) continue;
     grid.style.paddingBottom = on ? "1px" : "";
@@ -240614,6 +240627,9 @@ function bindShellChrome(node, opts) {
   const socketY = opts.socketY ?? "center";
   const resolveAnchor = () => socketAnchor.classList.contains("v2-al-host") ? socketAnchor.querySelector(".v2-al__preview") ?? socketAnchor : socketAnchor;
   stopNativeAutoGrow(node);
+  anyNode.badges = [];
+  anyNode.drawBadges = () => {
+  };
   if (opts.manageHeight) {
     anyNode.__comfytvSyncHeight = bindCardHeight(node, {
       scope: scope2,
@@ -240920,7 +240936,6 @@ function bindAdaptivePreviewAspect(node, state2, source, socketAnchor, resolveAn
       anchor2.dataset.fit = Math.abs(h2 - expectedH) <= 6 ? "exact" : "";
     };
     const syncAspectHeight = (force = false) => {
-      var _a2, _b2;
       const anchor2 = resolveAnchor();
       if (anchor2.dataset.grid === "1") {
         delete anchor2.dataset.fit;
@@ -240937,11 +240952,15 @@ function bindAdaptivePreviewAspect(node, state2, source, socketAnchor, resolveAn
         updateFitAttr(anchor2, ratio);
         return;
       }
-      lastAppliedW = w;
-      lastAppliedRatio = ratio;
       const rawH = Math.round(w / ratio);
       const clampedH = Math.max(92, Math.min(680, rawH));
-      (_b2 = (_a2 = anyNode.__comfytvSyncHeight) == null ? void 0 : _a2.setWanted) == null ? void 0 : _b2.call(_a2, clampedH);
+      const syncFn = anyNode.__comfytvSyncHeight;
+      if (typeof (syncFn == null ? void 0 : syncFn.setWanted) === "function") {
+        const applied = syncFn.setWanted(clampedH);
+        if (applied === false) return;
+      }
+      lastAppliedW = w;
+      lastAppliedRatio = ratio;
       anchor2.dataset.fit = Math.abs(clampedH - rawH) <= 5 ? "exact" : "";
       idleNodeSize = [node.size[0], node.size[1]];
     };
@@ -241467,6 +241486,11 @@ html[style*="color-scheme: light"] .v2-pop {
   --secondary-background-selected: rgba(167, 139, 250, 0.22);
   --interface-menu-component-surface-selected: rgba(167, 139, 250, 0.18);
   accent-color: var(--v2-accent);
+  contain: layout style !important;
+  overflow: visible !important;
+}
+.lg-node[data-v2-shell]:not([data-collapsed]) {
+  height: var(--node-height, auto);
 }
 .lg-node[data-v2-shell] .ctv\\:text-success-background { color: #a78bfa; }
 html[style*="color-scheme: light"] .lg-node[data-v2-shell] {
@@ -241477,15 +241501,30 @@ html[style*="color-scheme: light"] .lg-node[data-v2-shell] {
   --interface-menu-component-surface-selected: rgba(124, 92, 230, 0.18);
 }
 html[style*="color-scheme: light"] .lg-node[data-v2-shell] .ctv\\:text-success-background { color: #7c5ce6; }
-.lg-node[data-v2-shell] .lg-node-header { display: none; }
-.lg-node[data-v2-shell] .lg-node-content { display: none; }
-.lg-node[data-v2-shell] .mt-auto { display: none; }
-.lg-node[data-v2-shell] > .isolate { display: none; }
+.lg-node[data-v2-shell] .lg-node-header { display: none !important; }
+.lg-node[data-v2-shell] .lg-node-content { display: none !important; }
+.lg-node[data-v2-shell] .mt-auto { display: none !important; }
+.lg-node[data-v2-shell] > .isolate { display: none !important; }
+.lg-node[data-v2-shell] > :not([data-testid="node-inner-wrapper"]):not(:has([data-testid="node-inner-wrapper"])):not([data-corner]),
+.lg-node[data-v2-shell] > :has([data-testid="node-inner-wrapper"]) > :not([data-testid="node-inner-wrapper"]):not([data-corner]) {
+  display: none !important;
+}
+.lg-node[data-v2-shell] > :has([data-testid="node-inner-wrapper"]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  clip-path: none !important;
+  transform: none !important;
+  overflow: visible !important;
+}
 .lg-node[data-v2-shell] { filter: none; }
-.lg-node[data-v2-shell] [data-testid="node-state-outline-overlay"] { display: none; }
+.lg-node[data-v2-shell] [data-testid="node-state-outline-overlay"] { display: none !important; }
 .lg-node[data-v2-shell] [data-testid^="node-body-"] > img,
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > img + div { display: none; }
-.lg-node[data-v2-shell] .h-2.bg-primary-500 { display: none; }
+.lg-node[data-v2-shell] [data-testid^="node-body-"] > img + div { display: none !important; }
+.lg-node[data-v2-shell] [data-testid^="node-body-"] > :not(:first-child):not([data-testid="node-widgets"]) { display: none !important; }
+.lg-node[data-v2-shell] .h-2.bg-primary-500,
+.lg-node[data-v2-shell] .h-2.bg-primary { display: none !important; }
 .lg-node[data-v2-shell] [class~="ctv:bg-black"]:has([class~="ctv:text-white/50"]) {
   background: var(--v2-media-bg);
 }
@@ -241494,14 +241533,21 @@ html[style*="color-scheme: light"] .lg-node[data-v2-shell] .ctv\\:text-success-b
 }
 body[data-v2-toolbar] [data-testid="selection-toolbox"] { display: none; }
 .lg-node[data-v2-shell] [data-testid="node-inner-wrapper"] {
-  background: transparent;
+  background: transparent !important;
   border-radius: 0;
   box-shadow: none;
+  min-height: 0;
+  overflow: visible;
+}
+.lg-node[data-v2-shell]:not([data-collapsed]) [data-testid="node-inner-wrapper"] > :not([data-testid^="node-body-"]) {
+  display: none !important;
 }
 .lg-node[data-v2-shell] [data-testid^="node-body-"] {
-  padding: 0;
-  gap: 0;
-  background: transparent;
+  padding: 0 !important;
+  gap: 0 !important;
+  background: transparent !important;
+  min-height: 0;
+  overflow: visible;
 }
 
 .lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child {
@@ -241606,24 +241652,44 @@ body[data-v2-toolbar] [data-testid="selection-toolbox"] { display: none; }
 body[data-v2-slot-hover] .p-tooltip { display: none !important; }
 
 .lg-node[data-v2-shell] [data-testid="node-widgets"] {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  flex: 1;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  flex: 1 1 auto !important;
   min-height: 0;
+  overflow: visible;
 }
-.lg-node[data-v2-shell] [data-testid="node-widgets"] > :has(.v2-card) {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
+.lg-node[data-v2-shell] [data-testid="node-widgets"] > :not(:has(.v2-card)) {
+  display: none !important;
+}
+.lg-node[data-v2-shell] [data-testid="node-widgets"] > :has(.v2-card),
+.lg-node[data-v2-shell] .lg-node-widget:has(.v2-card),
+.lg-node[data-v2-shell] [data-widget-name]:has(.v2-card),
+.lg-node[data-v2-shell] [data-testid="node-widgets"] :has(.v2-card) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 0;
   min-height: 0;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible;
 }
 .lg-node[data-v2-shell] .lg-node-widget { display: flex; padding: 0; }
-.lg-node[data-v2-shell] .lg-node-widget:has(.v2-card) { flex: 1; min-height: 0; }
-.lg-node[data-v2-shell] .lg-node-widget > div:first-child { display: none; }
+.lg-node[data-v2-shell] .lg-node-widget > div:first-child,
+.lg-node[data-v2-shell] [data-widget-name] > [data-part="row-slot"],
+.lg-node[data-v2-shell] [data-widget-name]:has(.v2-card) > :not(:has(.v2-card)) {
+  display: none !important;
+}
 .lg-node[data-v2-shell] .lg-node-widget > *:last-child { flex: 1; min-width: 0; }
-.lg-node[data-v2-shell] .lg-node-widget :has(> .v2-card) { min-width: 0; }
-.lg-node[data-v2-shell] .lg-node-widget:not(:has(.v2-card)) { display: none; }
+.lg-node[data-v2-shell] .lg-node-widget:not(:has(.v2-card)),
+.lg-node[data-v2-shell] [data-widget-name]:not(:has(.v2-card)) {
+  display: none !important;
+}
 
 .v2-card {
   position: relative;
@@ -241759,7 +241825,7 @@ html[style*="color-scheme: light"] .v2-toolbar__btn--accent:hover {
 .v2-toolbar__btn--icononly { padding: 6px 7px; }
 .v2-toolbar__btn--icononly svg { width: 15px; height: 15px; }
 
-.v2-card[data-v2-height] .v2-preview { min-height: 0; }
+.v2-card[data-v2-height] .v2-preview { min-height: 92px; }
 .v2-preview {
   position: relative;
   flex: 1 1 auto;
@@ -242077,7 +242143,7 @@ function makeImageBatchShell(shellCfg = {}) {
       hideOnZoom: false,
       serialize: false
     });
-    ensureMinSize(node, 340, 500);
+    ensureMinSize(node, 360, 540);
     const isValid = (a2, b) => {
       var _a3;
       const fn3 = (_a3 = window.LiteGraph) == null ? void 0 : _a3.isValidConnection;
@@ -247743,7 +247809,7 @@ function makeGeneratorShell(config2) {
       hideOnZoom: false,
       serialize: false
     });
-    ensureMinSize(node, 368, 500);
+    ensureMinSize(node, 368, 540);
     const stageApi2 = useStageNode(node, kind, variant);
     const { state: stageState, onRunRequest, onCancelRequest, onAction } = stageApi2;
     const scope2 = createNodeScope(node);
@@ -249841,4 +249907,4 @@ export {
   DropdownMenuRoot_default as y,
   DropdownMenuTrigger_default as z
 };
-//# sourceMappingURL=main-DmI3hPfx.mjs.map
+//# sourceMappingURL=main-DDScbzIx.mjs.map
