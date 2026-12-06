@@ -14,16 +14,10 @@
       <div class="ctv:text-muted-foreground ctv:whitespace-pre-wrap ctv:break-words ctv:line-clamp-2">{{ upstreamTextPreview }}</div>
     </div>
     <EditorContent :editor="editor" class="comfytv-prompt-editor" />
-    <div class="ctv:flex ctv:flex-wrap ctv:items-center ctv:gap-1.5 ctv:mt-1.5">
+    <div class="ctv:flex ctv:flex-wrap ctv:gap-1.5 ctv:mt-1.5">
       <ComfyTVPopover v-model:open="helperOpen" width="460px">
         <template #trigger>
-          <button
-            type="button"
-            :class="[iconBtnClass, helperOpen
-              ? 'ctv:bg-primary-background/20 ctv:border-primary-background/60 ctv:text-primary-background'
-              : 'ctv:bg-secondary-background ctv:border-border-default ctv:text-muted-foreground ctv:hover:bg-secondary-background-hover ctv:hover:text-base-foreground']"
-            :title="$t('promptHelper.open')"
-          ><i class="pi pi-sparkles" /></button>
+          <PromptToolButton icon="pi-sparkles" :label="$t('promptTools.helper')" :title="$t('promptHelper.open')" :active="helperOpen" />
         </template>
         <PromptHelperPanel
           :groups="helper.groupsRef.value"
@@ -58,49 +52,49 @@
         @click="onUndoAiEnhance"
       ><i class="pi pi-undo" /></button>
 
-      <ComfyTVPopover v-model:open="cameraOpen" width="380px">
+      <ComfyTVPopover v-model:open="looksOpen" width="640px">
         <template #trigger>
-          <button
-            type="button"
-            :class="[iconBtnClass, cameraOpen
-              ? 'ctv:bg-primary-background/20 ctv:border-primary-background/60 ctv:text-primary-background'
-              : 'ctv:bg-secondary-background ctv:border-border-default ctv:text-muted-foreground ctv:hover:bg-secondary-background-hover ctv:hover:text-base-foreground']"
-            :title="$t('cameraPrompt.open')"
-          ><i class="pi pi-video" /></button>
+          <PromptToolButton icon="pi-palette" :label="$t('promptTools.looks')" :title="$t('promptLooks.open')" :active="looksOpen" />
+        </template>
+        <PresetLibraryPanel :modules="LOOK_MODULES" :is-active="helper.isActive" :columns="4" sections @apply="onLook" />
+      </ComfyTVPopover>
+      <ComfyTVPopover v-model:open="movesOpen" width="460px">
+        <template #trigger>
+          <PromptToolButton icon="pi-video" :label="$t('promptTools.moves')" :title="$t('promptMoves.open')" :active="movesOpen" />
+        </template>
+        <PresetLibraryPanel
+          :modules="MOVE_MODULES"
+          :is-active="helper.isActive"
+          :search-placeholder="$t('promptMoves.search')"
+          :empty-text="$t('promptMoves.empty')"
+          @apply="helper.apply"
+        />
+      </ComfyTVPopover>
+      <ComfyTVPopover v-model:open="cameraOpen" width="560px">
+        <template #trigger>
+          <PromptToolButton icon="pi-camera" :label="$t('promptTools.camera')" :title="$t('cameraPrompt.open')" :active="cameraOpen" />
         </template>
         <CameraPromptPanel @insert="onCameraInsert" />
       </ComfyTVPopover>
-      <button
-        type="button"
-        :class="[iconBtnClass,
-          'ctv:bg-secondary-background ctv:border-border-default ctv:text-muted-foreground ctv:hover:bg-secondary-background-hover ctv:hover:text-base-foreground']"
-        :title="$t('mention.parse')"
-        @click="onParseMentions"
-      ><i class="pi pi-at" /></button>
-      <ComfyTVPopover v-model:open="saveOpen" width="310px" @update:open="onSaveToggle">
+      <PromptToolButton icon="pi-at" :label="$t('promptTools.parse')" :title="$t('mention.parse')" @click="onParseMentions" />
+      <ComfyTVPopover v-model:open="saveOpen" width="340px" @update:open="onSaveToggle">
         <template #trigger>
-          <button
-            type="button"
-            :class="[iconBtnClass, saveOpen
-              ? 'ctv:bg-primary-background/20 ctv:border-primary-background/60 ctv:text-primary-background'
-              : 'ctv:bg-secondary-background ctv:border-border-default ctv:text-muted-foreground ctv:hover:bg-secondary-background-hover ctv:hover:text-base-foreground']"
-            :title="$t('promptSave.open')"
-          ><i class="pi pi-bookmark" /></button>
+          <PromptToolButton icon="pi-bookmark" :label="$t('promptTools.save')" :title="$t('promptSave.open')" :active="saveOpen" />
         </template>
-        <div class="ctv:p-2.5 ctv:flex ctv:flex-col ctv:gap-2
+        <div class="ctv:p-3 ctv:flex ctv:flex-col ctv:gap-2
                     ctv:bg-interface-menu-surface ctv:border ctv:border-border-default ctv:rounded-lg">
-          <span class="ctv:text-2xs ctv:text-muted-foreground">{{ $t('promptSave.hint') }}</span>
+          <span class="ctv:text-xs ctv:leading-snug ctv:text-muted-foreground">{{ $t('promptSave.hint') }}</span>
           <input
             v-model="saveLabel"
-            class="ctv:h-7 ctv:box-border ctv:px-2.5 ctv:rounded ctv:text-xs ctv:[font-family:inherit]
-                   ctv:bg-secondary-background ctv:border ctv:border-border-default ctv:text-base-foreground
-                   ctv:placeholder:text-muted-foreground ctv:focus-visible:outline-none ctv:focus:border-primary-background"
+            class="ctv:h-8 ctv:box-border ctv:px-2 ctv:rounded ctv:text-sm ctv:[font-family:inherit]
+                   ctv:bg-interface-panel-surface ctv:border ctv:border-border-subtle ctv:text-base-foreground
+                   ctv:placeholder:text-muted-foreground ctv:focus-visible:outline-none ctv:focus:border-border-default"
             :placeholder="$t('promptSave.labelPlaceholder')"
             @keydown.stop
             @keydown.enter.prevent="onSavePrompt"
             @keydown.escape="saveOpen = false"
           />
-          <span v-if="saveError" class="ctv:text-2xs ctv:text-destructive-background">{{ saveError }}</span>
+          <span v-if="saveError" class="ctv:text-xs ctv:text-destructive-background">{{ saveError }}</span>
           <div class="ctv:flex ctv:justify-end ctv:gap-1.5">
             <button :class="saveBtnClass" :disabled="!canSavePrompt" @click="onSavePrompt">
               {{ $t('promptSave.save') }}
@@ -108,15 +102,9 @@
           </div>
         </div>
       </ComfyTVPopover>
-      <ComfyTVPopover v-model:open="entriesOpen" width="420px">
+      <ComfyTVPopover v-model:open="entriesOpen" width="520px">
         <template #trigger>
-          <button
-            type="button"
-            :class="[iconBtnClass, entriesOpen
-              ? 'ctv:bg-primary-background/20 ctv:border-primary-background/50 ctv:text-primary-background'
-              : 'ctv:bg-secondary-background ctv:border-border-default ctv:text-muted-foreground ctv:hover:bg-secondary-background-hover ctv:hover:text-base-foreground']"
-            :title="$t('promptEntries.open')"
-          ><i class="pi pi-book" /></button>
+          <PromptToolButton icon="pi-book" :label="$t('promptTools.entries')" :title="$t('promptEntries.open')" :active="entriesOpen" />
         </template>
         <EntriesQuickPanel @insert="onEntryInsert" />
       </ComfyTVPopover>
@@ -147,6 +135,8 @@ import 'tippy.js/dist/tippy.css'
 import type { Entry } from '@/api/schemas'
 import type { CameraSelection } from '@/composables/stages/cameraControlCatalog'
 import { CAMERA_BUILDER } from '@/composables/stages/promptModules/builders'
+import { LOOK_MODULES, MOVE_MODULES, pickLook } from '@/composables/stages/promptModules/presetLibrary'
+import type { PromptModule } from '@/composables/stages/promptModules/types'
 import { nonSlotMentionLabels, normalizeMentionText } from '@/composables/stages/imageSlotMentions'
 import { inlineContentFromText, upstreamTextInputs, useMainPromptInput } from '@/composables/stages/useMainPromptInput'
 import { useMediaStrip } from '@/composables/stages/useMediaStrip'
@@ -164,7 +154,9 @@ import ComfyTVPopover from '@/components/widgets/ComfyTVPopover.vue'
 import CameraPromptPanel from './CameraPromptPanel.vue'
 import EntriesQuickPanel from './EntriesQuickPanel.vue'
 import MentionList from './MentionList.vue'
+import PresetLibraryPanel from './PresetLibraryPanel.vue'
 import PromptHelperPanel from './PromptHelperPanel.vue'
+import PromptToolButton from './PromptToolButton.vue'
 
 const props = defineProps<{ node?: LGraphNode }>()
 
@@ -279,6 +271,13 @@ function onUndoAiEnhance() {
   prevPromptBeforeAi.value = null
 }
 
+const looksOpen = ref(false)
+function onLook(m: PromptModule) {
+  applyPromptText(pickLook(promptText.value, m))
+}
+
+const movesOpen = ref(false)
+
 const cameraOpen = ref(false)
 function onCameraInsert(selection: CameraSelection) {
   helper.apply(CAMERA_BUILDER, selection as Record<string, string>)
@@ -342,14 +341,14 @@ async function onSavePrompt() {
   }
 }
 
-const iconBtnClass = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:size-7 ctv:cursor-pointer'
-  + ' ctv:rounded-md ctv:border ctv:text-xs ctv:leading-none ctv:[font-family:inherit] ctv:transition-colors'
+const iconBtnClass = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:size-[26px] ctv:cursor-pointer'
+  + ' ctv:rounded-lg ctv:border ctv:text-xs ctv:leading-none ctv:[font-family:inherit] ctv:transition-colors'
 
-const scaleBtnClass = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:h-7 ctv:px-2 ctv:cursor-pointer'
-  + ' ctv:rounded-md ctv:border ctv:text-2xs ctv:font-bold ctv:leading-none ctv:[font-family:inherit] ctv:transition-colors'
+const scaleBtnClass = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:h-[26px] ctv:px-2 ctv:cursor-pointer'
+  + ' ctv:rounded-lg ctv:border ctv:text-2xs ctv:font-bold ctv:leading-none ctv:[font-family:inherit] ctv:transition-colors'
 
-const aiBtnClass = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:gap-1 ctv:h-7 ctv:px-2.5 ctv:cursor-pointer'
-  + ' ctv:rounded-md ctv:border ctv:text-2xs ctv:font-semibold ctv:leading-none ctv:[font-family:inherit] ctv:transition-colors'
+const aiBtnClass = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:gap-1 ctv:h-[26px] ctv:px-[9px] ctv:cursor-pointer'
+  + ' ctv:rounded-lg ctv:border ctv:text-2xs ctv:font-semibold ctv:leading-none ctv:[font-family:inherit] ctv:transition-colors'
   + ' ctv:bg-primary-background/15 ctv:border-primary-background/50 ctv:text-primary-background'
 
 const saveBtnClass = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:gap-1 ctv:cursor-pointer'
