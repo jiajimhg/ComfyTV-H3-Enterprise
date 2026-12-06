@@ -29,7 +29,7 @@ describe('executionStore.bindToApi', () => {
   it('registers handlers for all WS events', () => {
     const store = useExecutionStore()
     store.bindToApi(api)
-    const names = ['status', 'execution_start', 'executing',
+    const names = ['status', 'execution_start', 'executing', 'executed',
       'execution_success', 'execution_error', 'execution_interrupted',
       'execution_cached']
     for (const name of names) {
@@ -335,5 +335,18 @@ describe('executionStore.bindToApi', () => {
     store.bindToApi(api)
     api.fire('comfytv-remote-progress', { node: '77', value: 1, max: 2 })
     expect(store.progressForNode('77')).toBeUndefined()
+  })
+
+  it('routes executed events directly to matching node handlers (1.61.13+ queuePrompt)', () => {
+    const store = useExecutionStore()
+    const unsub = store.bindToApi(api)
+    const received: any[] = []
+    store.registerNodeHandlers({ getNodeId: () => '74', onExecuted: d => received.push(d) })
+    api.fire('executed', { node: '12', display_node: '74', prompt_id: 'p1', output: { output: ['ok'] } })
+    api.fire('executed', { node: '99', prompt_id: 'p1', output: { output: ['other'] } })
+    expect(received).toHaveLength(1)
+    expect(received[0].output).toEqual({ output: ['ok'] })
+    unsub()
+    expect(api.listeners.get('executed')?.size).toBe(0)
   })
 })

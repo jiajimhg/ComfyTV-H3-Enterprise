@@ -17,6 +17,9 @@ vi.mock('@/components/stages/RelightStageCard.vue', () => ({
 vi.mock('@/components/stages/Scene3DStageCard.vue', () => ({
   default: defineComponent({ name: 'Scene3DStub', render: () => null }),
 }))
+vi.mock('@/director3d/Director3dNode.vue', () => ({
+  default: defineComponent({ name: 'Director3dStub', render: () => null }),
+}))
 vi.mock('@/components/dialog/ComfyTVDialog.vue', () => ({
   default: defineComponent({ name: 'DialogStub', render: () => null }),
 }))
@@ -53,6 +56,7 @@ import '@/v2/videoFxToolConfigs'
 import '@/v2/audioFxV2'
 import '@/v2/richV2'
 import '@/v2/scene3dV2'
+import '@/v2/director3dV2'
 import '@/v2/relightV2'
 import '@/v2/loadersV2'
 import '@/v2/generatorV2'
@@ -163,6 +167,7 @@ const SHELL_META: Record<string, Meta> = {
   'ComfyTV.FXChainStage': { kind: 'video' },
   'ComfyTV.RelightStage': { kind: 'image', variant: 'loader' },
   'ComfyTV.Scene3DStage': { kind: 'image', variant: 'loader' },
+  'ComfyTV.Director3DStage': { kind: 'image', variant: 'loader' },
   'ComfyTV.TextLoaderStage': { kind: 'text', variant: 'loader' },
   'ComfyTV.ImageLoaderStage': { kind: 'image', variant: 'loader' },
   'ComfyTV.VideoLoaderStage': { kind: 'video', variant: 'loader' },
@@ -513,6 +518,56 @@ describe('V2 shell smoke', () => {
     sync()
     expect(node.size[1]).toBe(h)
     node.onRemoved?.()
+  })
+
+  it('recovers when initial panel chrome crushes preview to zero before user interaction', () => {
+    const node = makeNode('ComfyTV.VideoStage')
+    V2_SHELLS['ComfyTV.VideoStage'](node as any, 'video', 'generator')
+    const card = node.widgets.find((w: any) => w.name === 'v2_shell').element as HTMLElement
+    const preview = card.querySelector('.v2-preview') as HTMLElement
+    Object.defineProperty(preview, 'offsetHeight', { get: () => 0 })
+    Object.defineProperty(card, 'offsetHeight', { get: () => 560 })
+    const sync = (node as any).__comfytvSyncHeight as () => void
+    const h0 = node.size[1]
+    sync()
+    expect(node.size[1]).toBeGreaterThanOrEqual(h0 + 92 - 25)
+    node.onRemoved?.()
+  })
+
+  it('Director3DStage hides native widgets and binds height management', () => {
+    const node = makeNode('ComfyTV.Director3DStage')
+    V2_SHELLS['ComfyTV.Director3DStage'](node as any, 'image', 'loader')
+    expect((node as any).__comfytvSyncHeight).toBeTypeOf('function')
+    const native = node.widgets.filter((w: any) => w.type !== 'v2')
+    expect(native.every((w: any) => w.hidden === true)).toBe(true)
+    node.onRemoved?.()
+  })
+
+  it('ImageStage routes COMFYTV_IMAGES slot 0 when connected to ImagePickerStage MultiType batch input', () => {
+    const imgNode: any = makeNode('ComfyTV.ImageStage')
+    const outBatch = { name: 'images', type: 'COMFYTV_IMAGES', links: [] }
+    const outSingle = { name: 'image', type: 'COMFYTV_IMAGE', links: [] }
+    imgNode.outputs = [outBatch, outSingle]
+    const connected: any[] = []
+    imgNode.connectSlots = function (fromSlot: any, targetNode: any, input: any, afterReroute: any, opts: any) {
+      connected.push({ fromSlot, targetNode, input, afterReroute, opts })
+      return { id: 1 }
+    }
+    V2_SHELLS['ComfyTV.ImageStage'](imgNode, 'image-batch', 'generator')
+
+    const pickerNode: any = makeNode('ComfyTV.ImagePickerStage')
+    const pickerBatchIn = { name: 'batch', type: 'COMFYTV_IMAGES,COMFYTV_IMAGE', link: null }
+    pickerNode.inputs = [pickerBatchIn]
+    V2_SHELLS['ComfyTV.ImagePickerStage'](pickerNode, 'image-picker', 'generator')
+
+    expect(pickerNode.canConnectTo(imgNode, pickerBatchIn, outSingle)).toBe(true)
+    imgNode.connectSlots(outSingle, pickerNode, pickerBatchIn, undefined, { requestedId: 99 })
+    expect(connected).toHaveLength(1)
+    expect(connected[0].fromSlot).toBe(outBatch)
+    expect(connected[0].opts).toEqual({ requestedId: 99 })
+
+    imgNode.onRemoved?.()
+    pickerNode.onRemoved?.()
   })
 
   it('stacks preview cards by the real item count', async () => {

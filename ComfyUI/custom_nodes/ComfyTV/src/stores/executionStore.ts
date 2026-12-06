@@ -19,6 +19,7 @@ export interface NodeProgress {
 
 export interface NodeRunHandlers {
   getNodeId: () => string
+  onExecuted?: (detail: any) => void
   onProgress?: (detail: any) => void
   onProgressText?: (detail: any) => void
   onError?: (detail: any) => void
@@ -138,6 +139,13 @@ export const useExecutionStore = defineStore('comfytv-execution', () => {
       const nodeId = d?.display_node ?? d?.node ?? null
       currentNodeId.value = nodeId ? String(nodeId) : null
     }
+    const onExecuted = (e: any) => {
+      const d = e?.detail
+      if (!d || d.output == null) return
+      const nodeId = d.display_node ?? d.node
+      if (nodeId == null) return
+      handlersForId(String(nodeId))?.onExecuted?.(d)
+    }
     const onExecutionSuccess = (e: any) => {
       const d = e?.detail
       currentNodeId.value = null
@@ -215,6 +223,7 @@ export const useExecutionStore = defineStore('comfytv-execution', () => {
     api.addEventListener('comfytv-remote-progress', onRemoteProgress)
     api.addEventListener('execution_start', onExecutionStart)
     api.addEventListener('executing', onExecuting)
+    api.addEventListener('executed', onExecuted)
     api.addEventListener('execution_success', onExecutionSuccess)
     api.addEventListener('execution_error', onExecutionError)
     api.addEventListener('execution_interrupted', onExecutionInterrupted)
@@ -229,6 +238,7 @@ export const useExecutionStore = defineStore('comfytv-execution', () => {
       api.removeEventListener('comfytv-remote-progress', onRemoteProgress)
       api.removeEventListener('execution_start', onExecutionStart)
       api.removeEventListener('executing', onExecuting)
+      api.removeEventListener('executed', onExecuted)
       api.removeEventListener('execution_success', onExecutionSuccess)
       api.removeEventListener('execution_error', onExecutionError)
       api.removeEventListener('execution_interrupted', onExecutionInterrupted)

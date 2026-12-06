@@ -151,7 +151,8 @@ function makeImageBatchShell(shellCfg: ImageBatchShellConfig = {}) {
   }
   const typeAccepts = (slotType: unknown, wanted: string): boolean => {
     if (!slotType) return false
-    return String(slotType).toUpperCase().split(',').map((s) => s.trim()).includes(wanted.toUpperCase())
+    const parts = String(slotType).toUpperCase().split(',').map((s) => s.trim())
+    return parts.includes(wanted.toUpperCase())
   }
   const prevCanConnectTo = anyNode.canConnectTo
   anyNode.canConnectTo = function (target: any, toSlot: any, fromSlot: any) {
