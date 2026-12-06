@@ -115,7 +115,7 @@ function makeGeneratorShell(config: GeneratorConfig) {
       serialize: false,
     })
 
-    ensureMinSize(node, 368, 500)
+    ensureMinSize(node, 368, 540)
 
     const stageApi = useStageNode(node as any, kind, variant)
     const { state: stageState, onRunRequest, onCancelRequest, onAction } = stageApi

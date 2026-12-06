@@ -68133,7 +68133,7 @@ class ArrayStream {
 }
 let sparkPromise = null;
 function loadSpark() {
-  return sparkPromise ?? (sparkPromise = import("./spark.module-q8vqOM-q.mjs"));
+  return sparkPromise ?? (sparkPromise = import("./spark.module-BpBHiOOx.mjs"));
 }
 const MESH_MODEL_EXTENSIONS = [".glb", ".gltf", ".fbx", ".obj", ".stl", ".dae"];
 const SPLAT_MODEL_EXTENSIONS = [".spz", ".splat", ".ksplat"];
@@ -95718,7 +95718,7 @@ const _sfc_main$4G = /* @__PURE__ */ defineComponent({
       }
     });
     const AgentPanelRoot = /* @__PURE__ */ defineAsyncComponent({
-      loader: () => import("./AgentPanelRoot-CFMgl0iq.mjs"),
+      loader: () => import("./AgentPanelRoot-C97WiT1W.mjs"),
       errorComponent: AgentPanelLoadError,
       onError: (error2, _retry, fail) => {
         reportError(error2, { errorType: "agent_panel_load_failure" });
@@ -186081,7 +186081,7 @@ function groundHeight(f2, x, z2) {
 const SPLAT_FORMATS = ["ply", "splat", "spz", "ksplat"];
 const useSplat = create(() => ({ loading: false, failed: false, ground: "idle" }));
 const MAX_CENTERS = 3e5;
-const spark = () => import("./spark.module-q8vqOM-q.mjs");
+const spark = () => import("./spark.module-BpBHiOOx.mjs");
 class SplatSpace {
   constructor(scene2, root, renderer2, changed2) {
     __publicField(this, "group", new Group());
@@ -192728,7 +192728,7 @@ const _sfc_main$32 = /* @__PURE__ */ defineComponent({
 const _sfc_main$31 = /* @__PURE__ */ defineComponent({
   __name: "Host",
   setup(__props) {
-    const Editor3 = /* @__PURE__ */ defineAsyncComponent(() => import("./Editor-qi-KiOmQ.mjs"));
+    const Editor3 = /* @__PURE__ */ defineAsyncComponent(() => import("./Editor-CuJIxPNS.mjs"));
     const nodeId = useDirector((s2) => s2.nodeId);
     const close2 = () => useDirector.getState().close();
     return (_ctx, _cache2) => {
@@ -255543,9 +255543,9 @@ async function dispatchCommand(app2, cmd) {
     case "director_edit":
       return handleDirectorEdit(app2, cmd);
     case "director_apply":
-      return (await import("./host-BLJiQAYG.mjs")).applyDirector(cmd);
+      return (await import("./host-DdfYIk0s.mjs")).applyDirector(cmd);
     case "director_code":
-      return (await import("./plugin-CELLRfJd.mjs")).directorCode(cmd);
+      return (await import("./plugin-CjGCB_r7.mjs")).directorCode(cmd);
     case "connect_stages":
       return handleConnectStages(app2, cmd);
     case "run_stage":
@@ -255811,7 +255811,7 @@ function bindCardHeight(node, opts) {
   };
   let chrome2 = -1;
   let applied = -1;
-  let wanted = 0;
+  let wanted = min2;
   let offset2 = 0;
   let offsetReady = false;
   let live = false;
@@ -255819,7 +255819,7 @@ function bindCardHeight(node, opts) {
     if (!laidOut() || !(node.size[1] > 0)) return;
     if (card.scrollHeight <= card.offsetHeight + 2) {
       const raw = card.offsetHeight - node.size[1];
-      if (raw >= -60 && raw <= 80) {
+      if (raw >= -100 && raw <= 100) {
         offset2 = raw;
         offsetReady = true;
       }
@@ -255834,9 +255834,16 @@ function bindCardHeight(node, opts) {
     applied = node.size[1];
   };
   const goLive = () => {
-    if (live || !measurable()) return;
+    if (live || !laidOut()) return;
     live = true;
-    sample2();
+    if (measurable()) {
+      sample2();
+    } else {
+      calibrateOffset();
+      chrome2 = chromeOf();
+      wanted = Math.max(min2, wanted);
+      applied = node.size[1];
+    }
   };
   const commitNodeHeight = (targetDomH) => {
     var _a2, _b2;
@@ -255872,7 +255879,7 @@ function bindCardHeight(node, opts) {
     commitNodeHeight(chrome2 + Math.max(min2, wanted));
   };
   apply2.setWanted = (px2) => {
-    if (!laidOut() || !(px2 > 0)) return;
+    if (!laidOut() || !(px2 > 0)) return false;
     if (!live) {
       live = true;
       calibrateOffset();
@@ -255880,6 +255887,7 @@ function bindCardHeight(node, opts) {
     chrome2 = chromeOf();
     wanted = Math.max(min2, Math.round(px2));
     commitNodeHeight(chrome2 + wanted);
+    return true;
   };
   apply2.enforceFloor = enforceFloor;
   card.dataset.v2Height = "1";
@@ -255901,7 +255909,7 @@ function bindCardHeight(node, opts) {
         if (!live) {
           calibrateOffset();
           chrome2 = nextChrome;
-          if (card.scrollHeight > card.offsetHeight + 4) {
+          if (flexEl().offsetHeight < min2 - 2 || card.scrollHeight > card.offsetHeight + 4) {
             goLive();
             apply2();
           }
@@ -255929,6 +255937,11 @@ function bindCardHeight(node, opts) {
     };
     useResizeObserver(card, onResize);
     useResizeObserver(opts.flexible, onResize);
+    for (const child of Array.from(card.children)) {
+      if (child instanceof HTMLElement && child !== opts.flexible) {
+        useResizeObserver(child, onResize);
+      }
+    }
   });
   return apply2;
 }
@@ -258009,6 +258022,9 @@ function bindShellChrome(node, opts) {
   const socketY = opts.socketY ?? "center";
   const resolveAnchor = () => socketAnchor.classList.contains("v2-al-host") ? socketAnchor.querySelector(".v2-al__preview") ?? socketAnchor : socketAnchor;
   stopNativeAutoGrow(node);
+  anyNode.badges = [];
+  anyNode.drawBadges = () => {
+  };
   if (opts.manageHeight) {
     anyNode.__comfytvSyncHeight = bindCardHeight(node, {
       scope: scope2,
@@ -258315,7 +258331,6 @@ function bindAdaptivePreviewAspect(node, state2, source, socketAnchor, resolveAn
       anchor2.dataset.fit = Math.abs(h2 - expectedH) <= 6 ? "exact" : "";
     };
     const syncAspectHeight = (force = false) => {
-      var _a2, _b2;
       const anchor2 = resolveAnchor();
       if (anchor2.dataset.grid === "1") {
         delete anchor2.dataset.fit;
@@ -258332,11 +258347,15 @@ function bindAdaptivePreviewAspect(node, state2, source, socketAnchor, resolveAn
         updateFitAttr(anchor2, ratio);
         return;
       }
-      lastAppliedW = w;
-      lastAppliedRatio = ratio;
       const rawH = Math.round(w / ratio);
       const clampedH = Math.max(92, Math.min(680, rawH));
-      (_b2 = (_a2 = anyNode.__comfytvSyncHeight) == null ? void 0 : _a2.setWanted) == null ? void 0 : _b2.call(_a2, clampedH);
+      const syncFn = anyNode.__comfytvSyncHeight;
+      if (typeof (syncFn == null ? void 0 : syncFn.setWanted) === "function") {
+        const applied = syncFn.setWanted(clampedH);
+        if (applied === false) return;
+      }
+      lastAppliedW = w;
+      lastAppliedRatio = ratio;
       anchor2.dataset.fit = Math.abs(clampedH - rawH) <= 5 ? "exact" : "";
       idleNodeSize = [node.size[0], node.size[1]];
     };
@@ -258862,6 +258881,11 @@ html[style*="color-scheme: light"] .v2-pop {
   --secondary-background-selected: rgba(167, 139, 250, 0.22);
   --interface-menu-component-surface-selected: rgba(167, 139, 250, 0.18);
   accent-color: var(--v2-accent);
+  contain: layout style !important;
+  overflow: visible !important;
+}
+.lg-node[data-v2-shell]:not([data-collapsed]) {
+  height: var(--node-height, auto);
 }
 .lg-node[data-v2-shell] .ctv\\:text-success-background { color: #a78bfa; }
 html[style*="color-scheme: light"] .lg-node[data-v2-shell] {
@@ -258872,15 +258896,18 @@ html[style*="color-scheme: light"] .lg-node[data-v2-shell] {
   --interface-menu-component-surface-selected: rgba(124, 92, 230, 0.18);
 }
 html[style*="color-scheme: light"] .lg-node[data-v2-shell] .ctv\\:text-success-background { color: #7c5ce6; }
-.lg-node[data-v2-shell] .lg-node-header { display: none; }
-.lg-node[data-v2-shell] .lg-node-content { display: none; }
-.lg-node[data-v2-shell] .mt-auto { display: none; }
-.lg-node[data-v2-shell] > .isolate { display: none; }
+.lg-node[data-v2-shell] .lg-node-header { display: none !important; }
+.lg-node[data-v2-shell] .lg-node-content { display: none !important; }
+.lg-node[data-v2-shell] .mt-auto { display: none !important; }
+.lg-node[data-v2-shell] > .isolate { display: none !important; }
+.lg-node[data-v2-shell] > :not([data-testid="node-inner-wrapper"]):not([data-corner]) { display: none !important; }
 .lg-node[data-v2-shell] { filter: none; }
-.lg-node[data-v2-shell] [data-testid="node-state-outline-overlay"] { display: none; }
+.lg-node[data-v2-shell] [data-testid="node-state-outline-overlay"] { display: none !important; }
 .lg-node[data-v2-shell] [data-testid^="node-body-"] > img,
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > img + div { display: none; }
-.lg-node[data-v2-shell] .h-2.bg-primary-500 { display: none; }
+.lg-node[data-v2-shell] [data-testid^="node-body-"] > img + div { display: none !important; }
+.lg-node[data-v2-shell] [data-testid^="node-body-"] > :not(:first-child):not([data-testid="node-widgets"]) { display: none !important; }
+.lg-node[data-v2-shell] .h-2.bg-primary-500,
+.lg-node[data-v2-shell] .h-2.bg-primary { display: none !important; }
 .lg-node[data-v2-shell] [class~="ctv:bg-black"]:has([class~="ctv:text-white/50"]) {
   background: var(--v2-media-bg);
 }
@@ -258889,14 +258916,21 @@ html[style*="color-scheme: light"] .lg-node[data-v2-shell] .ctv\\:text-success-b
 }
 body[data-v2-toolbar] [data-testid="selection-toolbox"] { display: none; }
 .lg-node[data-v2-shell] [data-testid="node-inner-wrapper"] {
-  background: transparent;
+  background: transparent !important;
   border-radius: 0;
   box-shadow: none;
+  min-height: 0;
+  overflow: visible;
+}
+.lg-node[data-v2-shell]:not([data-collapsed]) [data-testid="node-inner-wrapper"] > :not([data-testid^="node-body-"]) {
+  display: none !important;
 }
 .lg-node[data-v2-shell] [data-testid^="node-body-"] {
   padding: 0;
   gap: 0;
-  background: transparent;
+  background: transparent !important;
+  min-height: 0;
+  overflow: visible;
 }
 
 .lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child {
@@ -259004,21 +259038,28 @@ body[data-v2-slot-hover] .p-tooltip { display: none !important; }
   display: flex;
   flex-direction: column;
   padding: 0;
-  flex: 1;
+  gap: 0;
+  flex: 1 1 auto !important;
   min-height: 0;
+  overflow: visible;
 }
-.lg-node[data-v2-shell] [data-testid="node-widgets"] > :has(.v2-card) {
+.lg-node[data-v2-shell] [data-testid="node-widgets"] > :not(:has(.v2-card)) {
+  display: none !important;
+}
+.lg-node[data-v2-shell] [data-testid="node-widgets"] > :has(.v2-card),
+.lg-node[data-v2-shell] .lg-node-widget:has(.v2-card),
+.lg-node[data-v2-shell] .lg-node-widget:has(.v2-card) :has(.v2-card) {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
+  overflow: visible;
 }
 .lg-node[data-v2-shell] .lg-node-widget { display: flex; padding: 0; }
-.lg-node[data-v2-shell] .lg-node-widget:has(.v2-card) { flex: 1; min-height: 0; }
 .lg-node[data-v2-shell] .lg-node-widget > div:first-child { display: none; }
 .lg-node[data-v2-shell] .lg-node-widget > *:last-child { flex: 1; min-width: 0; }
-.lg-node[data-v2-shell] .lg-node-widget :has(> .v2-card) { min-width: 0; }
-.lg-node[data-v2-shell] .lg-node-widget:not(:has(.v2-card)) { display: none; }
+.lg-node[data-v2-shell] .lg-node-widget:not(:has(.v2-card)) { display: none !important; }
 
 .v2-card {
   position: relative;
@@ -259154,7 +259195,7 @@ html[style*="color-scheme: light"] .v2-toolbar__btn--accent:hover {
 .v2-toolbar__btn--icononly { padding: 6px 7px; }
 .v2-toolbar__btn--icononly svg { width: 15px; height: 15px; }
 
-.v2-card[data-v2-height] .v2-preview { min-height: 0; }
+.v2-card[data-v2-height] .v2-preview { min-height: 92px; }
 .v2-preview {
   position: relative;
   flex: 1 1 auto;
@@ -259472,7 +259513,7 @@ function makeImageBatchShell(shellCfg = {}) {
       hideOnZoom: false,
       serialize: false
     });
-    ensureMinSize(node, 340, 500);
+    ensureMinSize(node, 360, 540);
     const LGGlobal = window.LiteGraph;
     const isValid = (a2, b) => {
       var _a3;
@@ -264143,7 +264184,7 @@ const DIRECTOR_CSS = `
 .v2-director-body {
   position: relative;
   flex: 1 1 auto;
-  min-height: 0;
+  min-height: 240px;
   border-radius: 12px;
   overflow: hidden;
   background: #262626;
@@ -264201,12 +264242,19 @@ function attach$2(node, kind, variant) {
     prevConfigure == null ? void 0 : prevConfigure.apply(this, args);
     queueMicrotask(mountCard);
   };
-  bindShellChrome(node, { scope: scope2, card, socketAnchor: body, state: stageApi2.state });
+  bindShellChrome(node, {
+    scope: scope2,
+    card,
+    socketAnchor: body,
+    state: stageApi2.state,
+    manageHeight: { min: 240 }
+  });
   const prevRemoved = anyNode.onRemoved;
   anyNode.onRemoved = function(...args) {
     islands.unmountAll();
     prevRemoved == null ? void 0 : prevRemoved.apply(this, args);
   };
+  hideNativeWidgets(node);
   return stageApi2;
 }
 V2_SHELLS["ComfyTV.Director3DStage"] = attach$2;
@@ -265193,7 +265241,7 @@ function makeGeneratorShell(config2) {
       hideOnZoom: false,
       serialize: false
     });
-    ensureMinSize(node, 368, 500);
+    ensureMinSize(node, 368, 540);
     const stageApi2 = useStageNode(node, kind, variant);
     const { state: stageState, onRunRequest, onCancelRequest, onAction } = stageApi2;
     const scope2 = createNodeScope(node);
@@ -267450,4 +267498,4 @@ export {
   DoubleSide as y,
   DropdownMenuContent_default as z
 };
-//# sourceMappingURL=main-C9DGQne2.mjs.map
+//# sourceMappingURL=main-W_L8GeQj.mjs.map

@@ -139,7 +139,7 @@ function makeImageBatchShell(shellCfg: ImageBatchShellConfig = {}) {
     serialize: false,
   })
 
-  ensureMinSize(node, 340, 500)
+  ensureMinSize(node, 360, 540)
 
   const LGGlobal = (window as any).LiteGraph
   const isValid = (a: unknown, b: unknown) => !!LGGlobal?.isValidConnection?.(a, b)

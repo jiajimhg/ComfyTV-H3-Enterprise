@@ -520,6 +520,29 @@ describe('V2 shell smoke', () => {
     node.onRemoved?.()
   })
 
+  it('recovers when initial panel chrome crushes preview to zero before user interaction', () => {
+    const node = makeNode('ComfyTV.VideoStage')
+    V2_SHELLS['ComfyTV.VideoStage'](node as any, 'video', 'generator')
+    const card = node.widgets.find((w: any) => w.name === 'v2_shell').element as HTMLElement
+    const preview = card.querySelector('.v2-preview') as HTMLElement
+    Object.defineProperty(preview, 'offsetHeight', { get: () => 0 })
+    Object.defineProperty(card, 'offsetHeight', { get: () => 560 })
+    const sync = (node as any).__comfytvSyncHeight as () => void
+    const h0 = node.size[1]
+    sync()
+    expect(node.size[1]).toBeGreaterThanOrEqual(h0 + 92 - 25)
+    node.onRemoved?.()
+  })
+
+  it('Director3DStage hides native widgets and binds height management', () => {
+    const node = makeNode('ComfyTV.Director3DStage')
+    V2_SHELLS['ComfyTV.Director3DStage'](node as any, 'image', 'loader')
+    expect((node as any).__comfytvSyncHeight).toBeTypeOf('function')
+    const native = node.widgets.filter((w: any) => w.type !== 'v2')
+    expect(native.every((w: any) => w.hidden === true)).toBe(true)
+    node.onRemoved?.()
+  })
+
   it('stacks preview cards by the real item count', async () => {
     const pool = (n: number) => JSON.stringify({
       images: Array.from({ length: n }, (_, i) => ({ image_url: `/view?filename=${i}.png` })),
