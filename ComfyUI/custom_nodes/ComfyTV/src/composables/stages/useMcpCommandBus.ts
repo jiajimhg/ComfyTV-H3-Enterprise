@@ -487,8 +487,6 @@ async function dispatchCommand(app: any, cmd: any): Promise<CommandResult> {
     case 'layer_capture': return handleLayerCapture(app, cmd)
     case 'director_get': return handleDirectorGet(app, cmd)
     case 'director_edit': return handleDirectorEdit(app, cmd)
-    case 'director_apply': return (await import('@/director3d/agent/host')).applyDirector(cmd)
-    case 'director_code': return (await import('@/director3d/plugin')).directorCode(cmd)
     case 'connect_stages': return handleConnectStages(app, cmd)
     case 'run_stage': return handleRunStage(app, cmd)
     case 'cancel_stage': return handleCancelStage(app, cmd)

@@ -295,18 +295,8 @@ export function createStageRun(opts: {
     store.setLivePreview(state, URL.createObjectURL(blob))
   }
 
-  const onExecuted = (d: any) => {
-    if (!d || d.output == null) return
-    const a = app as any
-    if (a?.nodeOutputs && node?.id != null) {
-      a.nodeOutputs[String(node.id)] = d.output
-    }
-    store.applyExecutedPayload(state, d.output)
-  }
-
   const nodeRunHandlers = {
     getNodeId: () => String(node.id),
-    onExecuted,
     onProgress,
     onProgressText,
     onError: onExecError,

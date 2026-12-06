@@ -532,6 +532,39 @@ def _pip_install_safe(reqs: list[str]) -> None:
     raise SyncError("pip 升级前端与核心依赖失败，请确认网络可用并确保 ComfyUI 窗口已关闭后重试。")
 
 
+def _rmtree_force(p: Path) -> None:
+    import stat
+
+    def _on_err(func, path, _exc_info):
+        try:
+            os.chmod(path, stat.S_IWRITE)
+            func(path)
+        except Exception:
+            pass
+
+    if p.exists():
+        shutil.rmtree(p, onerror=_on_err)
+
+
+def _resolve_latest_comfyui_release_tag(default_tag: str = "v0.47.0") -> str:
+    import json
+    import urllib.request
+
+    api_url = "https://api.github.com/repos/comfyanonymous/ComfyUI/releases/latest"
+    for proxy in PROXIES:
+        try:
+            handlers = [urllib.request.ProxyHandler({"https": proxy, "http": proxy})] if proxy else []
+            opener = urllib.request.build_opener(*handlers)
+            req = urllib.request.Request(api_url, headers={"User-Agent": "ComfyTV-H3-Sync/1.0"})
+            with opener.open(req, timeout=8) as resp:
+                tag = str(json.loads(resp.read().decode("utf-8")).get("tag_name") or "").strip()
+                if tag.startswith("v"):
+                    return tag
+        except Exception:
+            continue
+    return default_tag
+
+
 def cmd_comfyui() -> None:
     import re
 
@@ -553,25 +586,27 @@ def cmd_comfyui() -> None:
         if m:
             old_ver = m.group(1)
 
+    target_tag = _resolve_latest_comfyui_release_tag("v0.47.0")
     print(f"📌 当前本机版本：ComfyUI {old_ver} | 前端 comfyui-frontend-package {old_fe}", flush=True)
+    print(f"🎯 目标官方最新正式版：{target_tag}（仅同步正式发布版，跳过未定型的 master 测试分支）", flush=True)
     stage_dir = ROOT / "_comfyui_upgrade_tmp"
-    shutil.rmtree(stage_dir, ignore_errors=True)
+    _rmtree_force(stage_dir)
     try:
-        print("⬇️  正在拉取官方最新版 ComfyUI 核心文件...", flush=True)
+        print(f"⬇️  正在拉取官方正式版 ComfyUI ({target_tag}) 核心文件...", flush=True)
         cloned = False
         for proxy in PROXIES:
             cfg = ["-c", f"http.https://github.com.proxy={proxy}"] if proxy else []
             label = "直连" if not proxy else f"代理 {proxy.rsplit(':', 1)[-1]}"
-            print(f"   → {label}：git clone ComfyUI", flush=True)
-            shutil.rmtree(stage_dir, ignore_errors=True)
+            print(f"   → {label}：git clone ComfyUI ({target_tag})", flush=True)
+            _rmtree_force(stage_dir)
             proc = subprocess.run(
-                [GIT, *cfg, "clone", "--depth", "1", "--single-branch", COMFYUI_REPO_URL, str(stage_dir)]
+                [GIT, *cfg, "clone", "--branch", target_tag, "--depth", "1", "--single-branch", COMFYUI_REPO_URL, str(stage_dir)]
             )
             if proc.returncode == 0 and (stage_dir / "main.py").is_file():
                 cloned = True
                 break
         if not cloned:
-            raise SyncError("拉取官方 ComfyUI 仓库失败，请检查网络或代理（10808 / 7890）后重试。")
+            raise SyncError("拉取官方 ComfyUI 正式版仓库失败，请检查网络或代理（10808 / 7890）后重试。")
 
         updated_files = 0
         removed_files = 0
@@ -616,7 +651,7 @@ def cmd_comfyui() -> None:
 
         print(f"✅ ComfyUI 核心代码同步完成（更新 {updated_files} 个文件，清理 {removed_files} 个旧文件）。")
     finally:
-        shutil.rmtree(stage_dir, ignore_errors=True)
+        _rmtree_force(stage_dir)
 
     print("📦 正在安全升级官方前端包与非 PyTorch 依赖（已锁定保护本机 CUDA PyTorch）...")
     safe_reqs = _parse_safe_comfy_requirements(comfy_dir / "requirements.txt")

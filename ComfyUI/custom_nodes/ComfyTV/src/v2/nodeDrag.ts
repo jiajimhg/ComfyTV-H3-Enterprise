@@ -8,7 +8,7 @@ const nudgePending = new Set<HTMLElement>()
 let nudged: HTMLElement[] = []
 const poke = (roots: HTMLElement[], on: boolean) => {
   for (const root of roots) {
-    const grid = root.querySelector<HTMLElement>('[data-widgets-grid-node-id], [data-testid="node-widgets"]')
+    const grid = root.querySelector<HTMLElement>('[data-widgets-grid-node-id]')
     const card = root.querySelector<HTMLElement>('.v2-card')
     if (!grid || !card) continue
     grid.style.paddingBottom = on ? '1px' : ''

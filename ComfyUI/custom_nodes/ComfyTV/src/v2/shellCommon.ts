@@ -94,7 +94,7 @@ export function bindCardHeight(node: ComfyNode, opts: {
 
   let chrome = -1
   let applied = -1
-  let wanted = min
+  let wanted = 0
   let offset = 0
   let offsetReady = false
   let live = false
@@ -104,7 +104,7 @@ export function bindCardHeight(node: ComfyNode, opts: {
     // Only calibrate wrapper title-row delta when card is not overflowing its container
     if (card.scrollHeight <= card.offsetHeight + 2) {
       const raw = card.offsetHeight - node.size[1]
-      if (raw >= -100 && raw <= 100) {
+      if (raw >= -60 && raw <= 80) {
         offset = raw
         offsetReady = true
       }
@@ -121,16 +121,9 @@ export function bindCardHeight(node: ComfyNode, opts: {
   }
 
   const goLive = () => {
-    if (live || !laidOut()) return
+    if (live || !measurable()) return
     live = true
-    if (measurable()) {
-      sample()
-    } else {
-      calibrateOffset()
-      chrome = chromeOf()
-      wanted = Math.max(min, wanted)
-      applied = node.size[1]
-    }
+    sample()
   }
 
   const commitNodeHeight = (targetDomH: number) => {
@@ -167,8 +160,8 @@ export function bindCardHeight(node: ComfyNode, opts: {
     commitNodeHeight(chrome + Math.max(min, wanted))
   }
 
-  ;(apply as any).setWanted = (px: number): boolean => {
-    if (!laidOut() || !(px > 0)) return false
+  ;(apply as any).setWanted = (px: number) => {
+    if (!laidOut() || !(px > 0)) return
     if (!live) {
       live = true
       calibrateOffset()
@@ -176,7 +169,6 @@ export function bindCardHeight(node: ComfyNode, opts: {
     chrome = chromeOf()
     wanted = Math.max(min, Math.round(px))
     commitNodeHeight(chrome + wanted)
-    return true
   }
 
   ;(apply as any).enforceFloor = enforceFloor
@@ -201,8 +193,8 @@ export function bindCardHeight(node: ComfyNode, opts: {
         if (!live) {
           calibrateOffset()
           chrome = nextChrome
-          // Even before going live, never allow content panels to overflow or crush the preview below min
-          if (flexEl().offsetHeight < min - 2 || card.scrollHeight > card.offsetHeight + 4) {
+          // Even before going live, never allow content panels to overflow & occlude
+          if (card.scrollHeight > card.offsetHeight + 4) {
             goLive()
             apply()
           }
@@ -230,11 +222,6 @@ export function bindCardHeight(node: ComfyNode, opts: {
     }
     useResizeObserver(card, onResize)
     useResizeObserver(opts.flexible, onResize)
-    for (const child of Array.from(card.children)) {
-      if (child instanceof HTMLElement && child !== opts.flexible) {
-        useResizeObserver(child, onResize)
-      }
-    }
   })
   return apply
 }

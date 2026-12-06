@@ -41,8 +41,6 @@ export function bindShellChrome(node: ComfyNode, opts: {
       : socketAnchor
 
   stopNativeAutoGrow(node)
-  anyNode.badges = []
-  anyNode.drawBadges = () => {}
   if (opts.manageHeight) {
     anyNode.__comfytvSyncHeight = bindCardHeight(node, {
       scope,
@@ -390,15 +388,11 @@ function bindAdaptivePreviewAspect(
         updateFitAttr(anchor, ratio)
         return
       }
-      const rawH = Math.round(w / ratio)
-      const clampedH = Math.max(92, Math.min(680, rawH))
-      const syncFn = anyNode.__comfytvSyncHeight as any
-      if (typeof syncFn?.setWanted === 'function') {
-        const applied = syncFn.setWanted(clampedH)
-        if (applied === false) return
-      }
       lastAppliedW = w
       lastAppliedRatio = ratio
+      const rawH = Math.round(w / ratio)
+      const clampedH = Math.max(92, Math.min(680, rawH))
+      ;(anyNode.__comfytvSyncHeight as any)?.setWanted?.(clampedH)
       anchor.dataset.fit = Math.abs(clampedH - rawH) <= 5 ? 'exact' : ''
       idleNodeSize = [node.size[0], node.size[1]]
     }

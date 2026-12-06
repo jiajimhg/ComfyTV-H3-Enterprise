@@ -168,8 +168,6 @@ export const useStageStore = defineStore('comfytv-stage', () => {
   const stages = new WeakMap<object, StageState>()
   const nodeOf = new WeakMap<StageState, any>()
   const refreshers = new WeakMap<object, () => void>()
-  const appliedPayloads = new WeakSet<object>()
-  const inFlightExecSig = new WeakMap<StageState, string>()
   const stateTick = ref(0)
 
   function registerStage(
@@ -211,7 +209,7 @@ export const useStageStore = defineStore('comfytv-stage', () => {
         for (const linkId of out?.links ?? []) {
           const link = typeof graph.links?.get === 'function'
             ? graph.links.get(linkId)
-            : (graph.links?.[linkId] ?? graph.getLink?.(linkId))
+            : graph.links?.[linkId]
           const target = link ? graph.getNodeById?.(link.target_id) : null
           if (!target || seen.has(target)) continue
           seen.add(target)
@@ -280,19 +278,6 @@ export const useStageStore = defineStore('comfytv-stage', () => {
   }
 
   function applyExecutedPayload(state: StageState, msg: any) {
-    if (msg && typeof msg === 'object') {
-      if (appliedPayloads.has(msg)) return
-      appliedPayloads.add(msg)
-      let sig = ''
-      try { sig = JSON.stringify(msg) } catch { }
-      if (sig) {
-        if (inFlightExecSig.get(state) === sig) return
-        inFlightExecSig.set(state, sig)
-        queueMicrotask(() => {
-          if (inFlightExecSig.get(state) === sig) inFlightExecSig.delete(state)
-        })
-      }
-    }
     const payload = Array.isArray(msg?.output) ? msg.output[0] : msg?.output
     const picked = Array.isArray(msg?.picked) ? msg.picked[0] : msg?.picked
     const pickedIdxRaw = Array.isArray(msg?.picked_index) ? msg.picked_index[0] : msg?.picked_index
