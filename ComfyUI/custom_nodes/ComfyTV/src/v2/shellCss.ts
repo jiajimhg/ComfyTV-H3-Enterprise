@@ -106,7 +106,19 @@ html[style*="color-scheme: light"] .lg-node[data-v2-shell] .ctv\\:text-success-b
 .lg-node[data-v2-shell] .lg-node-content { display: none !important; }
 .lg-node[data-v2-shell] .mt-auto { display: none !important; }
 .lg-node[data-v2-shell] > .isolate { display: none !important; }
-.lg-node[data-v2-shell] > :not([data-testid="node-inner-wrapper"]):not([data-corner]) { display: none !important; }
+.lg-node[data-v2-shell] > :not([data-testid="node-inner-wrapper"]):not(:has([data-testid="node-inner-wrapper"])):not([data-corner]),
+.lg-node[data-v2-shell] > :has([data-testid="node-inner-wrapper"]) > :not([data-testid="node-inner-wrapper"]):not([data-corner]) {
+  display: none !important;
+}
+.lg-node[data-v2-shell] > :has([data-testid="node-inner-wrapper"]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  clip-path: none !important;
+  transform: none !important;
+  overflow: visible !important;
+}
 .lg-node[data-v2-shell] { filter: none; }
 .lg-node[data-v2-shell] [data-testid="node-state-outline-overlay"] { display: none !important; }
 .lg-node[data-v2-shell] [data-testid^="node-body-"] > img,
@@ -132,8 +144,8 @@ body[data-v2-toolbar] [data-testid="selection-toolbox"] { display: none; }
   display: none !important;
 }
 .lg-node[data-v2-shell] [data-testid^="node-body-"] {
-  padding: 0;
-  gap: 0;
+  padding: 0 !important;
+  gap: 0 !important;
   background: transparent !important;
   min-height: 0;
   overflow: visible;
@@ -241,10 +253,11 @@ body[data-v2-toolbar] [data-testid="selection-toolbox"] { display: none; }
 body[data-v2-slot-hover] .p-tooltip { display: none !important; }
 
 .lg-node[data-v2-shell] [data-testid="node-widgets"] {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  gap: 0;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 0 !important;
   flex: 1 1 auto !important;
   min-height: 0;
   overflow: visible;
@@ -254,18 +267,30 @@ body[data-v2-slot-hover] .p-tooltip { display: none !important; }
 }
 .lg-node[data-v2-shell] [data-testid="node-widgets"] > :has(.v2-card),
 .lg-node[data-v2-shell] .lg-node-widget:has(.v2-card),
-.lg-node[data-v2-shell] .lg-node-widget:has(.v2-card) :has(.v2-card) {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
+.lg-node[data-v2-shell] [data-widget-name]:has(.v2-card),
+.lg-node[data-v2-shell] [data-testid="node-widgets"] :has(.v2-card) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
   min-width: 0;
   min-height: 0;
+  height: auto !important;
+  max-height: none !important;
   overflow: visible;
 }
 .lg-node[data-v2-shell] .lg-node-widget { display: flex; padding: 0; }
-.lg-node[data-v2-shell] .lg-node-widget > div:first-child { display: none; }
+.lg-node[data-v2-shell] .lg-node-widget > div:first-child,
+.lg-node[data-v2-shell] [data-widget-name] > [data-part="row-slot"],
+.lg-node[data-v2-shell] [data-widget-name]:has(.v2-card) > :not(:has(.v2-card)) {
+  display: none !important;
+}
 .lg-node[data-v2-shell] .lg-node-widget > *:last-child { flex: 1; min-width: 0; }
-.lg-node[data-v2-shell] .lg-node-widget:not(:has(.v2-card)) { display: none !important; }
+.lg-node[data-v2-shell] .lg-node-widget:not(:has(.v2-card)),
+.lg-node[data-v2-shell] [data-widget-name]:not(:has(.v2-card)) {
+  display: none !important;
+}
 
 .v2-card {
   position: relative;

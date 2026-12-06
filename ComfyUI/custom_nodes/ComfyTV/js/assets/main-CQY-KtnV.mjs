@@ -68133,7 +68133,7 @@ class ArrayStream {
 }
 let sparkPromise = null;
 function loadSpark() {
-  return sparkPromise ?? (sparkPromise = import("./spark.module-BpBHiOOx.mjs"));
+  return sparkPromise ?? (sparkPromise = import("./spark.module-BF2bRf3Y.mjs"));
 }
 const MESH_MODEL_EXTENSIONS = [".glb", ".gltf", ".fbx", ".obj", ".stl", ".dae"];
 const SPLAT_MODEL_EXTENSIONS = [".spz", ".splat", ".ksplat"];
@@ -95718,7 +95718,7 @@ const _sfc_main$4G = /* @__PURE__ */ defineComponent({
       }
     });
     const AgentPanelRoot = /* @__PURE__ */ defineAsyncComponent({
-      loader: () => import("./AgentPanelRoot-C97WiT1W.mjs"),
+      loader: () => import("./AgentPanelRoot-GHYZ84vw.mjs"),
       errorComponent: AgentPanelLoadError,
       onError: (error2, _retry, fail) => {
         reportError(error2, { errorType: "agent_panel_load_failure" });
@@ -186081,7 +186081,7 @@ function groundHeight(f2, x, z2) {
 const SPLAT_FORMATS = ["ply", "splat", "spz", "ksplat"];
 const useSplat = create(() => ({ loading: false, failed: false, ground: "idle" }));
 const MAX_CENTERS = 3e5;
-const spark = () => import("./spark.module-BpBHiOOx.mjs");
+const spark = () => import("./spark.module-BF2bRf3Y.mjs");
 class SplatSpace {
   constructor(scene2, root, renderer2, changed2) {
     __publicField(this, "group", new Group());
@@ -192728,7 +192728,7 @@ const _sfc_main$32 = /* @__PURE__ */ defineComponent({
 const _sfc_main$31 = /* @__PURE__ */ defineComponent({
   __name: "Host",
   setup(__props) {
-    const Editor3 = /* @__PURE__ */ defineAsyncComponent(() => import("./Editor-CuJIxPNS.mjs"));
+    const Editor3 = /* @__PURE__ */ defineAsyncComponent(() => import("./Editor-Ciz1Us_I.mjs"));
     const nodeId = useDirector((s2) => s2.nodeId);
     const close2 = () => useDirector.getState().close();
     return (_ctx, _cache2) => {
@@ -255543,9 +255543,9 @@ async function dispatchCommand(app2, cmd) {
     case "director_edit":
       return handleDirectorEdit(app2, cmd);
     case "director_apply":
-      return (await import("./host-DdfYIk0s.mjs")).applyDirector(cmd);
+      return (await import("./host-CmT-_byG.mjs")).applyDirector(cmd);
     case "director_code":
-      return (await import("./plugin-CjGCB_r7.mjs")).directorCode(cmd);
+      return (await import("./plugin-BZnZ4B66.mjs")).directorCode(cmd);
     case "connect_stages":
       return handleConnectStages(app2, cmd);
     case "run_stage":
@@ -257572,7 +257572,7 @@ const nudgePending = /* @__PURE__ */ new Set();
 let nudged = [];
 const poke = (roots, on) => {
   for (const root of roots) {
-    const grid = root.querySelector("[data-widgets-grid-node-id]");
+    const grid = root.querySelector('[data-widgets-grid-node-id], [data-testid="node-widgets"]');
     const card = root.querySelector(".v2-card");
     if (!grid || !card) continue;
     grid.style.paddingBottom = on ? "1px" : "";
@@ -258900,7 +258900,19 @@ html[style*="color-scheme: light"] .lg-node[data-v2-shell] .ctv\\:text-success-b
 .lg-node[data-v2-shell] .lg-node-content { display: none !important; }
 .lg-node[data-v2-shell] .mt-auto { display: none !important; }
 .lg-node[data-v2-shell] > .isolate { display: none !important; }
-.lg-node[data-v2-shell] > :not([data-testid="node-inner-wrapper"]):not([data-corner]) { display: none !important; }
+.lg-node[data-v2-shell] > :not([data-testid="node-inner-wrapper"]):not(:has([data-testid="node-inner-wrapper"])):not([data-corner]),
+.lg-node[data-v2-shell] > :has([data-testid="node-inner-wrapper"]) > :not([data-testid="node-inner-wrapper"]):not([data-corner]) {
+  display: none !important;
+}
+.lg-node[data-v2-shell] > :has([data-testid="node-inner-wrapper"]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  clip-path: none !important;
+  transform: none !important;
+  overflow: visible !important;
+}
 .lg-node[data-v2-shell] { filter: none; }
 .lg-node[data-v2-shell] [data-testid="node-state-outline-overlay"] { display: none !important; }
 .lg-node[data-v2-shell] [data-testid^="node-body-"] > img,
@@ -258926,8 +258938,8 @@ body[data-v2-toolbar] [data-testid="selection-toolbox"] { display: none; }
   display: none !important;
 }
 .lg-node[data-v2-shell] [data-testid^="node-body-"] {
-  padding: 0;
-  gap: 0;
+  padding: 0 !important;
+  gap: 0 !important;
   background: transparent !important;
   min-height: 0;
   overflow: visible;
@@ -259035,10 +259047,11 @@ body[data-v2-toolbar] [data-testid="selection-toolbox"] { display: none; }
 body[data-v2-slot-hover] .p-tooltip { display: none !important; }
 
 .lg-node[data-v2-shell] [data-testid="node-widgets"] {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
-  gap: 0;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 0 !important;
   flex: 1 1 auto !important;
   min-height: 0;
   overflow: visible;
@@ -259048,18 +259061,30 @@ body[data-v2-slot-hover] .p-tooltip { display: none !important; }
 }
 .lg-node[data-v2-shell] [data-testid="node-widgets"] > :has(.v2-card),
 .lg-node[data-v2-shell] .lg-node-widget:has(.v2-card),
-.lg-node[data-v2-shell] .lg-node-widget:has(.v2-card) :has(.v2-card) {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
+.lg-node[data-v2-shell] [data-widget-name]:has(.v2-card),
+.lg-node[data-v2-shell] [data-testid="node-widgets"] :has(.v2-card) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
   min-width: 0;
   min-height: 0;
+  height: auto !important;
+  max-height: none !important;
   overflow: visible;
 }
 .lg-node[data-v2-shell] .lg-node-widget { display: flex; padding: 0; }
-.lg-node[data-v2-shell] .lg-node-widget > div:first-child { display: none; }
+.lg-node[data-v2-shell] .lg-node-widget > div:first-child,
+.lg-node[data-v2-shell] [data-widget-name] > [data-part="row-slot"],
+.lg-node[data-v2-shell] [data-widget-name]:has(.v2-card) > :not(:has(.v2-card)) {
+  display: none !important;
+}
 .lg-node[data-v2-shell] .lg-node-widget > *:last-child { flex: 1; min-width: 0; }
-.lg-node[data-v2-shell] .lg-node-widget:not(:has(.v2-card)) { display: none !important; }
+.lg-node[data-v2-shell] .lg-node-widget:not(:has(.v2-card)),
+.lg-node[data-v2-shell] [data-widget-name]:not(:has(.v2-card)) {
+  display: none !important;
+}
 
 .v2-card {
   position: relative;
@@ -267498,4 +267523,4 @@ export {
   DoubleSide as y,
   DropdownMenuContent_default as z
 };
-//# sourceMappingURL=main-W_L8GeQj.mjs.map
+//# sourceMappingURL=main-CQY-KtnV.mjs.map
