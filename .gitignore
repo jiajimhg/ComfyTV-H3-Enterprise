@@ -8,6 +8,7 @@
 !.gitattributes
 !git_sync.py
 !双击更新ComfyTV原作者版本.bat
+!双击升级ComfyUI本体.bat
 !README.md
 !使用说明_必读.md
 !google_enterprise_config.example.json

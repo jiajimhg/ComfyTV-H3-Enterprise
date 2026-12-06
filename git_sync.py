@@ -1,8 +1,10 @@
 """
 ComfyTV-H3-Enterprise 双机 / Colab 同步助手（由两个 .bat 调用）
 
-  python git_sync.py pull   从 GitHub 拉取最新版
-  python git_sync.py push   先合并远端更新，再提交并推送本机改动
+  python git_sync.py pull      从 GitHub 拉取最新版定制插件
+  python git_sync.py push      先合并远端更新，再提交并推送本机改动
+  python git_sync.py upstream  合并原作者 jtydhr88/ComfyTV 最新版
+  python git_sync.py comfyui   安全升级本机 ComfyUI 官方本体与前端包（保护 CUDA / 插件 / 模型）
 
 设计要点：
 - ComfyTV/js 是 npm 编译产物，两台电脑各自编译必然内容不同。遇到冲突一律以远端为准，
@@ -421,6 +423,222 @@ def cmd_upstream(push: bool = True) -> None:
     print("=" * 60)
 
 
+# ---------------------------------------------------------------------------
+# 本机 ComfyUI 官方本体与前端包安全升级（绝不触碰 torch/CUDA、custom_nodes、models、user 与 .git）
+# ---------------------------------------------------------------------------
+COMFYUI_REPO_URL = "https://github.com/comfyanonymous/ComfyUI.git"
+PROTECTED_COMFY_TOP = {
+    "custom_nodes",
+    "models",
+    "user",
+    "input",
+    "output",
+    "temp",
+    "web_custom_versions",
+    ".git",
+    ".gitignore",
+    "extra_model_paths.yaml",
+    "__pycache__",
+}
+MANAGED_COMFY_DIRS = {
+    "api_server",
+    "app",
+    "comfy",
+    "comfy_api",
+    "comfy_api_nodes",
+    "comfy_config",
+    "comfy_execution",
+    "comfy_extras",
+    "middleware",
+    "script_examples",
+    "utils",
+}
+SKIP_UPSTREAM_TOP = {".git", ".github", ".ci", "__pycache__"}
+PROTECTED_PIP_PKGS = {
+    "torch",
+    "torchvision",
+    "torchaudio",
+    "torchsde",
+    "xformers",
+    "triton",
+    "triton-windows",
+}
+
+
+def _is_port_open(host: str, port: int) -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(0.6)
+        return sock.connect_ex((host, port)) == 0
+
+
+def _sha256_bytes(path: Path) -> bytes:
+    import hashlib
+
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.digest()
+
+
+def _pkg_version(pkg: str) -> str:
+    import importlib.metadata
+
+    try:
+        return importlib.metadata.version(pkg)
+    except Exception:
+        return "未安装"
+
+
+def _parse_safe_comfy_requirements(req_file: Path) -> list[str]:
+    import re
+
+    if not req_file.is_file():
+        return []
+    safe: list[str] = []
+    for raw in req_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line or line.startswith("-"):
+            continue
+        base = re.split(r"[<>=!~\[\s;]", line, maxsplit=1)[0].strip().lower().replace("_", "-")
+        if not base or base in PROTECTED_PIP_PKGS:
+            continue
+        safe.append(line)
+    return safe
+
+
+def _pip_install_safe(reqs: list[str]) -> None:
+    if not reqs:
+        return
+    base_cmd = [
+        sys.executable,
+        "-m",
+        "pip",
+        "install",
+        "--upgrade-strategy",
+        "only-if-needed",
+        "--no-warn-script-location",
+    ]
+    attempts: list[tuple[str, list[str]]] = [
+        ("PyPI 官方源（直连/系统代理）", [*base_cmd, *reqs]),
+        ("清华镜像源", [*base_cmd, "-i", "https://pypi.tuna.tsinghua.edu.cn/simple", *reqs]),
+        ("本地代理 10809", [*base_cmd, "--proxy", "http://127.0.0.1:10809", *reqs]),
+        ("本地代理 7890", [*base_cmd, "--proxy", "http://127.0.0.1:7890", *reqs]),
+    ]
+    for label, cmd in attempts:
+        print(f"   → 正在通过 {label} 校验并升级前端与核心依赖...", flush=True)
+        if subprocess.run(cmd).returncode == 0:
+            return
+    raise SyncError("pip 升级前端与核心依赖失败，请确认网络可用并确保 ComfyUI 窗口已关闭后重试。")
+
+
+def cmd_comfyui() -> None:
+    import re
+
+    comfy_dir = ROOT / "ComfyUI"
+    if not (comfy_dir / "main.py").is_file():
+        raise SyncError(f"未找到 ComfyUI 目录：{comfy_dir}")
+
+    if _is_port_open("127.0.0.1", 8188):
+        raise SyncError(
+            "检测到 ComfyUI 正在运行（127.0.0.1:8188 已占用）。\n"
+            "请先关闭正在运行的 ComfyUI 控制台窗口，再双击本脚本升级，以免 Windows 锁定底层文件。"
+        )
+
+    old_fe = _pkg_version("comfyui-frontend-package")
+    old_ver = "?"
+    ver_py = comfy_dir / "comfyui_version.py"
+    if ver_py.is_file():
+        m = re.search(r'__version__\s*=\s*["\']([^"\']+)["\']', ver_py.read_text(encoding="utf-8", errors="ignore"))
+        if m:
+            old_ver = m.group(1)
+
+    print(f"📌 当前本机版本：ComfyUI {old_ver} | 前端 comfyui-frontend-package {old_fe}", flush=True)
+    stage_dir = ROOT / "_comfyui_upgrade_tmp"
+    shutil.rmtree(stage_dir, ignore_errors=True)
+    try:
+        print("⬇️  正在拉取官方最新版 ComfyUI 核心文件...", flush=True)
+        cloned = False
+        for proxy in PROXIES:
+            cfg = ["-c", f"http.https://github.com.proxy={proxy}"] if proxy else []
+            label = "直连" if not proxy else f"代理 {proxy.rsplit(':', 1)[-1]}"
+            print(f"   → {label}：git clone ComfyUI", flush=True)
+            shutil.rmtree(stage_dir, ignore_errors=True)
+            proc = subprocess.run(
+                [GIT, *cfg, "clone", "--depth", "1", "--single-branch", COMFYUI_REPO_URL, str(stage_dir)]
+            )
+            if proc.returncode == 0 and (stage_dir / "main.py").is_file():
+                cloned = True
+                break
+        if not cloned:
+            raise SyncError("拉取官方 ComfyUI 仓库失败，请检查网络或代理（10808 / 7890）后重试。")
+
+        updated_files = 0
+        removed_files = 0
+
+        for r, ds, fs in os.walk(stage_dir):
+            rel = Path(r).relative_to(stage_dir)
+            if rel == Path("."):
+                ds[:] = [d for d in ds if d not in PROTECTED_COMFY_TOP and d not in SKIP_UPSTREAM_TOP]
+            else:
+                ds[:] = [d for d in ds if d != "__pycache__"]
+
+            target_dir = comfy_dir / rel
+            target_dir.mkdir(parents=True, exist_ok=True)
+            for fn in fs:
+                if rel == Path(".") and fn in PROTECTED_COMFY_TOP:
+                    continue
+                if fn.endswith((".pyc", ".pyo")):
+                    continue
+                src_f = Path(r) / fn
+                dst_f = target_dir / fn
+                if not dst_f.is_file() or _sha256_bytes(src_f) != _sha256_bytes(dst_f):
+                    shutil.copy2(src_f, dst_f)
+                    updated_files += 1
+
+        for sub in MANAGED_COMFY_DIRS:
+            local_sub = comfy_dir / sub
+            up_sub = stage_dir / sub
+            if not local_sub.is_dir() or not up_sub.is_dir():
+                continue
+            for r, ds, fs in os.walk(local_sub):
+                ds[:] = [d for d in ds if d != "__pycache__"]
+                rel = Path(r).relative_to(comfy_dir)
+                for fn in fs:
+                    if fn.endswith((".pyc", ".pyo")):
+                        continue
+                    if not (stage_dir / rel / fn).exists():
+                        try:
+                            (Path(r) / fn).unlink()
+                            removed_files += 1
+                        except OSError:
+                            pass
+
+        print(f"✅ ComfyUI 核心代码同步完成（更新 {updated_files} 个文件，清理 {removed_files} 个旧文件）。")
+    finally:
+        shutil.rmtree(stage_dir, ignore_errors=True)
+
+    print("📦 正在安全升级官方前端包与非 PyTorch 依赖（已锁定保护本机 CUDA PyTorch）...")
+    safe_reqs = _parse_safe_comfy_requirements(comfy_dir / "requirements.txt")
+    _pip_install_safe(safe_reqs)
+
+    new_fe = _pkg_version("comfyui-frontend-package")
+    new_ver = old_ver
+    if ver_py.is_file():
+        m = re.search(r'__version__\s*=\s*["\']([^"\']+)["\']', ver_py.read_text(encoding="utf-8", errors="ignore"))
+        if m:
+            new_ver = m.group(1)
+
+    print()
+    print("=" * 60)
+    print("  [完成] 本机 ComfyUI 官方本体与前端包已安全升级！")
+    print(f"  - ComfyUI 核心版本：{old_ver} -> {new_ver}")
+    print(f"  - 官方前端包版本  ：{old_fe} -> {new_fe}")
+    print("  - 定制插件 / 模型 / 工作流 / CUDA PyTorch 均完好无损。")
+    print("  请重新启动 ComfyUI，并在浏览器按 Ctrl+F5 强刷页面。")
+    print("=" * 60)
+
+
 def main() -> int:
     mode = (sys.argv[1] if len(sys.argv) > 1 else "").lower()
     try:
@@ -432,8 +650,10 @@ def main() -> int:
             cmd_upstream(push="--no-push" not in sys.argv)
         elif mode == "upstream-init" and len(sys.argv) > 2:
             cmd_upstream_init(sys.argv[2])
+        elif mode == "comfyui":
+            cmd_comfyui()
         else:
-            print("用法：python git_sync.py pull|push|upstream")
+            print("用法：python git_sync.py pull|push|upstream|comfyui")
             return 2
         return 0
     except SyncError as exc:
