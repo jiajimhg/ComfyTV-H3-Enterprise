@@ -1,0 +1,41 @@
+{
+  "_comment": "Shipped preset for Qwen3-TTS 1.7B CustomVoice with style/dialect instruction.",
+  "label": "⭐ Qwen3-TTS · 9大内置音色与方言语气指令 (CustomVoice 1.7B)",
+  "order": 3,
+  "description": "内置 9 款精品音色（『音色』填 Vivian / Serena / Uncle_Fu / Ryan / Aiden / Dylan / Eric / Ono_Anna / Sohee，留空默认 Vivian），可在『指令 / 参考文本』自由输入情绪或四川话/粤语/东北话等方言风格指令。",
+  "result": {
+    "type": "ui_save_url",
+    "node": "9"
+  },
+  "inputs": {
+    "1": {
+      "text": {
+        "from": "main_prompt",
+        "required": true,
+        "error": "请输入要配音朗读的台词文本。"
+      },
+      "speaker_name": {
+        "from": "option:voice",
+        "default": "Vivian"
+      },
+      "language": {
+        "from": "option:language",
+        "default": "Auto"
+      },
+      "instruct": {
+        "from": "option:reference_text",
+        "default": ""
+      },
+      "speaking_speed": {
+        "from": "option:speed",
+        "default": "1.0",
+        "cast": "float"
+      },
+      "seed": {
+        "from": "option:seed",
+        "default": "random_int31",
+        "cast": "int"
+      }
+    }
+  }
+}

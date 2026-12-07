@@ -1,0 +1,59 @@
+{
+  "_comment": "Shipped preset for Qwen3-TTS 1.7B Base zero-shot voice cloning.",
+  "label": "⭐ Qwen3-TTS · 3秒零样本声音克隆 (Base 1.7B)",
+  "order": 2,
+  "description": "支持接入任意 3~15 秒『参考音频』（包括上一个 Qwen3 许愿捏音色阶段的输出！）进行跨语种高保真音色克隆；未连线时可在『音色』栏输入内置音色名（如 御姐 / 甜美 / 磁性），若填写『指令 / 参考文本』为参考音频原词可开启更高精度 ICL 克隆。",
+  "result": {
+    "type": "ui_save_url",
+    "node": "9"
+  },
+  "inputs": {
+    "11": {
+      "audio": {
+        "from": "upstream_audio:annotated[0]"
+      }
+    },
+    "2": {
+      "voice_query": {
+        "from": "option:voice",
+        "default": ""
+      }
+    },
+    "1": {
+      "target_text": {
+        "from": "main_prompt",
+        "required": true,
+        "error": "请输入要克隆配音的台词文本。"
+      },
+      "language": {
+        "from": "option:language",
+        "default": "Auto"
+      },
+      "reference_text": {
+        "from": "option:reference_text",
+        "default": ""
+      },
+      "speaking_speed": {
+        "from": "option:speed",
+        "default": "1.0",
+        "cast": "float"
+      },
+      "seed": {
+        "from": "option:seed",
+        "default": "random_int31",
+        "cast": "int"
+      }
+    }
+  },
+  "prune_when_missing": [
+    {
+      "when": "upstream_audio:value[0]",
+      "drop_upstream_of": [
+        {
+          "node": "2",
+          "input": "override_audio"
+        }
+      ]
+    }
+  ]
+}

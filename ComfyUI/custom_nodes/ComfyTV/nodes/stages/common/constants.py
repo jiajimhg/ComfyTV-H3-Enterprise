@@ -10,7 +10,7 @@ VIDEO_DURATION_DEFAULT_S = 5
 
 SPEECH_LANGUAGES = [
     "Auto",
-    "English", "English (British)", "Mandarin Chinese", "Japanese", "Korean",
+    "Chinese", "Mandarin Chinese", "English", "English (British)", "Japanese", "Korean",
     "French", "German", "Spanish", "Brazilian Portuguese", "Portuguese",
     "Italian", "Hindi", "Russian", "Arabic",
 ]

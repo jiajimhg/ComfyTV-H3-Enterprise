@@ -1,0 +1,512 @@
+{
+  "id": "c7100008-3b11-4f80-9a10-000000000008",
+  "revision": 0,
+  "last_node_id": 10,
+  "last_link_id": 6,
+  "nodes": [
+    {
+      "id": 10,
+      "type": "MarkdownNote",
+      "title": "📖 Qwen3-TTS 许愿捏音色 + IndexTTS-2.5 影视卡点双引擎使用指南",
+      "pos": [
+        -420,
+        40
+      ],
+      "size": [
+        430,
+        560
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## 🎙️ Qwen3-TTS + IndexTTS-2.5 双引擎工作台\n\n### ✅ 默认启用（点击右上角运行即可一键出两段音频）：\n1. **【A 轨 · 文字许愿凭空捏音色】**（`Voice Design (QwenTTS)`）：\n   - 完全**不需要参考音频**！在 `instruct` 里写清楚年龄、性别、音色质感、语调人设，零样本凭空捏出专属声音。\n2. **【B 轨 · 王炸组合：许愿捏音色 ➔ IndexTTS-2.5 锁音色影视卡点】**：\n   - 自动接过 A 轨刚捏出来的专属人设声音，用 **IndexTTS-2.5** 锁死它的音色，给整部短剧/漫剧批量配台词！\n   - 支持 `duration_factor` 无损语速时长卡点、`<行|HANG2>` 多音字精准纠错、以及独立情绪控制！\n\n### 💤 按需启用（框选节点按 `Ctrl + B` 解除静音）：\n- **【C 轨 · Qwen3-TTS 3秒零样本克隆】**：适合中英日韩德法西俄意葡 10 语种跨语言克隆（支持只接音频免填原文，或填入参考音频原文开启高精度 ICL 克隆）。\n- **【D 轨 · Qwen3-TTS 9大内置音色 + 方言/情绪指令】**：内置 `Vivian` / `Serena` / `Uncle_Fu` / `Ryan` / `Dylan` / `Eric` / `Ono_Anna` / `Sohee` 等音色，可在 `instruct` 写 `用热情开心的四川话语气说`！\n\n### 📺 ComfyTV 画布模式：\n切换到 **ComfyTV 画布 ➔ 生成 ➔ 语音阶段 (Speech Stage)**，下拉菜单已预置全部 5 套双引擎工作流！"
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 1,
+      "type": "AILab_Qwen3TTSVoiceDesign",
+      "title": "✨ A轨：Qwen3-TTS 文字许愿捏音色 (零样本凭空造声)",
+      "pos": [
+        60,
+        60
+      ],
+      "size": [
+        450,
+        300
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            1,
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AILab_Qwen3TTSVoiceDesign"
+      },
+      "widgets_values": [
+        "你好呀，我是你用一句话许愿创造出来的专属配音员，很高兴认识你。",
+        "24岁清澈温柔的年轻女声，带一点江南少女的灵动甜美感，吐字清晰自然，富有亲和力。",
+        "1.7B",
+        "Chinese",
+        true,
+        2026,
+        "fixed",
+        1.0
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 2,
+      "type": "SaveAudioMP3",
+      "title": "💾 保存 A轨：许愿捏出的专属基准音色",
+      "pos": [
+        560,
+        80
+      ],
+      "size": [
+        320,
+        112
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveAudioMP3"
+      },
+      "widgets_values": [
+        "audio/01_Qwen3_许愿定制专属原声",
+        "V0"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "IndexTTS25EmotionTextNode",
+      "title": "🎬 B轨(王炸联动)：IndexTTS-2.5 锁死许愿音色 + 语速卡点 + 多音字情绪配音",
+      "pos": [
+        560,
+        250
+      ],
+      "size": [
+        480,
+        520
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "reference_audio",
+          "type": "AUDIO",
+          "link": 2
+        },
+        {
+          "name": "cache_control",
+          "type": "DICT",
+          "shape": 7,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "subtitle",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "IndexTTS25EmotionTextNode"
+      },
+      "widgets_values": [
+        "太神奇了！现在无论多复杂的台词，哪怕是银行<行|HANG2>长或者技术内<行|HANG2>，我都能锁死刚才许愿的音色，精准卡上画面时长！",
+        "ZH",
+        0.95,
+        "on",
+        0.8,
+        0.8,
+        30,
+        3,
+        10.0,
+        0.0,
+        1500,
+        120,
+        200,
+        true,
+        42,
+        "fixed",
+        1.0,
+        "惊喜激动，语气轻快有活力",
+        0.65
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 4,
+      "type": "SaveAudioMP3",
+      "title": "💾 保存 B轨：锁音色影视卡点配音",
+      "pos": [
+        1090,
+        280
+      ],
+      "size": [
+        320,
+        112
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveAudioMP3"
+      },
+      "widgets_values": [
+        "audio/02_王炸联动_锁许愿音色卡点成片",
+        "V0"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "TimbreAudioLoader",
+      "title": "🎙️ C轨参考音频 (也可换 LoadAudio)",
+      "pos": [
+        60,
+        450
+      ],
+      "size": [
+        320,
+        100
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 2,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TimbreAudioLoader"
+      },
+      "widgets_values": [
+        "御姐配音.wav",
+        false
+      ]
+    },
+    {
+      "id": 6,
+      "type": "AILab_Qwen3TTSVoiceClone",
+      "title": "🧬 C轨(按Ctrl+B启用)：Qwen3-TTS 3秒零样本跨语种克隆",
+      "pos": [
+        60,
+        600
+      ],
+      "size": [
+        450,
+        320
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "reference_audio",
+          "type": "AUDIO",
+          "shape": 7,
+          "link": 4
+        },
+        {
+          "name": "voice",
+          "type": "VOICE",
+          "shape": 7,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AILab_Qwen3TTSVoiceClone"
+      },
+      "widgets_values": [
+        "Hello everyone! With Qwen3-TTS zero-shot voice cloning, I can speak fluent English while keeping my original Chinese timbre.",
+        "1.7B",
+        "English",
+        "",
+        true,
+        true,
+        42,
+        "fixed",
+        1.0
+      ]
+    },
+    {
+      "id": 7,
+      "type": "SaveAudioMP3",
+      "title": "导出配音音频 (MP3)",
+      "pos": [
+        560,
+        830
+      ],
+      "size": [
+        320,
+        112
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveAudioMP3"
+      },
+      "widgets_values": [
+        "audio/03_Qwen3_零样本跨语种克隆",
+        "V0"
+      ]
+    },
+    {
+      "id": 8,
+      "type": "AILab_Qwen3TTSCustomVoice",
+      "title": "🎭 D轨(按Ctrl+B启用)：Qwen3-TTS 9大内置音色 + 方言/语气指令",
+      "pos": [
+        60,
+        980
+      ],
+      "size": [
+        450,
+        300
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 2,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AILab_Qwen3TTSCustomVoice"
+      },
+      "widgets_values": [
+        "巴适得板！今天晚上我们一起去吃老火锅嘛，微辣肯定不得行哦！",
+        "Vivian",
+        "1.7B",
+        "Chinese",
+        "用热情开心的四川话语气说",
+        true,
+        42,
+        "fixed",
+        1.0
+      ]
+    },
+    {
+      "id": 9,
+      "type": "SaveAudioMP3",
+      "title": "导出配音音频 (MP3)",
+      "pos": [
+        560,
+        1020
+      ],
+      "size": [
+        320,
+        112
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveAudioMP3"
+      },
+      "widgets_values": [
+        "audio/04_Qwen3_内置音色与四川话方言",
+        "V0"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "AUDIO"
+    ],
+    [
+      2,
+      1,
+      0,
+      3,
+      0,
+      "AUDIO"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "AUDIO"
+    ],
+    [
+      4,
+      5,
+      0,
+      6,
+      0,
+      "AUDIO"
+    ],
+    [
+      5,
+      6,
+      0,
+      7,
+      0,
+      "AUDIO"
+    ],
+    [
+      6,
+      8,
+      0,
+      9,
+      0,
+      "AUDIO"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "A轨 + B轨：Qwen3 文字许愿捏专属音色 ➔ IndexTTS-2.5 锁音色影视卡点（默认启用）",
+      "bounding": [
+        40,
+        -10,
+        1400,
+        800
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "C轨 + D轨：Qwen3 零样本跨语种克隆 & 9大内置音色方言控制（框选按 Ctrl+B 启用）",
+      "bounding": [
+        40,
+        400,
+        900,
+        920
+      ],
+      "color": "#886633",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9,
+      "offset": [
+        120,
+        120
+      ]
+    },
+    "frontendVersion": "1.28.0"
+  },
+  "version": 0.4
+}

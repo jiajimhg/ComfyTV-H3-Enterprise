@@ -1,0 +1,107 @@
+{
+  "id": "c7100001-3b11-4f80-9a10-000000000001",
+  "revision": 0,
+  "last_node_id": 9,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "AILab_Qwen3TTSVoiceDesign",
+      "title": "Qwen3-TTS 文字许愿捏音色 (1.7B)",
+      "pos": [
+        260,
+        100
+      ],
+      "size": [
+        440,
+        290
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AILab_Qwen3TTSVoiceDesign"
+      },
+      "widgets_values": [
+        "欢迎来到全新的配音工作台！这个声音完全是靠一句文字许愿凭空创造出来的。",
+        "25岁温柔清亮的知性女主播音色，普通话标准，语调亲切自然，富有感染力。",
+        "1.7B",
+        "Auto",
+        true,
+        42,
+        "randomize",
+        1.0
+      ]
+    },
+    {
+      "id": 9,
+      "type": "SaveAudioMP3",
+      "title": "导出配音音频 (MP3)",
+      "pos": [
+        760,
+        120
+      ],
+      "size": [
+        320,
+        112
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveAudioMP3"
+      },
+      "widgets_values": [
+        "audio/ComfyTV_Qwen3_VoiceDesign",
+        "V0"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      9,
+      0,
+      "AUDIO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9,
+      "offset": [
+        120,
+        120
+      ]
+    },
+    "frontendVersion": "1.28.0"
+  },
+  "version": 0.4
+}

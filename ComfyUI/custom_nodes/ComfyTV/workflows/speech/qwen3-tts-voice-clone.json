@@ -1,0 +1,209 @@
+{
+  "id": "c7100002-3b11-4f80-9a10-000000000002",
+  "revision": 0,
+  "last_node_id": 11,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "id": 11,
+      "type": "LoadAudio",
+      "title": "上游参考音频输入 (LoadAudio)",
+      "pos": [
+        -320,
+        120
+      ],
+      "size": [
+        280,
+        110
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadAudio"
+      },
+      "widgets_values": [
+        ""
+      ]
+    },
+    {
+      "id": 2,
+      "type": "TimbreAudioRouter",
+      "title": "音色路由 (优先上游参考音频 / 回退内置音色库)",
+      "pos": [
+        10,
+        120
+      ],
+      "size": [
+        320,
+        126
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "override_audio",
+          "type": "AUDIO",
+          "shape": 7,
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TimbreAudioRouter"
+      },
+      "widgets_values": [
+        "御姐配音.wav",
+        ""
+      ]
+    },
+    {
+      "id": 1,
+      "type": "AILab_Qwen3TTSVoiceClone",
+      "title": "Qwen3-TTS 3秒零样本声音克隆 (1.7B)",
+      "pos": [
+        380,
+        100
+      ],
+      "size": [
+        440,
+        320
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "reference_audio",
+          "type": "AUDIO",
+          "shape": 7,
+          "link": 2
+        },
+        {
+          "name": "voice",
+          "type": "VOICE",
+          "shape": 7,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AILab_Qwen3TTSVoiceClone"
+      },
+      "widgets_values": [
+        "现在我已经锁死参考音频的专属音色，可以跨语种合成任意新台词！",
+        "1.7B",
+        "Auto",
+        "",
+        false,
+        true,
+        42,
+        "randomize",
+        1.0
+      ]
+    },
+    {
+      "id": 9,
+      "type": "SaveAudioMP3",
+      "title": "导出配音音频 (MP3)",
+      "pos": [
+        880,
+        120
+      ],
+      "size": [
+        320,
+        112
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveAudioMP3"
+      },
+      "widgets_values": [
+        "audio/ComfyTV_Qwen3_Clone",
+        "V0"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      11,
+      0,
+      2,
+      0,
+      "AUDIO"
+    ],
+    [
+      2,
+      2,
+      0,
+      1,
+      0,
+      "AUDIO"
+    ],
+    [
+      3,
+      1,
+      0,
+      9,
+      0,
+      "AUDIO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9,
+      "offset": [
+        120,
+        120
+      ]
+    },
+    "frontendVersion": "1.28.0"
+  },
+  "version": 0.4
+}

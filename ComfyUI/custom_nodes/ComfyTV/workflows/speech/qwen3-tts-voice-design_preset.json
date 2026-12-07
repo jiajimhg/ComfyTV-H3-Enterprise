@@ -1,0 +1,37 @@
+{
+  "_comment": "Shipped preset for Qwen3-TTS 1.7B Voice Design (prompt-based zero-shot voice creation).",
+  "label": "⭐ Qwen3-TTS · 文字许愿捏音色 (Voice Design 1.7B)",
+  "order": 1,
+  "description": "无需任何参考音频！主提示词填台词脚本，在『指令 / 参考文本』中用自然语言许愿描述你想要的声音人设（年龄、性别、声线质感、情绪语调），零样本凭空生成专属音色（输出音频还可直接连入下一个语音阶段锁音色）。",
+  "result": {
+    "type": "ui_save_url",
+    "node": "9"
+  },
+  "inputs": {
+    "1": {
+      "text": {
+        "from": "main_prompt",
+        "required": true,
+        "error": "请输入要配音朗读的台词文本。"
+      },
+      "instruct": {
+        "from": "option:reference_text",
+        "default": "25岁温柔清亮的知性女主播音色，普通话标准，语调亲切自然，富有感染力。"
+      },
+      "language": {
+        "from": "option:language",
+        "default": "Auto"
+      },
+      "speaking_speed": {
+        "from": "option:speed",
+        "default": "1.0",
+        "cast": "float"
+      },
+      "seed": {
+        "from": "option:seed",
+        "default": "random_int31",
+        "cast": "int"
+      }
+    }
+  }
+}

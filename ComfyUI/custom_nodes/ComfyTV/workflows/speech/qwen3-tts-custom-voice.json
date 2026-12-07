@@ -1,0 +1,108 @@
+{
+  "id": "c7100003-3b11-4f80-9a10-000000000003",
+  "revision": 0,
+  "last_node_id": 9,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "AILab_Qwen3TTSCustomVoice_Flex",
+      "title": "Qwen3-TTS 9大内置音色与方言语气指令 (1.7B)",
+      "pos": [
+        260,
+        100
+      ],
+      "size": [
+        440,
+        300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "AILab_Qwen3TTSCustomVoice_Flex"
+      },
+      "widgets_values": [
+        "巴适得板！今天晚上我们一起去吃火锅嘛！",
+        "Vivian",
+        "1.7B",
+        "Auto",
+        "用热情开心的四川话语气说",
+        true,
+        42,
+        "randomize",
+        1.0
+      ]
+    },
+    {
+      "id": 9,
+      "type": "SaveAudioMP3",
+      "title": "导出配音音频 (MP3)",
+      "pos": [
+        760,
+        120
+      ],
+      "size": [
+        320,
+        112
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveAudioMP3"
+      },
+      "widgets_values": [
+        "audio/ComfyTV_Qwen3_CustomVoice",
+        "V0"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      9,
+      0,
+      "AUDIO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9,
+      "offset": [
+        120,
+        120
+      ]
+    },
+    "frontendVersion": "1.28.0"
+  },
+  "version": 0.4
+}

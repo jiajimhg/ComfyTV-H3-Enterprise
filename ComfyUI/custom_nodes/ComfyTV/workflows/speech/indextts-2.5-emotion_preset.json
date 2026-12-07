@@ -1,0 +1,59 @@
+{
+  "_comment": "Shipped preset for IndexTTS-2.5 with Qwen emotion decoupling, native duration/speed control, and <字|PIN1> pronunciation tags.",
+  "label": "⭐ IndexTTS-2.5 · 影视级情绪解耦与精准语速卡点",
+  "order": 4,
+  "description": "B站 IndexTTS-2.5 旗舰影视配音：支持接入『参考音频』（或把前一个 Qwen3 许愿音色连进来！）锁死音色，在『指令 / 参考文本』填写情绪描述（留空则自动分析剧本情绪），支持『语速』无损时长卡点及台词内嵌 <行|HANG2> 拼音纠错。",
+  "result": {
+    "type": "ui_save_url",
+    "node": "9"
+  },
+  "inputs": {
+    "11": {
+      "audio": {
+        "from": "upstream_audio:annotated[0]"
+      }
+    },
+    "2": {
+      "voice_query": {
+        "from": "option:voice",
+        "default": ""
+      }
+    },
+    "1": {
+      "text": {
+        "from": "main_prompt",
+        "required": true,
+        "error": "请输入要配音朗读的台词文本。"
+      },
+      "lang": {
+        "from": "option:language",
+        "default": "ZH"
+      },
+      "emotion_description": {
+        "from": "option:reference_text",
+        "default": ""
+      },
+      "speaking_speed": {
+        "from": "option:speed",
+        "default": "1.0",
+        "cast": "float"
+      },
+      "seed": {
+        "from": "option:seed",
+        "default": "random_int31",
+        "cast": "int"
+      }
+    }
+  },
+  "prune_when_missing": [
+    {
+      "when": "upstream_audio:value[0]",
+      "drop_upstream_of": [
+        {
+          "node": "2",
+          "input": "override_audio"
+        }
+      ]
+    }
+  ]
+}

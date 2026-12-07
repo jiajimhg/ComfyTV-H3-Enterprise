@@ -7,6 +7,8 @@
 !.gitignore
 !.gitattributes
 !git_sync.py
+!setup_tts_suite.py
+!双击安装或修复TTS配音套件.bat
 !双击更新ComfyTV原作者版本.bat
 !双击升级ComfyUI本体.bat
 !README.md

@@ -1,40 +1,18 @@
 [English](README.md) | **简体中文**
 
-# `speech/` 工作流
+# `speech/` 语音阶段预置工作流（双引擎旗舰套件）
 
-这个目录下的工作流出现在 **Speech Stage** 下拉框 —— 文本转语音 / 配音。这个 stage 是**模型无关**的:只暴露(几乎)所有 TTS 后端都通用的参数(text、voice、language、speed、可选的参考音频/文本),各模型特有的参数交给每个 stage 的 **Custom Params**(自定义参数)面板。
+本目录下的工作流直接出现在 ComfyTV 画布 **生成 ➔ 语音阶段 (Speech Stage)** 的下拉框中，已预装并绑定 **Qwen3-TTS (1.7B 全系列)** 与 **IndexTTS-2.5 (B站影视配音旗舰)** 五套开箱即用预设：
 
-> 音乐 / 歌曲生成请看 [`../music/`](../music/) 和 **Music Stage**。
+| 排序 | 下拉名称 | 核心能力与适用场景 | `音色 (voice)` 填什么 | `指令 / 参考文本 (reference_text)` 填什么 |
+|---|---|---|---|---|
+| **1** | **⭐ Qwen3-TTS · 文字许愿捏音色 (Voice Design 1.7B)** | **无需参考音频**！凭一句话自然语言许愿凭空捏出专属人设声线 | 留空即可 | **必填人设声线许愿描述**（如：`25岁温柔清亮的知性女主播，语调亲切自然`） |
+| **2** | **⭐ Qwen3-TTS · 3秒零样本声音克隆 (Base 1.7B)** | 中英日韩德法西俄意葡 10 语种跨语言零样本克隆 | 未接参考音频时可填内置音色名（`御姐`/`甜美`/`磁性`）；接了 `参考音频` 自动覆盖 | 可选填参考音频原台词（开启高精度 ICL 克隆）；留空亦支持纯声纹零样本克隆 |
+| **3** | **⭐ Qwen3-TTS · 9大内置音色与方言语气指令 (CustomVoice 1.7B)** | 官方 9 款精品音色 + 自然语言情绪/四川话/粤语等方言控制 | `Vivian` / `Serena` / `Uncle_Fu` / `Ryan` / `Aiden` / `Dylan` / `Eric` / `Ono_Anna` / `Sohee` | 填写情绪或方言指令（如：`用热情开心的四川话语气说`） |
+| **4** | **⭐ IndexTTS-2.5 · 影视级情绪解耦与精准语速卡点** | 影视漫剧首选：**音色与情绪完全解耦** + 原生无损 `语速` 时长卡点 + `<行\|HANG2>` 拼音纠错 | 未接参考音频时可填内置音色关键词；接了 `参考音频` 自动锁死该音频音色 | 填写情绪描述（如：`压抑愤怒，低沉质问`）；留空则由内置 Qwen 自动分析台词情绪 |
+| **5** | **⭐ IndexTTS-2.5 · 纯净原声克隆与精准语速卡点** | 100% 忠实还原参考音频原声质感 + 原生无损 `语速` 时长卡点 + `<行\|HANG2>` 拼音纠错 | 同上 | 无需填写 |
 
-ComfyUI **原生没有 TTS**(自带的音频只有 ACE-Step / Stable Audio,只做音乐),所以 Speech 要靠自定义节点。
+## 💡 王炸串联玩法（在 ComfyTV 画布中两步串联）
 
-## 内置工作流:Kokoro TTS
-
-`kokoro-tts.json` 在下拉框里显示为 **"Kokoro TTS"**。Kokoro-82M 是个很小、很快的多语言 TTS,通过 ONNX 跑在 CPU 上 —— 选它是为了用最轻的方式把 Speech Stage 整条链跑通。
-
-图:`Kokoro Speaker → Kokoro Generator → SaveAudioMP3`。
-
-### 安装
-
-```
-cd ComfyUI/custom_nodes
-git clone https://github.com/stavsap/comfyui-kokoro.git
-pip install kokoro-onnx onnxruntime
-```
-
-不需要 torch、不需要 GPU。模型(~300MB)首次运行时自动下载到节点目录。
-
-### stage → 节点 绑定(`kokoro-tts_preset.json`)
-
-| Stage 输入(`from`)    | 目标节点 · 输入                     |
-|------------------------|------------------------------------|
-| `main_prompt`          | `KokoroGenerator` · `text`         |
-| `option:voice`         | `KokoroSpeaker` · `speaker_name`(默认 `af_sarah`) |
-| `option:speed`         | `KokoroGenerator` · `speed`        |
-| `option:language`      | `KokoroGenerator` · `lang`(默认 `English`) |
-
-Kokoro 没有声音克隆、也没有 seed,所以 stage 的**参考音频**、**参考文本**、**seed** 在这里故意不绑。它的 `language` 必须是 Kokoro 的名称之一(`English`、`English (British)`、`Mandarin Chinese`、`Japanese`、`French`、`Spanish`、`Brazilian Portuguese`、`Italian`、`Hindi`);stage 选 `Auto` 会回退到 `English`。
-
-## 用别的 / 更重的引擎
-
-这个 stage 是模型无关的 —— 自己用 ComfyUI 的普通 **Save**(不是 "Save (API Format)")导出一个工作流,结尾接原生 `SaveAudio` / `SaveAudioMP3` / `SaveAudioOpus` 节点,再在左侧 **ComfyTV** 侧边栏或 `_preset.json` 里映射同样的 stage 输入即可。更重的选择:[TTS-Audio-Suite](https://github.com/diodiogod/TTS-Audio-Suite)(16 个引擎一个节点)、[VibeVoice](https://github.com/Enemyx-net/VibeVoice-ComfyUI)(长文本、多说话人、克隆)、[F5-TTS](https://github.com/niknah/ComfyUI-F5-TTS)(轻量克隆)。要做克隆,把参考音频接到 stage 的 `reference_audio` 输入 → `upstream_audio:value`。
+1. 先拖出一个 **语音阶段 A**，选择 **`⭐ Qwen3-TTS · 文字许愿捏音色`**，输入一句试音台词与人设许愿描述，点击运行捏出满意的专属角色音色；
+2. 再拖出一个 **语音阶段 B**（或整排分镜配音节点），选择 **`⭐ IndexTTS-2.5 · 影视级情绪解耦与精准语速卡点`**，把 **阶段 A 的 `音频` 输出直接连到阶段 B 的 `参考音频` 输入**！即可在整部短剧/漫剧中永久锁死刚才许愿捏出来的角色音色，并自由控制每一句的语速卡点、多音字读音与喜怒哀乐情绪！

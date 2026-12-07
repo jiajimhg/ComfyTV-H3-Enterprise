@@ -1442,26 +1442,26 @@
     "display_name": "语音阶段",
     "inputs": {
       "main_prompt": {
-        "tooltip": "要念出来的文本 —— 声音朗读的台词脚本。"
+        "tooltip": "要念出来的台词脚本（IndexTTS-2.5 支持直接内嵌 <行|XING2> 纠正多音字）。"
       },
       "voice": {
-        "tooltip": "命名预设音色 / 说话人(用于预设音色模型)。",
+        "tooltip": "预设音色名（Qwen3 CustomVoice 支持 Vivian/Serena/Uncle_Fu/Ryan/Aiden/Dylan/Eric/Ono_Anna/Sohee）或内置音色库关键词（如 御姐/甜美/磁性）。若连接『参考音频』插槽则自动优先克隆连入音频。",
         "name": "音色"
       },
       "language": {
-        "tooltip": "多语言模型的语言。选 'Auto' 交给 workflow/模型决定;名称要跟所选模型对得上(如 Kokoro 用 'Mandarin Chinese')。",
+        "tooltip": "合成语种。选 'Auto' 自动识别中英日韩等多语种，也可显式指定 Chinese / English / Japanese 等。",
         "name": "语言"
       },
       "speed": {
-        "tooltip": "语速(1.0 为自然语速)。",
+        "tooltip": "语速倍率（1.0 为自然语速，>1 加快，<1 放慢；IndexTTS-2.5 原生支持无损语速时长卡点）。",
         "name": "语速"
       },
       "reference_text": {
-        "tooltip": "参考音频的文字稿(F5-TTS / GPT-SoVITS 需要)。",
-        "name": "参考文本"
+        "tooltip": "多功能指令框：① Qwen3 文字许愿捏音色填声线人设描述；② Qwen3 内置音色或 IndexTTS 情绪版填情绪/方言语气指令；③ Qwen3 零样本克隆可填参考音频原文（留空也可直接克隆）。",
+        "name": "指令 / 参考文本"
       },
       "reference_audio": {
-        "tooltip": "可选:用于克隆音色的语音样本。",
+        "tooltip": "可选：接入任意参考音频（或把前一个 Qwen3 许愿捏音色阶段的输出连进来）进行零样本锁音色克隆！",
         "name": "参考音频"
       },
       "workflow": {

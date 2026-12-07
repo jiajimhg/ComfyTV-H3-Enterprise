@@ -141,3 +141,13 @@
 !video/local-pika-h3-flex-r2v_preset.json
 !video/local-pika-h3-flex-t2v.json
 !video/local-pika-h3-flex-t2v_preset.json
+!speech/qwen3-tts-voice-design.json
+!speech/qwen3-tts-voice-design_preset.json
+!speech/qwen3-tts-voice-clone.json
+!speech/qwen3-tts-voice-clone_preset.json
+!speech/qwen3-tts-custom-voice.json
+!speech/qwen3-tts-custom-voice_preset.json
+!speech/indextts-2.5-emotion.json
+!speech/indextts-2.5-emotion_preset.json
+!speech/indextts-2.5-base.json
+!speech/indextts-2.5-base_preset.json

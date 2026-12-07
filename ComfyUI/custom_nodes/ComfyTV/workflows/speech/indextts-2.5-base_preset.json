@@ -1,0 +1,55 @@
+{
+  "_comment": "Shipped preset for IndexTTS-2.5 pure zero-shot timbre lock + native duration/speed control.",
+  "label": "⭐ IndexTTS-2.5 · 纯净原声克隆与精准语速卡点",
+  "order": 5,
+  "description": "不叠加外部情绪偏移，100% 忠实还原参考音频的原声质感与韵律！支持接入『参考音频』（或填内置音色名）、原生『语速』无损时长卡点及 <行|HANG2> 拼音纠错，极适合旁白解说与许愿音色二段锁音卡点。",
+  "result": {
+    "type": "ui_save_url",
+    "node": "9"
+  },
+  "inputs": {
+    "11": {
+      "audio": {
+        "from": "upstream_audio:annotated[0]"
+      }
+    },
+    "2": {
+      "voice_query": {
+        "from": "option:voice",
+        "default": ""
+      }
+    },
+    "1": {
+      "text": {
+        "from": "main_prompt",
+        "required": true,
+        "error": "请输入要配音朗读的台词文本。"
+      },
+      "lang": {
+        "from": "option:language",
+        "default": "ZH"
+      },
+      "speaking_speed": {
+        "from": "option:speed",
+        "default": "1.0",
+        "cast": "float"
+      },
+      "seed": {
+        "from": "option:seed",
+        "default": "random_int31",
+        "cast": "int"
+      }
+    }
+  },
+  "prune_when_missing": [
+    {
+      "when": "upstream_audio:value[0]",
+      "drop_upstream_of": [
+        {
+          "node": "2",
+          "input": "override_audio"
+        }
+      ]
+    }
+  ]
+}
