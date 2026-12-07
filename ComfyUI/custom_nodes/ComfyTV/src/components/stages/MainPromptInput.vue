@@ -15,43 +15,12 @@
     </div>
     <EditorContent :editor="editor" class="comfytv-prompt-editor" />
     <div class="ctv:flex ctv:flex-wrap ctv:gap-1.5 ctv:mt-1.5">
-      <ComfyTVPopover v-model:open="helperOpen" width="460px">
+      <ComfyTVPopover v-model:open="helperOpen" width="420px">
         <template #trigger>
           <PromptToolButton icon="pi-sparkles" :label="$t('promptTools.helper')" :title="$t('promptHelper.open')" :active="helperOpen" />
         </template>
-        <PromptHelperPanel
-          :groups="helper.groupsRef.value"
-          :media-scope="activeScope"
-          :is-active="helper.isActive"
-          @apply="helper.apply"
-          @switch-scope="s => scopeOverride = s"
-        />
+        <PromptHelperPanel :groups="helper.groups" :is-active="helper.isActive" @apply="helper.apply" />
       </ComfyTVPopover>
-
-      <button
-        type="button"
-        :disabled="aiEnhancing"
-        :class="[aiBtnClass, aiEnhancing
-          ? 'ctv:opacity-70 ctv:cursor-wait'
-          : 'ctv:hover:bg-primary-background/25 ctv:hover:border-primary-background/70']"
-        :title="connectedImageUrls.length
-          ? $t('promptHelper.aiEnhanceVisionTip', { n: connectedImageUrls.length })
-          : $t('promptHelper.aiEnhanceTip')"
-        @click="onAiEnhance"
-      >
-        <i :class="aiEnhancing ? 'pi pi-spin pi-spinner ctv:text-2xs' : 'pi pi-bolt ctv:text-2xs'" />
-        <span>{{ aiEnhanceLabel }}</span>
-      </button>
-
-      <button
-        v-if="prevPromptBeforeAi !== null && !aiEnhancing"
-        type="button"
-        :class="[iconBtnClass,
-          'ctv:bg-secondary-background ctv:border-border-default ctv:text-muted-foreground ctv:hover:bg-secondary-background-hover ctv:hover:text-base-foreground']"
-        :title="$t('promptHelper.aiUndoTip')"
-        @click="onUndoAiEnhance"
-      ><i class="pi pi-undo" /></button>
-
       <ComfyTVPopover v-model:open="looksOpen" width="640px">
         <template #trigger>
           <PromptToolButton icon="pi-palette" :label="$t('promptTools.looks')" :title="$t('promptLooks.open')" :active="looksOpen" />
@@ -108,19 +77,6 @@
         </template>
         <EntriesQuickPanel @insert="onEntryInsert" />
       </ComfyTVPopover>
-      <button
-        type="button"
-        :class="[scaleBtnClass,
-          'ctv:bg-secondary-background ctv:border-border-default ctv:text-muted-foreground ctv:hover:bg-secondary-background-hover ctv:hover:text-base-foreground']"
-        :title="$t('directorStudio.fontScaleTip') + '（当前：' + $t(fontScaleSpec.key) + '）'"
-        @click="cycleFontScale"
-      >{{ fontScaleSpec.short }}</button>
-    </div>
-    <div
-      v-if="aiError"
-      class="ctv:mt-1 ctv:px-2 ctv:py-1 ctv:rounded ctv:text-2xs ctv:bg-destructive-background/15 ctv:border ctv:border-destructive-background/40 ctv:text-destructive-background"
-    >
-      {{ aiError }}
     </div>
   </div>
 </template>
@@ -139,15 +95,11 @@ import { LOOK_MODULES, MOVE_MODULES, pickLook } from '@/composables/stages/promp
 import type { PromptModule } from '@/composables/stages/promptModules/types'
 import { nonSlotMentionLabels, normalizeMentionText } from '@/composables/stages/imageSlotMentions'
 import { inlineContentFromText, upstreamTextInputs, useMainPromptInput } from '@/composables/stages/useMainPromptInput'
-import { useMediaStrip } from '@/composables/stages/useMediaStrip'
 import { usePromptModules } from '@/composables/stages/usePromptModules'
-import { useAiModelPref } from '@/composables/useAiModelPref'
-import { useUiFontScale } from '@/composables/useUiFontScale'
-import { app, type LGraphNode } from '@/lib/comfyApp'
 import { useEntryStore } from '@/stores/entryStore'
 import { useProjectStore } from '@/stores/projectStore'
 import { isValidLabel } from '@/utils/labelRegex'
-import { getWidget } from '@/utils/widget'
+import type { LGraphNode } from '@/lib/comfyApp'
 
 import ComfyTVPopover from '@/components/widgets/ComfyTVPopover.vue'
 
@@ -169,34 +121,6 @@ const { widget, editor, promptText, applyPromptText, stageState } = useMainPromp
   MentionList,
 )
 
-const { currentSpec: fontScaleSpec, cycleFontScale } = useUiFontScale()
-const { enhanceModel } = useAiModelPref()
-
-const mediaStrip = useMediaStrip(() => props.node, { types: ['image'] })
-
-const detectedScope = computed<'image' | 'video'>(() => {
-  const cls = String(props.node?.comfyClass ?? '')
-  const kind = stageState.value?.kind
-  if (cls === 'ComfyTV.VideoStage' || kind === 'video' || kind === 'video-picker') {
-    return 'video'
-  }
-  return 'image'
-})
-
-const scopeOverride = ref<'image' | 'video' | null>(null)
-const activeScope = computed<'image' | 'video'>(() => scopeOverride.value ?? detectedScope.value)
-
-const connectedImageUrls = computed<string[]>(() => {
-  const fromStrip = mediaStrip.items.value
-    .filter(it => it.type === 'image' && !!it.url)
-    .map(it => String(it.url))
-  if (fromStrip.length > 0) return fromStrip
-
-  return (stageState.value?.inputs ?? [])
-    .filter(inp => (inp.type === 'COMFYTV_IMAGE' || inp.slot.includes('image')) && !!inp.content)
-    .map(inp => String(inp.content))
-})
-
 const upstreamTexts = computed(() => upstreamTextInputs(stageState.value?.inputs))
 const upstreamTextPreview = computed(() =>
   upstreamTexts.value
@@ -204,72 +128,7 @@ const upstreamTextPreview = computed(() =>
     .join('\n'))
 
 const helperOpen = ref(false)
-const helper = usePromptModules(
-  () => promptText.value,
-  applyPromptText,
-  () => activeScope.value,
-)
-
-const aiEnhancing = ref(false)
-const aiError = ref('')
-const prevPromptBeforeAi = ref<string | null>(null)
-
-const aiEnhanceLabel = computed(() => {
-  if (aiEnhancing.value) return t('promptHelper.aiEnhancing')
-  if (connectedImageUrls.value.length > 0) {
-    return activeScope.value === 'video'
-      ? t('promptHelper.aiVisionVideo')
-      : t('promptHelper.aiVisionImage')
-  }
-  return t('promptHelper.aiEnhance')
-})
-
-async function onAiEnhance() {
-  if (aiEnhancing.value) return
-  aiError.value = ''
-  const current = promptText.value.trim()
-  if (!current && connectedImageUrls.value.length === 0) {
-    aiError.value = t('promptHelper.aiNeedInput')
-    return
-  }
-
-  aiEnhancing.value = true
-  try {
-    const workflowLabel = String(getWidget(props.node, 'workflow')?.value ?? '')
-    const aspectRatio = String(getWidget(props.node, 'aspect_ratio')?.value ?? '16:9')
-    const durationVal = Number(getWidget(props.node, 'duration_s')?.value ?? 5)
-
-    const resp: Response = await (app as any).api.fetchApi('/comfytv/ai/enhance_prompt', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        prompt: current,
-        media_kind: activeScope.value,
-        workflow_label: workflowLabel,
-        aspect_ratio: aspectRatio,
-        duration_s: Number.isFinite(durationVal) ? durationVal : 5,
-        image_urls: connectedImageUrls.value.slice(0, 4),
-        model: enhanceModel.value,
-      }),
-    })
-    const data = await resp.json().catch(() => ({}))
-    if (!resp.ok || !data?.ok || !data?.prompt) {
-      throw new Error(data?.error || `HTTP ${resp.status}`)
-    }
-    prevPromptBeforeAi.value = promptText.value
-    applyPromptText(normalizeMentionText(String(data.prompt)))
-  } catch (err: any) {
-    aiError.value = err?.message || String(err)
-  } finally {
-    aiEnhancing.value = false
-  }
-}
-
-function onUndoAiEnhance() {
-  if (prevPromptBeforeAi.value === null) return
-  applyPromptText(prevPromptBeforeAi.value)
-  prevPromptBeforeAi.value = null
-}
+const helper = usePromptModules(() => promptText.value, applyPromptText)
 
 const looksOpen = ref(false)
 function onLook(m: PromptModule) {
@@ -341,26 +200,16 @@ async function onSavePrompt() {
   }
 }
 
-const iconBtnClass = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:size-[26px] ctv:cursor-pointer'
-  + ' ctv:rounded-lg ctv:border ctv:text-xs ctv:leading-none ctv:[font-family:inherit] ctv:transition-colors'
-
-const scaleBtnClass = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:h-[26px] ctv:px-2 ctv:cursor-pointer'
-  + ' ctv:rounded-lg ctv:border ctv:text-2xs ctv:font-bold ctv:leading-none ctv:[font-family:inherit] ctv:transition-colors'
-
-const aiBtnClass = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:gap-1 ctv:h-[26px] ctv:px-[9px] ctv:cursor-pointer'
-  + ' ctv:rounded-lg ctv:border ctv:text-2xs ctv:font-semibold ctv:leading-none ctv:[font-family:inherit] ctv:transition-colors'
-  + ' ctv:bg-primary-background/15 ctv:border-primary-background/50 ctv:text-primary-background'
-
 const saveBtnClass = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:gap-1 ctv:cursor-pointer'
-  + ' ctv:h-7 ctv:rounded-md ctv:px-3 ctv:text-xs ctv:font-medium ctv:border-none ctv:transition-colors'
-  + ' ctv:bg-primary-background ctv:text-white ctv:hover:bg-primary-background-hover'
+  + ' ctv:h-7 ctv:rounded ctv:px-3 ctv:text-xs ctv:font-medium ctv:border-none ctv:transition-colors'
+  + ' ctv:bg-primary-background ctv:text-base-foreground ctv:hover:bg-primary-background-hover'
   + ' ctv:disabled:pointer-events-none ctv:disabled:opacity-50'
 </script>
 
 <style>
 .comfytv-prompt-prosemirror {
   scrollbar-width: thin;
-  scrollbar-color: rgba(128, 128, 140, 0.45) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
 }
 .comfytv-prompt-prosemirror::-webkit-scrollbar {
   width: 10px;
@@ -369,13 +218,13 @@ const saveBtnClass = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:ga
   background: transparent;
 }
 .comfytv-prompt-prosemirror::-webkit-scrollbar-thumb {
-  background-color: rgba(128, 128, 140, 0.42);
+  background-color: rgba(255, 255, 255, 0.35);
   border-radius: 5px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 .comfytv-prompt-prosemirror:hover::-webkit-scrollbar-thumb {
-  background-color: rgba(128, 128, 140, 0.65);
+  background-color: rgba(255, 255, 255, 0.55);
 }
 
 .tippy-box[data-theme~='comfytv-transparent'] {
@@ -385,19 +234,13 @@ const saveBtnClass = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:ga
 .tippy-box[data-theme~='comfytv-transparent'] > .tippy-content { padding: 0; }
 
 .tippy-box[data-theme~='comfytv-tooltip'] {
-  background: var(--interface-menu-surface, var(--card, #232323));
+  background: var(--interface-menu-surface, #1a1a1a);
   border: 1px solid var(--border-default, #3a3a3a);
   color: var(--base-foreground, #e0e0e0);
-  font-size: calc(12px * var(--ctv-font-scale, 1.2));
-  line-height: 1.5;
-  border-radius: 6px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-}
-html[style*="color-scheme: light"] .tippy-box[data-theme~='comfytv-tooltip'] {
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.16);
-  color: #18181b;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  font-size: 11px;
+  line-height: 1.45;
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
 }
 .tippy-box[data-theme~='comfytv-tooltip'] > .tippy-content {
   padding: 6px 8px;

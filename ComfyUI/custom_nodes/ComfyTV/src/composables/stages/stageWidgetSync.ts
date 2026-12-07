@@ -38,31 +38,9 @@ export function bindStageWidgets(opts: {
   })
 
   if (variant === 'generator') {
-    const syncGeneratorWidgets = () => {
-      const promptWidget = node.widgets?.find((w: any) => w.name === 'main_prompt')
-      if (promptWidget) {
-        state.mainPrompt = String(promptWidget.value ?? '')
-      }
-      if (isPoolPickerKind(kind) || kind === 'image-batch') {
-        const idxWidget = node.widgets?.find((w: any) => w.name === 'selected_index')
-        if (idxWidget) {
-          const initial = Number(idxWidget.value)
-          const safe = Number.isFinite(initial) && initial >= 1 ? Math.floor(initial) : 1
-          if (idxWidget.value !== safe) idxWidget.value = safe
-          state.pickedIndex = safe
-        }
-      }
-      if (isPoolPickerKind(kind)) {
-        const poolWidget = node.widgets?.find((w: any) => w.name === 'pool')
-        state.pool = poolWidget ? (String(poolWidget.value ?? '') || null) : null
-      }
-    }
-
-    syncGeneratorWidgets()
-    node.onConfigure = useChainCallback(node.onConfigure, syncGeneratorWidgets)
-
     const promptWidget = node.widgets?.find((w: any) => w.name === 'main_prompt')
     if (promptWidget) {
+      state.mainPrompt = String(promptWidget.value ?? '')
       promptWidget.callback = useChainCallback(promptWidget.callback, () => {
         state.mainPrompt = String(promptWidget.value ?? '')
       })
@@ -71,12 +49,21 @@ export function bindStageWidgets(opts: {
     if (isPoolPickerKind(kind) || kind === 'image-batch') {
       const idxWidget = node.widgets?.find((w: any) => w.name === 'selected_index')
       if (idxWidget) {
+        const initial = Number(idxWidget.value)
+        const safe = Number.isFinite(initial) && initial >= 1 ? Math.floor(initial) : 1
+        if (idxWidget.value !== safe) idxWidget.value = safe
+        state.pickedIndex = safe
         idxWidget.callback = useChainCallback(idxWidget.callback, () => {
           const idx = Number(idxWidget.value) || 1
           if (idx === state.pickedIndex) return
           applyPickedIndex(idx)
         })
       }
+    }
+
+    if (isPoolPickerKind(kind)) {
+      const poolWidget = node.widgets?.find((w: any) => w.name === 'pool')
+      state.pool = poolWidget ? (String(poolWidget.value ?? '') || null) : null
     }
     return
   }

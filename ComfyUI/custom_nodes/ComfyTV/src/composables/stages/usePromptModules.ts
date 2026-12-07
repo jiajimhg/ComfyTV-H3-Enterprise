@@ -1,25 +1,18 @@
-import { computed } from 'vue'
 import { applyModule } from './promptModules/applyModule'
 import { builtinModules } from './promptModules/builtins'
 import { hasToken } from './promptModules/text'
-import type { PromptMediaScope, PromptModule } from './promptModules/types'
+import type { PromptModule } from './promptModules/types'
 
 export interface PanelGroup {
   key: string
   modules: PromptModule[]
 }
 
-export function panelGroups(
-  modules: PromptModule[],
-  activeScope?: 'image' | 'video',
-): PanelGroup[] {
+export function panelGroups(modules: PromptModule[]): PanelGroup[] {
   const order: string[] = []
   const map = new Map<string, PromptModule[]>()
   for (const m of modules) {
     if (!m.surfaces.includes('panel')) continue
-    if (activeScope && m.mediaScope && m.mediaScope !== 'all' && m.mediaScope !== activeScope) {
-      continue
-    }
     const g = m.group ?? ''
     if (!map.has(g)) {
       map.set(g, [])
@@ -33,10 +26,8 @@ export function panelGroups(
 export function usePromptModules(
   getText: () => string,
   setText: (text: string) => void,
-  getMediaScope?: () => 'image' | 'video' | undefined,
 ) {
   const modules = builtinModules()
-  const groupsRef = computed(() => panelGroups(modules, getMediaScope?.()))
 
   function apply(m: PromptModule, params?: Record<string, string>): void {
     if (m.apply === 'insert' || m.resolveAt === 'run') return
@@ -49,11 +40,8 @@ export function usePromptModules(
 
   return {
     modules,
-    get groups() { return groupsRef.value },
-    groupsRef,
+    groups: panelGroups(modules),
     apply,
     isActive,
   }
 }
-
-export type { PromptMediaScope }

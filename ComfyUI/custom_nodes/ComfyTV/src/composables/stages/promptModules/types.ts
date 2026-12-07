@@ -21,11 +21,6 @@ export type ModuleSurface =
   | 'panel'
   | 'builder'
 
-export type PromptMediaScope =
-  | 'image'
-  | 'video'
-  | 'all'
-
 export interface ModuleParamOption {
   labelKey?: string
   label?: string
@@ -50,7 +45,6 @@ export interface PromptModule {
   apply: ApplyMode
   resolveAt: ResolveAt
   surfaces: ModuleSurface[]
-  mediaScope?: PromptMediaScope
   group?: string
   separator?: string
   params?: ModuleParam[]

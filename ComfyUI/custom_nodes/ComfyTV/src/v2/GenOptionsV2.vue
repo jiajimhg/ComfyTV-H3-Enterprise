@@ -1,5 +1,5 @@
 <template>
-  <ComfyTVPopover v-model:open="open" side="top" width="380px">
+  <ComfyTVPopover v-model:open="open" side="top" width="368px">
     <template #trigger>
       <button type="button" class="v2-genopt__chip" :aria-expanded="open" @pointerdown.stop>
         <span v-if="ratio" class="v2-genopt__icon"><span :style="ratioBoxStyle(ratio)" /></span>
@@ -25,11 +25,7 @@
         <div class="v2-genopt__grid">
           <button
             v-for="r in ratioOptions" :key="r" type="button"
-            :class="[
-              'v2-genopt__cell',
-              String(r).toLowerCase() === 'auto' && 'v2-genopt__cell--auto',
-              r === ratio && 'v2-genopt__opt--on',
-            ]"
+            :class="['v2-genopt__cell', String(r).toLowerCase() === 'auto' && 'v2-genopt__cell--auto', r === ratio && 'v2-genopt__opt--on']"
             @click="pick('aspect_ratio', r)"
           >
             <span class="v2-genopt__icon v2-genopt__icon--cell"><span :style="ratioBoxStyle(r)" /></span>
@@ -79,11 +75,11 @@ const chipLabel = computed(() => [
 ].filter(Boolean).join(' · '))
 
 function ratioDisplay(r: string): string {
-  return String(r).toLowerCase() === 'auto' ? t('v2.genopt.autoRatio') : r
+  return String(r).toLowerCase() === 'auto' ? '自适应' : r
 }
 
 function ratioCellLabel(r: string): string {
-  return String(r).toLowerCase() === 'auto' ? `${t('v2.genopt.autoRatio')}（跟随参考图 / 默认 16:9）` : r
+  return String(r).toLowerCase() === 'auto' ? '自适应（跟随参考图 / 默认 16:9）' : r
 }
 
 function ratioBoxStyle(r: string): Record<string, string> {
@@ -135,30 +131,30 @@ function pick(name: string, value: string) {
 }
 .v2-genopt__icon--cell { width: 16px; height: 16px; margin: 0 auto; }
 .v2-genopt__pop {
-  padding: 14px;
-  border-radius: 10px;
+  padding: 12px;
+  border-radius: 8px;
   background: var(--v2-slab-bg, #1c1c22);
   border: 1px solid var(--v2-slab-border, #2c2c34);
   color: var(--v2-text-mid, #b9b9c0);
-  font: 500 calc(12.5px * var(--ctv-font-scale, 1.2))/1.25 system-ui, sans-serif;
+  font: 500 11px/1.2 system-ui, sans-serif;
 }
 .v2-genopt__title {
   margin: 10px 0 6px;
   color: var(--v2-text-muted, #808088);
-  font-size: calc(12px * var(--ctv-font-scale, 1.2));
+  font-size: 11px;
 }
 .v2-genopt__title:first-child { margin-top: 0; }
 .v2-genopt__row { display: flex; flex-wrap: wrap; gap: 6px; }
 .v2-genopt__opt {
   flex: 1 0 auto;
-  min-width: 52px;
-  height: calc(30px * var(--ctv-font-scale, 1.2));
-  padding: 0 11px;
+  min-width: 48px;
+  height: 30px;
+  padding: 0 10px;
   border: 1px solid var(--v2-chip-border, #34343c);
   border-radius: 9px;
   background: transparent;
   color: var(--v2-text-mid, #b9b9c0);
-  font: 500 calc(12.5px * var(--ctv-font-scale, 1.2))/1 system-ui, sans-serif;
+  font: 500 11px/1 system-ui, sans-serif;
   cursor: pointer;
 }
 .v2-genopt__opt:hover, .v2-genopt__cell:hover { background: var(--v2-hover-bg, rgba(255,255,255,.06)); }
@@ -174,13 +170,12 @@ function pick(name: string, value: string) {
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  padding: 9px 2px 7px;
+  padding: 8px 0 6px;
   border: 1px solid var(--v2-chip-border, #34343c);
   border-radius: 9px;
   background: transparent;
   color: var(--v2-text-mid, #b9b9c0);
-  font: 500 calc(12px * var(--ctv-font-scale, 1.2))/1 system-ui, sans-serif;
-  white-space: nowrap;
+  font: 500 11px/1 system-ui, sans-serif;
   cursor: pointer;
 }
 .v2-genopt__cell--auto {

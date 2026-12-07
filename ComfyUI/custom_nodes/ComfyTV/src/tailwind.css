@@ -14,61 +14,39 @@
 @source './main.ts';
 @source '../packages/pentrado/src';
 
-:root {
-  --ctv-font-scale: 1.2;
-}
-
-/* Light-mode host bridge for ComfyUI Frontend >= 1.50 where legacy --interface-menu-surface was removed */
-html[style*="color-scheme: light"],
-:root:has(body.litegraph):not(.dark-theme)[style*="light"] {
-  --interface-menu-surface: #ffffff;
-  --interface-panel-surface: #f6f7fa;
-  --modal-card-background: #ffffff;
-  --interface-menu-stroke: rgba(15, 23, 42, 0.12);
-  --interface-menu-component-surface-hovered: rgba(15, 23, 42, 0.06);
-  --interface-menu-component-surface-selected: rgba(109, 74, 232, 0.14);
-  --node-component-border: rgba(15, 23, 42, 0.22);
-  --border-default: rgba(15, 23, 42, 0.16);
-  --border-subtle: rgba(15, 23, 42, 0.10);
-  --muted-foreground: #52525b;
-  --muted-background: #eceef3;
-  --secondary-background: #f1f3f7;
-  --secondary-background-hover: #e4e7ee;
-  --secondary-background-selected: rgba(109, 74, 232, 0.16);
-}
-
 @theme inline {
-  --color-base-foreground: var(--base-foreground, var(--foreground, #e0e0e0));
-  --color-base-background: var(--base-background, var(--background, #1e1e1e));
+  --color-base-foreground: var(--base-foreground, #e0e0e0);
+  --color-base-background: var(--base-background, #1e1e1e);
   --color-muted-foreground: var(--muted-foreground, #888888);
-  --color-muted-background: var(--muted-background, var(--muted, #2a2a2a));
+  --color-muted-background: var(--muted-background, #2a2a2a);
   --color-accent-background: var(--accent-background, #4ea8ff);
-  --color-primary-background: var(--primary-background, var(--primary, rgba(78,168,255,0.85)));
-  --color-primary-background-hover: var(--primary-background-hover, rgba(78,168,255,0.95));
-  --color-secondary-background: var(--secondary-background, var(--secondary, rgba(255,255,255,0.06)));
-  --color-secondary-background-hover: var(--secondary-background-hover, var(--accent, rgba(255,255,255,0.10)));
+  --color-primary-background: var(--primary-background, rgba(78,168,255,0.6));
+  --color-primary-background-hover: var(--primary-background-hover, rgba(78,168,255,0.75));
+  --color-secondary-background: var(--secondary-background, rgba(255,255,255,0.06));
+  --color-secondary-background-hover: var(--secondary-background-hover, rgba(255,255,255,0.10));
   --color-secondary-background-selected: var(--secondary-background-selected, rgba(78,168,255,0.20));
+  /* Not a runtime var in the shipped frontend (1.45.x) — fall back. */
   --color-secondary-foreground: var(--secondary-foreground, var(--base-foreground, #e0e0e0));
   --color-destructive-background: var(--destructive-background, #c0392b);
   --color-destructive-background-hover: var(--destructive-background-hover, #d44637);
   --color-warning-background: var(--warning-background, #d39e00);
   --color-warning-background-hover: var(--warning-background-hover, #e0ad1a);
   --color-success-background: var(--success-background, #2e9e4f);
-  --color-border-default: var(--border-default, var(--border, rgba(255,255,255,0.15)));
-  --color-border-subtle: var(--border-subtle, var(--border, rgba(255,255,255,0.08)));
-  --color-interface-menu-surface: var(--interface-menu-surface, var(--card, var(--base-background, #232323)));
-  --color-interface-menu-stroke: var(--interface-menu-stroke, var(--border-default, rgba(255,255,255,0.10)));
-  --color-interface-panel-surface: var(--interface-panel-surface, var(--base-background, #1e1e1e));
-  --color-interface-menu-component-surface-hovered: var(--interface-menu-component-surface-hovered, var(--secondary-background-hover, rgba(255,255,255,0.08)));
+  --color-border-default: var(--border-default, rgba(255,255,255,0.15));
+  --color-border-subtle: var(--border-subtle, rgba(255,255,255,0.08));
+  --color-interface-menu-surface: var(--interface-menu-surface, #232323);
+  --color-interface-menu-stroke: var(--interface-menu-stroke, rgba(255,255,255,0.10));
+  --color-interface-panel-surface: var(--interface-panel-surface, #1e1e1e);
+  --color-interface-menu-component-surface-hovered: var(--interface-menu-component-surface-hovered, rgba(255,255,255,0.08));
   --color-interface-menu-component-surface-selected: var(--interface-menu-component-surface-selected, rgba(78,168,255,0.18));
-  --color-node-component-border: var(--node-component-border, var(--border-default, rgba(255,255,255,0.20)));
-  --color-modal-card-background: var(--modal-card-background, var(--card, var(--base-background, #232323)));
+  --color-node-component-border: var(--node-component-border, rgba(255,255,255,0.20));
+  --color-modal-card-background: var(--modal-card-background, #232323);
 }
 
 /* Tokens the vendored Comfy Agent panel (src/agent) reads from the host theme. */
 @theme inline {
-  --color-component-node-border: var(--component-node-border, var(--border-default, rgba(255, 255, 255, 0.15)));
-  --color-node-component-surface: var(--node-component-surface, var(--card, #262626));
+  --color-component-node-border: var(--component-node-border, rgba(255, 255, 255, 0.15));
+  --color-node-component-surface: var(--node-component-surface, #262626);
   --color-node-component-surface-highlight: var(--node-component-surface-highlight, #4ea8ff);
   --color-node-component-surface-selected: var(--component-surface-selected, #494a50);
   --color-node-component-tooltip: var(--node-component-tooltip, #fafafa);
@@ -117,24 +95,16 @@ html[style*="color-scheme: light"],
   --color-transparency-white-t20: rgb(255 255 255 / 0.2);
   --color-alpha-smoke-500-20: #c5c5c533;
   --color-interface-menu-keybind-surface-default: var(--color-interface-menu-keybind-surface-default, #3a3a3a);
-  --shadow-interface: var(--interface-panel-box-shadow, 0 2px 8px rgb(0 0 0 / 0.2));
-
-  /* Eye-friendly scalable typography tokens */
-  --text-3xs: calc(11.5px * var(--ctv-font-scale, 1.2));
-  --text-3xs--line-height: 1.4;
-  --text-2xs: calc(12.5px * var(--ctv-font-scale, 1.2));
-  --text-2xs--line-height: 1.45;
-  --text-xxs: calc(12.5px * var(--ctv-font-scale, 1.2));
-  --text-xxs--line-height: 1.45;
-  --text-xs: calc(13.5px * var(--ctv-font-scale, 1.2));
-  --text-xs--line-height: 1.5;
-  --text-sm: calc(15px * var(--ctv-font-scale, 1.2));
-  --text-sm--line-height: 1.5;
-  --text-base: calc(16px * var(--ctv-font-scale, 1.2));
-  --text-base--line-height: 1.55;
+  --shadow-interface: var(--interface-panel-box-shadow, 0 2px 8px rgb(0 0 0 / 0.3));
 }
 
 @theme {
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: calc(1 / 0.625);
+  --text-xxs: 0.625rem;
+  --text-xxs--line-height: calc(1 / 0.625);
+  --text-3xs: 0.5625rem;
+  --text-3xs--line-height: calc(1 / 0.5625);
   --z-index-1700: 1700;
   --animate-agent-collapsible-down: agent-collapsible-down 200ms ease-out;
   --animate-agent-collapsible-up: agent-collapsible-up 200ms ease-out;

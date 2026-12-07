@@ -28,17 +28,11 @@ describe('panelGroups', () => {
     expect(panelGroups(mods)[0].modules.map(m => m.id)).toEqual(['a'])
   })
 
-  it('strictly separates image vs video modules by activeScope', () => {
-    const imgGroups = panelGroups(BUILTIN_MODULES, 'image')
-    const vidGroups = panelGroups(BUILTIN_MODULES, 'video')
-    expect(imgGroups[0].key).toBe('promptHelper.imageTemplates')
-    expect(vidGroups[0].key).toBe('promptHelper.videoTemplates')
-    for (const g of imgGroups) {
-      for (const m of g.modules) expect(m.mediaScope).not.toBe('video')
-    }
-    for (const g of vidGroups) {
-      for (const m of g.modules) expect(m.mediaScope).not.toBe('image')
-    }
+  it('lays out the built-in catalog as templates → quick → enhance', () => {
+    const groups = panelGroups(BUILTIN_MODULES)
+    expect(groups[0].key).toBe('promptHelper.templates')
+    expect(groups[1].key).toBe('promptHelper.quickStart')
+    expect(groups[2].key).toBe('promptHelper.category.quality')
   })
 })
 

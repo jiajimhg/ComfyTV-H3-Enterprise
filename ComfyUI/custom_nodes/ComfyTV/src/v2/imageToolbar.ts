@@ -3,9 +3,6 @@ import { app } from '@/lib/comfyApp'
 import { I, el } from '@/v2/shellCommon'
 import type { StageKind, StageState } from '@/stores/stageStore'
 
-const ICON_TO_VIDEO = I(`<rect x="3" y="5" width="13" height="14" rx="2.5"/><path d="M16 10l5-3v10l-5-3z"/><path d="M8.5 9.5l4 2.5-4 2.5z" fill="currentColor" stroke="none"/>`)
-const ICON_TAIL_FRAME = I(`<path d="M4 7v10l7-5z"/><path d="M12 7v10l7-5z"/><path d="M20 6v12"/>`)
-const ICON_CHAR_SHEET = I(`<circle cx="9" cy="8" r="3"/><path d="M4 19c0-2.8 2.2-5 5-5s5 2.2 5 5"/><rect x="15.5" y="5.5" width="5" height="6" rx="1"/><rect x="15.5" y="13.5" width="5" height="5.5" rx="1"/>`)
 const ICON_HD = I(`<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M7 9v6M7 12h3.4M10.4 9v6M14 9v6h1.8a3 3 0 000-6z"/>`)
 const ICON_EXPAND = I(`<path d="M9 4H5.5A1.5 1.5 0 004 5.5V9M15 4h3.5A1.5 1.5 0 0120 5.5V9M9 20H5.5A1.5 1.5 0 014 18.5V15M15 20h3.5a1.5 1.5 0 001.5-1.5V15"/><rect x="9" y="9" width="6" height="6" rx="1"/>`)
 const ICON_ANGLES = I(`<path d="M12 3a9 9 0 109 9"/><path d="M21 3l-4.5.5L21 8z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="3.4"/>`)
@@ -46,11 +43,7 @@ export function downloadUrl(url: string) {
 
 export function buildToolbar(dispatch: (actionId: string) => void) {
   const bar = el('div', 'v2-toolbar')
-  const items: Array<[string, string, string, boolean?] | null> = [
-    [ICON_TO_VIDEO, t('v2.toolbar.toVideo'), 'quick:to-video', true],
-    [ICON_TAIL_FRAME, t('v2.toolbar.tailFrame'), 'quick:tail-frame', true],
-    [ICON_CHAR_SHEET, t('v2.toolbar.charSheet'), 'quick:char-sheet', true],
-    null,
+  const items: Array<[string, string, string] | null> = [
     [ICON_HD, t('v2.toolbar.hd'), 'edit:hd'],
     [ICON_EXPAND, t('v2.toolbar.expand'), 'edit:outpaint'],
     [ICON_ANGLES, t('v2.toolbar.angles'), 'multiangle'],
@@ -65,9 +58,6 @@ export function buildToolbar(dispatch: (actionId: string) => void) {
     [ICON_DOWNLOAD, '', 'download'],
   ]
   const titleKeyOf: Record<string, string> = {
-    'quick:to-video': 'v2.toolbar.toVideoTip',
-    'quick:tail-frame': 'v2.toolbar.tailFrameTip',
-    'quick:char-sheet': 'v2.toolbar.charSheetTip',
     'edit:grid': 'v2.toolbar.grid',
     'panorama': 'v2.toolbar.panorama',
     'edit:crop': 'v2.toolbar.crop',
@@ -78,14 +68,10 @@ export function buildToolbar(dispatch: (actionId: string) => void) {
       bar.appendChild(el('div', 'v2-toolbar__sep'))
       continue
     }
-    const [icon, text, actionId, isAccent] = item
-    const cls = [
-      'v2-toolbar__btn',
-      !text && 'v2-toolbar__btn--icononly',
-      isAccent && 'v2-toolbar__btn--accent',
-    ].filter(Boolean).join(' ')
-    const btn = el('div', cls, text ? `${icon}<span>${text}</span>` : icon)
-    if (titleKeyOf[actionId]) btn.title = t(titleKeyOf[actionId])
+    const [icon, text, actionId] = item
+    const btn = el('div', text ? 'v2-toolbar__btn' : 'v2-toolbar__btn v2-toolbar__btn--icononly',
+      text ? `${icon}<span>${text}</span>` : icon)
+    if (!text && titleKeyOf[actionId]) btn.title = t(titleKeyOf[actionId])
     btn.addEventListener('pointerdown', (e) => e.stopPropagation())
     btn.addEventListener('click', (e) => {
       e.stopPropagation()

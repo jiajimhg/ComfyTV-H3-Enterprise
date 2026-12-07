@@ -27,7 +27,6 @@ import { useProjectStore } from '@/stores/projectStore'
 import { useEntryStore } from '@/stores/entryStore'
 import { useDialogStore } from '@/stores/dialogStore'
 import EntryManagerPanel from '@/components/dialog/EntryManagerPanel.vue'
-import DirectorBreakdownPanel from '@/components/dialog/DirectorBreakdownPanel.vue'
 import { useExecutionStore } from '@/stores/executionStore'
 import { useSelectionStore } from '@/stores/selectionStore'
 import { installAssetCanvasDrop } from '@/composables/sidebar/assetCanvasDrop'
@@ -227,32 +226,18 @@ const extension: ComfyExtension = {
 
   topbarBadges: [execTopbarBadge, collabTopbarBadge],
 
-  actionBarButtons: [
-    {
-      icon: 'icon-[lucide--clapperboard]',
-      label: i18n.global.t('directorStudio.fabLabel'),
-      tooltip: i18n.global.t('directorStudio.fabTooltip'),
-      onClick: () => {
-        useDialogStore().show({
-          title: i18n.global.t('directorStudio.modalTitle'),
-          component: DirectorBreakdownPanel,
-          width: '860px',
-        })
-      },
+  actionBarButtons: [{
+    icon: 'icon-[lucide--at-sign]',
+    label: 'ComfyTV',
+    tooltip: i18n.global.t('menu.entriesButtonTooltip'),
+    onClick: () => {
+      useDialogStore().show({
+        title: i18n.global.t('menu.entriesTitle'),
+        component: EntryManagerPanel,
+        width: '900px',
+      })
     },
-    {
-      icon: 'icon-[lucide--at-sign]',
-      label: 'ComfyTV',
-      tooltip: i18n.global.t('menu.entriesButtonTooltip'),
-      onClick: () => {
-        useDialogStore().show({
-          title: i18n.global.t('menu.entriesTitle'),
-          component: EntryManagerPanel,
-          width: '900px',
-        })
-      },
-    },
-  ],
+  }],
 
   commands: [
     {

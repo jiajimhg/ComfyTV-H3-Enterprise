@@ -4,24 +4,23 @@ import { CAMERA_BUILDER } from './builders'
 import type { PromptModule } from './types'
 
 export const QUICK_GROUP = 'promptHelper.quickStart'
-export const IMAGE_QUICK_GROUP = QUICK_GROUP
-export const TEMPLATE_GROUP = 'promptHelper.imageTemplates'
-export const IMAGE_TEMPLATE_GROUP = 'promptHelper.imageTemplates'
-export const VIDEO_TEMPLATE_GROUP = 'promptHelper.videoTemplates'
+export const TEMPLATE_GROUP = 'promptHelper.templates'
+
+function tagSlug(tag: string): string {
+  return tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+}
 
 function quickModules(): PromptModule[] {
   return QUICK_PROMPTS.map((q, i): PromptModule => ({
-    id: `quick:${q.id || i}`,
+    id: `quick:${q.labelKey.split('.').pop() ?? i}`,
     source: 'builtin',
     kind: 'tag',
     labelKey: q.labelKey,
-    label: q.label,
     body: q.prompt,
     apply: 'toggle',
     resolveAt: 'edit',
     surfaces: ['panel'],
-    mediaScope: q.mediaScope,
-    group: IMAGE_QUICK_GROUP,
+    group: QUICK_GROUP,
     order: i,
   }))
 }
@@ -30,9 +29,9 @@ function enhanceModules(): PromptModule[] {
   const out: PromptModule[] = []
   let order = 0
   for (const cat of ENHANCE_TAGS) {
-    cat.tags.forEach((tag, idx) => {
+    for (const tag of cat.tags) {
       out.push({
-        id: `tag:${cat.categoryKey.split('.').pop()}-${idx}`,
+        id: `tag:${tagSlug(tag)}`,
         source: 'builtin',
         kind: 'tag',
         label: tag,
@@ -40,11 +39,10 @@ function enhanceModules(): PromptModule[] {
         apply: 'toggle',
         resolveAt: 'edit',
         surfaces: ['panel'],
-        mediaScope: cat.mediaScope,
         group: cat.categoryKey,
         order: order++,
       })
-    })
+    }
   }
   return out
 }
@@ -57,13 +55,11 @@ function templateModules(): PromptModule[] {
       source: 'builtin',
       kind: 'template',
       labelKey: t.labelKey,
-      label: t.label,
       body: t.template,
       apply: hasSubject ? 'wrap' : 'append',
       resolveAt: 'edit',
       surfaces: ['panel'],
-      mediaScope: t.mediaScope,
-      group: t.mediaScope === 'video' ? VIDEO_TEMPLATE_GROUP : IMAGE_TEMPLATE_GROUP,
+      group: TEMPLATE_GROUP,
       separator: hasSubject ? undefined : '\n\n',
       order: i,
     }

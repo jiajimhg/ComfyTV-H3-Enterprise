@@ -141,16 +141,13 @@ function onPickFiles(e: Event) {
 .v2-al__preview {
   position: relative;
   flex: 1;
-  min-height: 160px;
+  min-height: 170px;
   border-radius: 12px;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-}
-.v2-al__preview[data-has-media="1"] {
-  min-height: 92px;
 }
 .v2-al__img {
   position: absolute;

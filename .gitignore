@@ -10,7 +10,10 @@
 !setup_tts_suite.py
 !双击安装或修复TTS配音套件.bat
 !双击更新ComfyTV原作者版本.bat
+!双击应用ComfyTV补丁开关.bat
 !双击升级ComfyUI本体.bat
+!comfytv_patches/
+!comfytv_patches/**
 !README.md
 !使用说明_必读.md
 !google_enterprise_config.example.json
@@ -29,9 +32,11 @@ ComfyUI/user/*
 !ComfyUI/user/default/
 ComfyUI/user/default/*
 
-# 3. 放行两个核心自定义节点插件与预置原生工作流模板
+# 3. 放行核心自定义节点插件与预置原生工作流模板
 !ComfyUI/custom_nodes/ComfyUI-Google-Enterprise/
 !ComfyUI/custom_nodes/ComfyUI-Google-Enterprise/**
+!ComfyUI/custom_nodes/ComfyUI-Director-Studio/
+!ComfyUI/custom_nodes/ComfyUI-Director-Studio/**
 !ComfyUI/custom_nodes/ComfyTV/
 !ComfyUI/custom_nodes/ComfyTV/**
 !ComfyUI/user/default/workflows/

@@ -188,7 +188,7 @@ function makePlainLoader(cfg: PlainLoaderCfg) {
     card.append(preview, footer)
 
     node.addDOMWidget('v2_shell', 'v2', card, {
-      getMinHeight: () => 140,
+      getMinHeight: () => 300,
       hideOnZoom: false,
       serialize: false,
     })
@@ -312,7 +312,7 @@ function attachAssetLoader(node: ComfyNode, kind: StageKind, variant: StageVaria
   card.appendChild(embedAnchor)
 
   node.addDOMWidget('v2_shell', 'v2', card, {
-    getMinHeight: () => 140,
+    getMinHeight: () => 300,
     hideOnZoom: false,
     serialize: false,
   })
@@ -351,10 +351,7 @@ function attachAssetLoader(node: ComfyNode, kind: StageKind, variant: StageVaria
 
   const adaptiveVisual = mediaKind === 'image' || mediaKind === 'video'
   bindShellChrome(node, {
-    scope,
-    card,
-    socketAnchor: embedAnchor,
-    state: stageState,
+    scope, card, socketAnchor: embedAnchor, state: stageState,
     skipMeta: true,
     media: adaptiveVisual ? { source: 'batch' } : undefined,
     manageHeight: adaptiveVisual ? { min: 92 } : undefined,

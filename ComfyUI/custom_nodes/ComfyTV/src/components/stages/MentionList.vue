@@ -1,7 +1,7 @@
 <template>
-  <div @wheel.stop class="ctv-scroll-thin ctv:min-w-72 ctv:max-w-lg ctv:max-h-72 ctv:overflow-y-auto ctv:rounded-lg ctv:text-xs
+  <div @wheel.stop class="ctv-scroll-thin ctv:min-w-64 ctv:max-w-md ctv:max-h-60 ctv:overflow-y-auto ctv:rounded ctv:text-xs
               ctv:bg-interface-menu-surface ctv:text-base-foreground
-              ctv:border ctv:border-border-default ctv:shadow-lg">
+              ctv:border ctv:border-border-default ctv:shadow-md">
     <template v-if="!creating">
       <div v-if="imageItems.length"
            class="ctv:py-1 ctv:px-2 ctv:text-3xs ctv:uppercase ctv:tracking-wide ctv:text-muted-foreground">
@@ -20,7 +20,7 @@
         @click="selectItem(i)"
       >
         <span
-          class="ctv:shrink-0 ctv:size-6 ctv:rounded-sm ctv:overflow-hidden ctv:bg-secondary-background ctv:border ctv:flex ctv:items-center ctv:justify-center"
+          class="ctv:shrink-0 ctv:size-6 ctv:rounded-sm ctv:overflow-hidden ctv:bg-black/30 ctv:border ctv:flex ctv:items-center ctv:justify-center"
           :style="{ borderColor: item.color }"
         >
           <ThumbImg v-if="item.url" :src="item.url" :thumb-max="THUMB_TILE" class="ctv:block ctv:size-full ctv:object-cover" draggable="false" />
@@ -176,7 +176,7 @@ const ACTION_BTN_BASE = 'ctv:relative ctv:inline-flex ctv:items-center ctv:justi
   + ' ctv:disabled:pointer-events-none ctv:disabled:opacity-50'
 const ACTION_BTN_VARIANTS = {
   default: ' ctv:bg-secondary-background ctv:text-secondary-foreground ctv:hover:bg-secondary-background-hover',
-  save:    ' ctv:bg-primary-background ctv:text-white ctv:hover:bg-primary-background-hover',
+  save:    ' ctv:bg-primary-background ctv:text-base-foreground ctv:hover:bg-primary-background-hover',
 } as const
 function actionBtn(variant: keyof typeof ACTION_BTN_VARIANTS = 'default') {
   return ACTION_BTN_BASE + ACTION_BTN_VARIANTS[variant]

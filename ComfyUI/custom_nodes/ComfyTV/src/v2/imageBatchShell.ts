@@ -7,6 +7,7 @@ import { useStageNode } from '@/composables/stages/useStageNode'
 import { t } from '@/i18n'
 import { attachOutputToolbar } from '@/v2/outputToolbar'
 import { app, type ComfyNode } from '@/lib/comfyApp'
+import { renderImageAccumulatingStrip } from '@/v2/_patch_append_pool'
 import { V2_SHELLS } from '@/v2/registry'
 import { createIslandGroup } from '@/v2/islands'
 import CustomParamsV2 from '@/v2/CustomParamsV2.vue'
@@ -134,26 +135,15 @@ function makeImageBatchShell(shellCfg: ImageBatchShellConfig = {}) {
   }
 
   node.addDOMWidget('v2_shell', 'v2', card, {
-    getMinHeight: () => 180,
+    getMinHeight: () => 470,
     hideOnZoom: false,
     serialize: false,
   })
 
-  ensureMinSize(node, 360, 540)
+  ensureMinSize(node, 340, 500)
 
-  const isValid = (a: unknown, b: unknown): boolean => {
-    const fn = (window as any).LiteGraph?.isValidConnection
-    if (typeof fn === 'function') return !!fn(a, b)
-    if (!a || !b || a === '*' || b === '*') return true
-    const as = String(a).toLowerCase().split(',').map((s) => s.trim())
-    const bs = String(b).toLowerCase().split(',').map((s) => s.trim())
-    return as.some((x) => bs.includes(x))
-  }
-  const typeAccepts = (slotType: unknown, wanted: string): boolean => {
-    if (!slotType) return false
-    const parts = String(slotType).toUpperCase().split(',').map((s) => s.trim())
-    return parts.includes(wanted.toUpperCase())
-  }
+  const LGGlobal = (window as any).LiteGraph
+  const isValid = (a: unknown, b: unknown) => !!LGGlobal?.isValidConnection?.(a, b)
   const prevCanConnectTo = anyNode.canConnectTo
   anyNode.canConnectTo = function (target: any, toSlot: any, fromSlot: any) {
     if (prevCanConnectTo?.call(this, target, toSlot, fromSlot)) return true
@@ -161,18 +151,13 @@ function makeImageBatchShell(shellCfg: ImageBatchShellConfig = {}) {
     return (this.outputs ?? []).some((o: any) => isValid(o.type, toSlot?.type))
   }
   const prevConnectSlots = anyNode.connectSlots
-  anyNode.connectSlots = function (fromSlot: any, targetNode: any, input: any, afterReroute: any, ...rest: unknown[]) {
+  anyNode.connectSlots = function (fromSlot: any, targetNode: any, input: any, afterReroute: any) {
     let slot = fromSlot
-    if (input) {
-      if (typeAccepts(input.type, 'COMFYTV_IMAGES') && fromSlot?.type !== 'COMFYTV_IMAGES') {
-        const batchOut = (this.outputs ?? []).find((o: any) => o?.type === 'COMFYTV_IMAGES')
-        if (batchOut) slot = batchOut
-      } else if (!isValid(fromSlot?.type, input.type)) {
-        const alt = (this.outputs ?? []).find((o: any) => isValid(o.type, input.type))
-        if (alt) slot = alt
-      }
+    if (input && !isValid(fromSlot?.type, input.type)) {
+      const alt = (this.outputs ?? []).find((o: any) => isValid(o.type, input.type))
+      if (alt) slot = alt
     }
-    return prevConnectSlots.call(this, slot, targetNode, input, afterReroute, ...rest)
+    return prevConnectSlots.call(this, slot, targetNode, input, afterReroute)
   }
 
   const refreshCount = () => {
@@ -192,66 +177,11 @@ function makeImageBatchShell(shellCfg: ImageBatchShellConfig = {}) {
   let batchList: Array<{ index: string; url: string }> = []
   let pickedIdx = 1
 
-  const isAppendEnabled = () => (anyNode.properties?.comfytv_append_results ?? true) !== false
-
   const renderStrip = () => {
-    strip.replaceChildren()
-    const grid = el('div', 'v2-strip__grid')
-    for (let i = 0; i < batchList.length; i++) {
-      const cell = el('button', 'v2-strip__cell') as HTMLButtonElement
-      if (i + 1 === pickedIdx) cell.dataset.current = '1'
-      const im = document.createElement('img')
-      im.src = (app as any).api.apiURL(batchList[i].url.replace(/^\/api/, ''))
-      im.loading = 'lazy'
-      cell.appendChild(im)
-      if (isAccumulatingStage) {
-        const xBtn = el('span', 'v2-strip__x', '×')
-        xBtn.title = t('stage.pool.removeFromPicker')
-        xBtn.addEventListener('pointerdown', (e) => e.stopPropagation())
-        xBtn.addEventListener('click', (e) => {
-          e.stopPropagation()
-          const targetUrl = batchList[i]?.url ?? ''
-          onAction('remove-pool-item', { index: String(i + 1), imageUrl: targetUrl })
-          if (batchList.length <= 1) strip.dataset.open = ''
-        })
-        cell.appendChild(xBtn)
-      }
-      cell.addEventListener('pointerdown', (e) => e.stopPropagation())
-      cell.addEventListener('click', (e) => {
-        e.stopPropagation()
-        applyPick(i + 1)
-        strip.dataset.open = ''
-      })
-      grid.appendChild(cell)
-    }
-    strip.appendChild(grid)
-
-    if (isAccumulatingStage && batchList.length >= 1) {
-      const bar = el('div', 'v2-strip__bar')
-      const appendOn = isAppendEnabled()
-      const modeBtn = el('button', 'v2-strip__btn', appendOn ? '追加攒图' : '单轮覆盖') as HTMLButtonElement
-      modeBtn.dataset.active = appendOn ? '1' : ''
-      modeBtn.title = appendOn ? '当前：每次点生成自动追加保留旧图（点击切换为覆盖）' : '当前：每次点生成替换旧图（点击切换为追加攒图）'
-      modeBtn.addEventListener('pointerdown', (e) => e.stopPropagation())
-      modeBtn.addEventListener('click', (e) => {
-        e.stopPropagation()
-        const props = (anyNode.properties ??= {})
-        props.comfytv_append_results = !isAppendEnabled()
-        renderStrip()
-      })
-
-      const clearBtn = el('button', 'v2-strip__btn v2-strip__btn--danger', t('v2.clear')) as HTMLButtonElement
-      clearBtn.title = t('stage.pool.clearHint')
-      clearBtn.addEventListener('pointerdown', (e) => e.stopPropagation())
-      clearBtn.addEventListener('click', (e) => {
-        e.stopPropagation()
-        strip.dataset.open = ''
-        onAction('clear-pool')
-      })
-
-      bar.append(modeBtn, clearBtn)
-      strip.appendChild(bar)
-    }
+    renderImageAccumulatingStrip({
+      node, strip, batchList, pickedIdx, isAccumulatingStage,
+      applyPick, onAction, rerender: renderStrip,
+    })
   }
 
   const refreshBatchUi = () => {

@@ -33,36 +33,13 @@
   --p-focus-ring-offset: 1px;
 }
 
-html[style*="color-scheme: light"] .comfytv-root,
-html[style*="color-scheme: light"] .comfytv-dialog {
-  --p-primary-color: #6d4ae8;
-  --p-primary-contrast-color: #ffffff;
-  --p-primary-hover-color: #5b3fc4;
-  --p-primary-active-color: #4c32ab;
-
-  --p-surface-0:  #ffffff;
-  --p-surface-50: #f7f8fa;
-  --p-surface-100: #eff1f5;
-  --p-surface-200: #e2e5ec;
-  --p-surface-300: #cfd4df;
-  --p-surface-400: #9ea6b5;
-  --p-surface-500: #6e7787;
-  --p-surface-600: #525967;
-  --p-surface-700: #373d48;
-  --p-surface-800: #1f2328;
-  --p-surface-900: #111317;
-  --p-surface-950: #090a0d;
-
-  --p-mask-background: rgba(15, 23, 42, 0.35);
-}
-
 .comfytv-root {
-  font-size: calc(13px * var(--ctv-font-scale, 1.2));
+  font-size: 12px;
   color: var(--p-text-color);
 }
 
 .comfytv-root .p-datatable {
-  font-size: calc(13px * var(--ctv-font-scale, 1.2));
+  font-size: 12px;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -84,12 +61,12 @@ html[style*="color-scheme: light"] .comfytv-dialog {
   background: var(--p-surface-100);
   color: var(--p-text-color);
   border-bottom: 1px solid var(--p-content-border-color);
-  padding: 7px 10px;
+  padding: 6px 8px;
   font-weight: 600;
   text-align: left;
 }
 .comfytv-root .p-datatable-tbody > tr > td {
-  padding: 7px 10px;
+  padding: 6px 8px;
   border-bottom: 1px solid var(--p-content-border-color);
   vertical-align: top;
 }
@@ -112,8 +89,8 @@ html[style*="color-scheme: light"] .comfytv-dialog {
   align-items: center;
   background: var(--p-surface-100);
   border: 1px solid var(--p-content-border-color);
-  border-radius: 4px;
-  min-height: 28px;
+  border-radius: 3px;
+  min-height: 22px;
   cursor: pointer;
   position: relative;
 }
@@ -124,8 +101,8 @@ html[style*="color-scheme: light"] .comfytv-dialog {
   border-color: var(--p-primary-color);
 }
 .comfytv-root .p-select-label {
-  padding: 3px 9px;
-  font-size: calc(12.5px * var(--ctv-font-scale, 1.2));
+  padding: 2px 8px;
+  font-size: 11px;
   color: var(--p-text-color);
   flex: 1;
   user-select: none;
@@ -139,15 +116,15 @@ html[style*="color-scheme: light"] .comfytv-dialog {
 .comfytv-root .p-selectbutton {
   display: inline-flex;
   border: 1px solid var(--p-content-border-color);
-  border-radius: 4px;
+  border-radius: 3px;
   overflow: hidden;
 }
 .comfytv-root .p-togglebutton {
   background: var(--p-surface-100);
   color: var(--p-text-muted-color);
   border: none;
-  padding: 4px 12px;
-  font-size: calc(12.5px * var(--ctv-font-scale, 1.2));
+  padding: 2px 10px;
+  font-size: 11px;
   cursor: pointer;
 }
 .comfytv-root .p-togglebutton:hover {
@@ -166,18 +143,18 @@ html[style*="color-scheme: light"] .comfytv-dialog {
   border: 1px solid var(--p-primary-color);
   color: var(--p-text-color);
   font: inherit;
-  padding: 5px 8px;
-  border-radius: 4px;
+  padding: 4px 6px;
+  border-radius: 3px;
   width: 100%;
   box-sizing: border-box;
   outline: none;
 }
 .comfytv-root .cell-textarea {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: calc(12.5px * var(--ctv-font-scale, 1.2));
-  line-height: 1.5;
+  font-size: 11px;
+  line-height: 1.4;
   resize: vertical;
-  min-height: 36px;
+  min-height: 32px;
 }
 .comfytv-root .cell-select { width: 100%; }
 
@@ -190,22 +167,22 @@ html[style*="color-scheme: light"] .comfytv-dialog {
 .comfytv-dialog.p-dialog {
   background: var(--p-surface-0);
   border: 1px solid var(--p-content-border-color);
-  border-radius: 10px;
+  border-radius: 8px;
   color: var(--p-text-color);
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 24px 48px rgba(0,0,0,0.6);
 }
 .comfytv-dialog .p-dialog-header {
-  padding: 14px 18px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--p-content-border-color);
   background: var(--p-surface-50);
-  border-radius: 10px 10px 0 0;
+  border-radius: 8px 8px 0 0;
   font-weight: 600;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 .comfytv-dialog .p-dialog-title {
-  font-size: calc(15px * var(--ctv-font-scale, 1.2));
+  font-size: 14px;
 }
 .comfytv-dialog .p-dialog-content {
   padding: 16px;
@@ -217,7 +194,7 @@ html[style*="color-scheme: light"] .comfytv-dialog {
   border: none;
   color: var(--p-text-muted-color);
   cursor: pointer;
-  font-size: 20px;
+  font-size: 18px;
   padding: 2px 6px;
 }
 .comfytv-dialog .p-dialog-close-button:hover {
@@ -230,6 +207,9 @@ body > .p-overlay-mask.p-blockui-mask-document.p-overlay-mask-leave:empty {
   pointer-events: none !important;
 }
 
+/* Hover-revealed overlay actions. Tailwind gates hover:/group-hover: behind
+   @media (hover: hover), which is false on touch-primary devices (incl. many
+   Windows touchscreen laptops) — so essential controls must not rely on it. */
 .ctv-hover-reveal {
   opacity: 0;
   pointer-events: none;
@@ -249,7 +229,7 @@ body > .p-overlay-mask.p-blockui-mask-document.p-overlay-mask-leave:empty {
 
 .ctv-scroll-thin {
   scrollbar-width: thin;
-  scrollbar-color: rgba(128, 128, 140, 0.45) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
 }
 .ctv-scroll-thin::-webkit-scrollbar {
   width: 10px;
@@ -258,18 +238,18 @@ body > .p-overlay-mask.p-blockui-mask-document.p-overlay-mask-leave:empty {
   background: transparent;
 }
 .ctv-scroll-thin::-webkit-scrollbar-thumb {
-  background-color: rgba(128, 128, 140, 0.42);
+  background-color: rgba(255, 255, 255, 0.35);
   border-radius: 5px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 .ctv-scroll-thin:hover::-webkit-scrollbar-thumb {
-  background-color: rgba(128, 128, 140, 0.65);
+  background-color: rgba(255, 255, 255, 0.55);
 }
 
 :is(.comfytv-root, .comfytv-fs) :is([class*="overflow-y-auto"], [class*="overflow-auto"], [class*="overflow-y-scroll"]) {
   scrollbar-width: thin;
-  scrollbar-color: rgba(128, 128, 140, 0.45) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
 }
 :is(.comfytv-root, .comfytv-fs) :is([class*="overflow-y-auto"], [class*="overflow-auto"], [class*="overflow-y-scroll"])::-webkit-scrollbar {
   width: 10px;
@@ -278,11 +258,11 @@ body > .p-overlay-mask.p-blockui-mask-document.p-overlay-mask-leave:empty {
   background: transparent;
 }
 :is(.comfytv-root, .comfytv-fs) :is([class*="overflow-y-auto"], [class*="overflow-auto"], [class*="overflow-y-scroll"])::-webkit-scrollbar-thumb {
-  background-color: rgba(128, 128, 140, 0.42);
+  background-color: rgba(255, 255, 255, 0.35);
   border-radius: 5px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 :is(.comfytv-root, .comfytv-fs) :is([class*="overflow-y-auto"], [class*="overflow-auto"], [class*="overflow-y-scroll"]):hover::-webkit-scrollbar-thumb {
-  background-color: rgba(128, 128, 140, 0.65);
+  background-color: rgba(255, 255, 255, 0.55);
 }

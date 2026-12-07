@@ -2,7 +2,6 @@ import { IMAGE_VARIANT_PRESETS, type ImagePreset } from '@/composables/stages/im
 import { IMAGE_EDIT_PRESETS } from '@/composables/stages/imageEditPresets'
 import { VIDEO_CHANGE_PRESETS } from '@/composables/stages/videoChangePresets'
 import { AUDIO_CHANGE_PRESETS } from '@/composables/stages/audioChangePresets'
-import { syncMediaTable } from '@/composables/stages/mediaOrderSync'
 import { useStageStore, type StageKind, type ImagePickContext } from '@/stores/stageStore'
 import { useAssetStore } from '@/stores/assetStore'
 import { createAssetLoaderNode } from '@/composables/stages/assetLoaderNode'
@@ -43,18 +42,6 @@ const TARGET_GROUP_BY_KIND: Record<StageKind, 'texts' | 'images' | 'videos' | 'm
   material:       'images',
   custom:         'images',
 }
-
-export const PREFERRED_IMAGE_WORKFLOWS = [
-  'Google Enterprise · Nano Banana 2.1 生图/多图融合',
-  'Nano Banana 2.1',
-  'Nano Banana',
-]
-
-export const PREFERRED_VIDEO_I2V_WORKFLOWS = [
-  'Local Pika H3 Flex 6步 · 图生与首尾帧 (FLF2V)',
-  'FLF2V',
-  'Google Enterprise · Veo 3.1 云端生视频/首尾帧',
-]
 
 export function findFirstAutogrowSlot(node: any, groupPrefix: string): number {
   if (!node.inputs) return -1
@@ -102,51 +89,9 @@ function posRightOf(srcNode: any, dx: number = 60): [number, number] {
   ]
 }
 
-export function setWidget(node: any, name: string, value: any, fireCallback: boolean = true) {
-  const w = node?.widgets?.find((wi: any) => wi.name === name)
-  if (!w) return
-  w.value = value
-  if (fireCallback && name !== 'main_prompt') {
-    try { w.callback?.(value) } catch { }
-  }
-}
-
-export function pickPreferredWorkflow(node: any, candidates: string[]): string | null {
-  const w = node?.widgets?.find((wi: any) => wi.name === 'workflow')
-  if (!w) return null
-  const rawVals = Array.isArray(w.options?.values) ? w.options.values.map(String) : []
-  for (const cand of candidates) {
-    const exact = rawVals.find((v: string) => v === cand)
-    if (exact) {
-      setWidget(node, 'workflow', exact)
-      return exact
-    }
-    const sub = rawVals.find((v: string) => v.toLowerCase().includes(cand.toLowerCase()))
-    if (sub) {
-      setWidget(node, 'workflow', sub)
-      return sub
-    }
-  }
-  return w.value ? String(w.value) : null
-}
-
-export function applyPromptToSpawnedNode(newNode: any, prompt: string) {
-  try { syncMediaTable(newNode) } catch { }
-  setWidget(newNode, 'main_prompt', prompt, false)
-  const store = useStageStore()
-  const state = store.getStage(newNode)
-  if (state) state.mainPrompt = prompt
-}
-
-function inheritAspectRatioIfValid(srcNode: any, dstNode: any) {
-  const srcRatio = srcNode?.widgets?.find((wi: any) => wi.name === 'aspect_ratio')?.value
-  if (!srcRatio) return
-  const dstW = dstNode?.widgets?.find((wi: any) => wi.name === 'aspect_ratio')
-  if (!dstW) return
-  const vals = Array.isArray(dstW.options?.values) ? dstW.options.values.map(String) : []
-  if (vals.length === 0 || vals.includes(String(srcRatio))) {
-    setWidget(dstNode, 'aspect_ratio', String(srcRatio))
-  }
+export function setWidget(node: any, name: string, value: any) {
+  const w = node.widgets?.find((wi: any) => wi.name === name)
+  if (w) w.value = value
 }
 
 function stampLineage(srcNode: any, newNode: any) {
@@ -154,11 +99,13 @@ function stampLineage(srcNode: any, newNode: any) {
   const srcState = store.getStage(srcNode)
   const parentId = srcState?.outputId
   if (parentId != null && parentId > 0) {
-    setWidget(newNode, 'parent_output_id', parentId, false)
+    setWidget(newNode, 'parent_output_id', parentId)
   }
 }
 
 function wireAndSeed(srcNode: any, newNode: any, preset: ImagePreset, srcSlot: number = 0) {
+  const store = useStageStore()
+
   let slot = -1
   if (preset.inputSocket) {
     slot = findNamedSlot(newNode, preset.inputSocket)
@@ -174,11 +121,11 @@ function wireAndSeed(srcNode: any, newNode: any, preset: ImagePreset, srcSlot: n
 
   if (preset.widgets) {
     for (const [name, value] of Object.entries(preset.widgets)) {
-      if (name === 'main_prompt') continue
       setWidget(newNode, name, value)
     }
     if ('main_prompt' in preset.widgets) {
-      applyPromptToSpawnedNode(newNode, String(preset.widgets.main_prompt ?? ''))
+      const state = store.getStage(newNode)
+      if (state) state.mainPrompt = String(preset.widgets.main_prompt ?? '')
     }
   }
 
@@ -193,7 +140,7 @@ function spawnImagePreset(srcNode: any, preset: ImagePreset, srcSlot: number = 0
     const baseY = srcNode.pos?.[1] || 0
     const rowGap = 60
     let rowY = baseY
-    preset.multiTargetClasses.forEach((cls) => {
+    preset.multiTargetClasses.forEach((cls, i) => {
       const newNode = createNodeAt(cls, [baseX, rowY])
       if (!newNode) return
       wireAndSeed(srcNode, newNode, preset, srcSlot)
@@ -222,61 +169,6 @@ export function spawnConsumingNode(srcNode: any, targetClass: string, inputSlotN
   srcNode.connect(srcSlot, newNode, slot)
   stampLineage(srcNode, newNode)
   return newNode
-}
-
-function spawnQuickToVideo(srcNode: any, srcSlot: number = 0) {
-  const store = useStageStore()
-  const vid = createNodeAt('ComfyTV.VideoStage', posRightOf(srcNode))
-  if (!vid) return
-  const slot = findFirstAutogrowSlot(vid, 'images')
-  if (slot >= 0) srcNode.connect(srcSlot, vid, slot)
-  pickPreferredWorkflow(vid, PREFERRED_VIDEO_I2V_WORKFLOWS)
-  inheritAspectRatioIfValid(srcNode, vid)
-  setWidget(vid, 'resolution', '768P')
-  setWidget(vid, 'duration_s', 5)
-  applyPromptToSpawnedNode(
-    vid,
-    `For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\n`
-    + `integrated_multimodal_description: [Shot 1] 电影级实拍质感，严格承接首帧 <Picture 1> 的人物五官、服装与空间光影。摄像机缓慢平稳向前推近（slow push in），主体眼神微动并完成连贯自然的动作反馈，发丝与衣摆随动作惯性微微摆动，保持人物身份与服装全程一致无漂移。\n\n`
-    + `overall_soundscape: 真实自然的空间立体声环境底噪与动作同步物理拟音（Foley）。\n\n`
-    + `non_diegetic_music: N/A`,
-  )
-  stampLineage(srcNode, vid)
-  store.notifyDownstream()
-}
-
-function spawnQuickTailFrame(srcNode: any, srcSlot: number = 0) {
-  const store = useStageStore()
-  const img = createNodeAt('ComfyTV.ImageStage', posRightOf(srcNode))
-  if (!img) return
-  const slot = findFirstAutogrowSlot(img, 'images')
-  if (slot >= 0) srcNode.connect(srcSlot, img, slot)
-  pickPreferredWorkflow(img, PREFERRED_IMAGE_WORKFLOWS)
-  inheritAspectRatioIfValid(srcNode, img)
-  setWidget(img, 'resolution', '2K')
-  applyPromptToSpawnedNode(
-    img,
-    `严格保持 @image_1 中人物的面部骨相五官、发型服装、场景空间透视与主光色温方向完全不变，将画面时间自然向后推演约 5 秒后的连贯动作定格尾帧：主体顺势推进完成下一阶段动作并自然定格，ARRI 电影摄影机实拍质感，全画幅满铺构图，无上下黑边，无文字水印。`,
-  )
-  stampLineage(srcNode, img)
-  store.notifyDownstream()
-}
-
-function spawnQuickCharSheet(srcNode: any, srcSlot: number = 0) {
-  const store = useStageStore()
-  const img = createNodeAt('ComfyTV.ImageStage', posRightOf(srcNode))
-  if (!img) return
-  const slot = findFirstAutogrowSlot(img, 'images')
-  if (slot >= 0) srcNode.connect(srcSlot, img, slot)
-  pickPreferredWorkflow(img, PREFERRED_IMAGE_WORKFLOWS)
-  setWidget(img, 'aspect_ratio', '16:9')
-  setWidget(img, 'resolution', '2K')
-  applyPromptToSpawnedNode(
-    img,
-    `工业级影视角色全套设定卡（16:9 横构图）：严格提取并锁死 @image_1 中角色的面部骨相五官、发型发色与全身服装配饰特征。画面左半幅为胸部以上高清特写主图，下方整齐并排 3 个微表情小图（沉静冷峻、专注凝视、克制浅笑）；右半幅等高并排展示同一角色的全身正面、正侧面、正背面标准站姿三视图。纯白干净无杂物影棚背景，全画幅满铺无黑边，严禁出现任何文字标注、字母、水印或分割边框。`,
-  )
-  stampLineage(srcNode, img)
-  store.notifyDownstream()
 }
 
 const RELIGHT_WORKFLOW_LABEL = 'Flux2 Klein Relight'
@@ -326,45 +218,11 @@ function spawnExtendVideo(srcNode: any) {
   if (!newVideo) return
   const imageSlot = findFirstAutogrowSlot(newVideo, 'images')
   if (imageSlot >= 0) extract.connect(0, newVideo, imageSlot)
-  pickPreferredWorkflow(newVideo, PREFERRED_VIDEO_I2V_WORKFLOWS)
-  inheritAspectRatioIfValid(srcNode, newVideo)
-  setWidget(newVideo, 'resolution', '768P')
-  setWidget(newVideo, 'duration_s', 5)
-  applyPromptToSpawnedNode(
-    newVideo,
-    `For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.\n\n`
-    + `integrated_multimodal_description: [Shot 1] 无缝承接上一段镜头末帧 <Picture 1> 的画面构图、人物动态与光影方向，动作自然连贯向后延续推进，机位平稳跟随，保持人物五官与服装完全一致。\n\n`
-    + `overall_soundscape: 自然延续上一镜头的现场环境底噪与动作同步拟音（Foley）。\n\n`
-    + `non_diegetic_music: N/A`,
-  )
   stampLineage(srcNode, newVideo)
 
   store.notifyDownstream()
 }
 
-function spawnExtendImage(srcNode: any) {
-  const store = useStageStore()
-  const extract = createNodeAt('ComfyTV.VideoExtractFrameStage', posRightOf(srcNode))
-  if (!extract) return
-  const extractInSlot = findNamedSlot(extract, 'video')
-  if (extractInSlot >= 0) srcNode.connect(0, extract, extractInSlot)
-  stampLineage(srcNode, extract)
-
-  const newImg = createNodeAt('ComfyTV.ImageStage', posRightOf(extract))
-  if (!newImg) return
-  const imageSlot = findFirstAutogrowSlot(newImg, 'images')
-  if (imageSlot >= 0) extract.connect(0, newImg, imageSlot)
-  pickPreferredWorkflow(newImg, PREFERRED_IMAGE_WORKFLOWS)
-  inheritAspectRatioIfValid(srcNode, newImg)
-  setWidget(newImg, 'resolution', '2K')
-  applyPromptToSpawnedNode(
-    newImg,
-    `严格承接上一段视频末帧 @image_1 的人物外貌、服装与场景空间光影，在此基础上调整构图/推进新动作瞬间以作为下一镜起始帧：全画幅满铺构图，无上下黑边，无文字水印。`,
-  )
-  stampLineage(srcNode, newImg)
-
-  store.notifyDownstream()
-}
 
 function spawnPanoramaView(srcNode: any, mode: 'current' | 'four' | 'twelve') {
   if (mode === 'current') {
@@ -401,9 +259,6 @@ type SpawnHandler = (srcNode: any, context?: ImagePickContext) => void
 
 function makeImageActionHandlers(srcSlot: number): Record<string, SpawnHandler> {
   return {
-    'quick:to-video':   src => spawnQuickToVideo(src, srcSlot),
-    'quick:tail-frame': src => spawnQuickTailFrame(src, srcSlot),
-    'quick:char-sheet': src => spawnQuickCharSheet(src, srcSlot),
     'panorama':   src => spawnConsumingNode(src, 'ComfyTV.PanoramaStage',   'image', srcSlot),
     'multiangle': src => spawnConsumingNode(src, 'ComfyTV.MultiangleStage', 'image', srcSlot),
     'relight':    src => spawnRelightPair(src, srcSlot),
@@ -443,7 +298,6 @@ const PRODUCT_SHOT_PRESET: ImagePreset = {
 
 const videoActionHandlers: Record<string, SpawnHandler> = {
   'extend': src => spawnExtendVideo(src),
-  'extend-image': src => spawnExtendImage(src),
   ...Object.fromEntries(
     VIDEO_CHANGE_PRESETS.map(p => [
       `change:${p.id}`,
@@ -505,3 +359,4 @@ export function spawnFollowUpStage(
   srcNode.connect(0, newNode, targetSlot)
   stampLineage(srcNode, newNode)
 }
+

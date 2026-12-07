@@ -44,17 +44,13 @@ _SHORT_SIDE_BY_TIER = {
 }
 
 
-def _resolve_wh(sizing: dict, options: dict, upstream_ar: float | None = None) -> tuple[int, int]:
+def _resolve_wh(sizing: dict, options: dict) -> tuple[int, int]:
     snap = int(sizing.get("snap") or 8)
     tiers = sizing.get("short_side_by_tier") or _SHORT_SIDE_BY_TIER
     short = int(tiers.get(options.get("resolution"))
                 or sizing.get("base")
                 or next(iter(tiers.values()), 512))
-    raw_ar = str(options.get("aspect_ratio") or "").strip()
-    if not raw_ar or raw_ar.lower() == "auto":
-        ar = upstream_ar if (upstream_ar is not None and upstream_ar > 0) else (16.0 / 9.0)
-    else:
-        ar = _aspect_ratio_value(raw_ar)
+    ar = _aspect_ratio_value(options.get("aspect_ratio") or "1:1")
     if ar >= 1.0:
         h = short
         w = int(round(short * ar))
@@ -152,33 +148,12 @@ class _Resolver:
         self._length: int | None = None
         self._masked: dict[str, str] = {}
 
-    def _upstream_first_image_ar(self) -> float | None:
-        imgs = self.ctx.upstream.get("images") or []
-        if not imgs or not isinstance(imgs, list):
-            return None
-        first_url = str(imgs[0] or "").strip()
-        if not first_url.startswith("/view?"):
-            return None
-        try:
-            import folder_paths
-            from PIL import Image, ImageOps
-
-            ann = _view_url_to_annotated(first_url)
-            img_path = folder_paths.get_annotated_filepath(ann)
-            with Image.open(img_path) as im:
-                im = ImageOps.exif_transpose(im)
-                w, h = im.size
-                if w > 0 and h > 0:
-                    return float(w) / float(h)
-        except Exception:
-            return None
-        return None
-
     def _wh_cached(self) -> tuple[int, int]:
         if self._wh is None:
-            raw_ar = str(self.ctx.options.get("aspect_ratio") or "").strip()
-            up_ar = self._upstream_first_image_ar() if (not raw_ar or raw_ar.lower() == "auto") else None
-            self._wh = _resolve_wh(self.sizing, self.ctx.options, upstream_ar=up_ar)
+            from ._patch_adaptive_768p import resolve_wh_adaptive, upstream_first_image_ar
+            raw_ar = str(self.ctx.options.get('aspect_ratio') or '').strip()
+            up_ar = upstream_first_image_ar(self.ctx, _view_url_to_annotated) if (not raw_ar or raw_ar.lower() == 'auto') else None
+            self._wh = resolve_wh_adaptive(self.sizing, self.ctx.options, up_ar, _aspect_ratio_value, _SHORT_SIDE_BY_TIER)
         return self._wh
 
     def _length_cached(self) -> int:

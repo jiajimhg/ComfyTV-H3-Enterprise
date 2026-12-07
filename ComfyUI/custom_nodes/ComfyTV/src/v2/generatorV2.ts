@@ -4,10 +4,10 @@ import MainPromptInput from '@/components/stages/MainPromptInput.vue'
 import StagePresetBar from '@/components/stages/StagePresetBar.vue'
 import { useStageNode } from '@/composables/stages/useStageNode'
 import { t } from '@/i18n'
-import { app, type ComfyNode } from '@/lib/comfyApp'
-import { THUMB_TILE, thumbUrl } from '@/utils/thumbUrl'
+import { type ComfyNode } from '@/lib/comfyApp'
 import CustomParamsV2 from '@/v2/CustomParamsV2.vue'
 import FooterSelectsV2, { type FooterExtra } from '@/v2/FooterSelectsV2.vue'
+import { attachVideoAccumulatingStrip } from '@/v2/_patch_append_pool'
 import { attachOutputToolbar } from '@/v2/outputToolbar'
 import { createIslandGroup } from '@/v2/islands'
 import { bindNodeDrag } from '@/v2/nodeDrag'
@@ -75,24 +75,13 @@ function makeGeneratorShell(config: GeneratorConfig) {
     card.appendChild(handle)
     bindNodeDrag(node, handle)
 
-    const isAccumulatingVideoStage = node.comfyClass === 'ComfyTV.VideoStage'
     const preview = el('div', 'v2-preview')
     const mediaAnchor = el('div', 'v2-mp-host')
     mediaAnchor.style.cssText = 'position:absolute;inset:0;'
     const busy = el('div', 'v2-preview__busy',
       `<div class="v2-preview__spinner"></div><div class="v2-preview__busytext"><span></span><small></small></div>`)
-    const chip = el('div', 'v2-chip', `<span>↗</span><span class="v2-chip__n"></span>`)
-    const navPrev = el('button', 'v2-nav v2-nav--prev',
-      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>`) as HTMLButtonElement
-    const navNext = el('button', 'v2-nav v2-nav--next',
-      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 5l7 7-7 7"/></svg>`) as HTMLButtonElement
-    const strip = el('div', 'v2-strip')
     const cornerAnchor = el('div', 'v2-corner-host')
-    if (isAccumulatingVideoStage) {
-      preview.append(mediaAnchor, busy, chip, navPrev, navNext, strip, cornerAnchor)
-    } else {
-      preview.append(mediaAnchor, busy, cornerAnchor)
-    }
+    preview.append(mediaAnchor, busy, cornerAnchor)
 
     const panel = el('div', 'v2-panel')
     const refsAnchor = el('div', 'v2-panel__refs')
@@ -110,12 +99,12 @@ function makeGeneratorShell(config: GeneratorConfig) {
     card.append(preview, panel)
 
     node.addDOMWidget('v2_shell', 'v2', card, {
-      getMinHeight: () => 180,
+      getMinHeight: () => 420,
       hideOnZoom: false,
       serialize: false,
     })
 
-    ensureMinSize(node, 368, 540)
+    ensureMinSize(node, 320, 460)
 
     const stageApi = useStageNode(node as any, kind, variant)
     const { state: stageState, onRunRequest, onCancelRequest, onAction } = stageApi
@@ -160,8 +149,7 @@ function makeGeneratorShell(config: GeneratorConfig) {
         specs.push([MediaStripV2, { getNode: () => node, types: config.refTypes }, refsAnchor])
       }
       if (config.corner) {
-        const mediaType = config.preview === 'video' ? 'video' : (config.preview === 'audio' ? 'audio' : 'image')
-        specs.push([MediaCornerV2, { state: stageState, source: 'batch', mediaType, onAction }, cornerAnchor])
+        specs.push([MediaCornerV2, { state: stageState, source: 'batch', onAction }, cornerAnchor])
       } else if (config.preview === 'text') {
         specs.push([TextCornerV2, { state: stageState, editable: config.editableText }, cornerAnchor])
       }
@@ -177,148 +165,11 @@ function makeGeneratorShell(config: GeneratorConfig) {
       queueMicrotask(mountApps)
     }
 
+    if (node.comfyClass === 'ComfyTV.VideoStage') {
+      attachVideoAccumulatingStrip({ node, scope, preview, cornerAnchor, stageState, onAction })
+    }
     const busyPct = busy.querySelector('.v2-preview__busytext span') as HTMLElement
     const busyLabel = busy.querySelector('.v2-preview__busytext small') as HTMLElement
-
-    if (isAccumulatingVideoStage) {
-      let videoList: Array<{ index: string; url: string }> = []
-      let pickedIdx = 1
-      const isAppendEnabled = () => (anyNode.properties?.comfytv_append_results ?? true) !== false
-
-      const applyPick = (idx: number) => {
-        if (videoList.length === 0) return
-        onAction('pick-item', { index: String(Math.min(Math.max(idx, 1), videoList.length)) })
-      }
-
-      const renderStrip = () => {
-        strip.replaceChildren()
-        const grid = el('div', 'v2-strip__grid')
-        for (let i = 0; i < videoList.length; i++) {
-          const cell = el('button', 'v2-strip__cell') as HTMLButtonElement
-          if (i + 1 === pickedIdx) cell.dataset.current = '1'
-          const fallback = el('span', '', `#${i + 1}`)
-          fallback.style.cssText = 'display:none;width:100%;height:100%;align-items:center;justify-content:center;color:#b9b9c0;font:600 11px system-ui,sans-serif;'
-          const im = document.createElement('img')
-          const rawUrl = videoList[i].url.replace(/^\/api/, '')
-          im.src = thumbUrl((app as any).api.apiURL(rawUrl), THUMB_TILE)
-          im.loading = 'lazy'
-          im.decoding = 'async'
-          im.addEventListener('error', () => {
-            im.style.display = 'none'
-            fallback.style.display = 'flex'
-          })
-          cell.append(im, fallback)
-
-          const xBtn = el('span', 'v2-strip__x', '×')
-          xBtn.title = t('stage.pool.removeFromPicker')
-          xBtn.addEventListener('pointerdown', (e) => e.stopPropagation())
-          xBtn.addEventListener('click', (e) => {
-            e.stopPropagation()
-            const targetUrl = videoList[i]?.url ?? ''
-            onAction('remove-pool-item', { index: String(i + 1), imageUrl: targetUrl })
-            if (videoList.length <= 1) strip.dataset.open = ''
-          })
-          cell.appendChild(xBtn)
-
-          cell.addEventListener('pointerdown', (e) => e.stopPropagation())
-          cell.addEventListener('click', (e) => {
-            e.stopPropagation()
-            applyPick(i + 1)
-            strip.dataset.open = ''
-          })
-          grid.appendChild(cell)
-        }
-        strip.appendChild(grid)
-
-        if (videoList.length >= 1) {
-          const bar = el('div', 'v2-strip__bar')
-          const appendOn = isAppendEnabled()
-          const modeBtn = el('button', 'v2-strip__btn', appendOn ? '追加攒片' : '单轮覆盖') as HTMLButtonElement
-          modeBtn.dataset.active = appendOn ? '1' : ''
-          modeBtn.title = appendOn
-            ? '当前：每次点生成自动追加保留旧视频（点击切换为覆盖）'
-            : '当前：每次点生成替换旧视频（点击切换为追加攒片）'
-          modeBtn.addEventListener('pointerdown', (e) => e.stopPropagation())
-          modeBtn.addEventListener('click', (e) => {
-            e.stopPropagation()
-            const props = (anyNode.properties ??= {})
-            props.comfytv_append_results = !isAppendEnabled()
-            renderStrip()
-          })
-
-          const clearBtn = el('button', 'v2-strip__btn v2-strip__btn--danger', t('v2.clear')) as HTMLButtonElement
-          clearBtn.title = t('stage.pool.clearHint')
-          clearBtn.addEventListener('pointerdown', (e) => e.stopPropagation())
-          clearBtn.addEventListener('click', (e) => {
-            e.stopPropagation()
-            strip.dataset.open = ''
-            onAction('clear-pool')
-          })
-
-          bar.append(modeBtn, clearBtn)
-          strip.appendChild(bar)
-        }
-      }
-
-      const projectVideoPool = () => {
-        const poolRaw = String(stageState.pool ?? '').trim()
-        const outRaw = String(stageState.output ?? '').trim()
-        let parsed: any = null
-        if (poolRaw.startsWith('{')) {
-          try { parsed = JSON.parse(poolRaw) } catch { }
-        }
-        const items: any[] = Array.isArray(parsed?.images) ? parsed.images : []
-        videoList = items
-          .map((im) => ({ index: String(im?.index ?? ''), url: String(im?.image_url ?? '') }))
-          .filter((c) => c.url)
-        if (videoList.length === 0 && outRaw && !outRaw.startsWith('{')) {
-          videoList = [{ index: '1', url: outRaw }]
-        }
-        const n = videoList.length
-        const sIdx = Number(stageState.pickedIndex)
-        pickedIdx = Math.min(
-          Math.max(Number.isFinite(sIdx) && sIdx >= 1 ? sIdx : 1, 1),
-          Math.max(n, 1),
-        )
-        const label = chip.querySelector('.v2-chip__n')
-        if (label) {
-          label.textContent = n > 1
-            ? t('v2.videoPos', { i: pickedIdx, n })
-            : t('v2.videoCount', { n: Math.max(n, 1) })
-        }
-        chip.dataset.show = n >= 1 ? '1' : ''
-        chip.dataset.multi = n >= 1 ? '1' : ''
-        preview.dataset.multi = n > 1 ? '1' : ''
-        preview.dataset.stack = n >= 3 ? '2' : n === 2 ? '1' : ''
-        renderStrip()
-      }
-
-      scope.run(() => {
-        watch(() => [stageState.pool, stageState.output, stageState.pickedIndex], projectVideoPool, { immediate: true })
-      })
-
-      navPrev.addEventListener('pointerdown', (e) => e.stopPropagation())
-      navNext.addEventListener('pointerdown', (e) => e.stopPropagation())
-      navPrev.addEventListener('click', (e) => {
-        e.stopPropagation()
-        applyPick(pickedIdx <= 1 ? videoList.length : pickedIdx - 1)
-      })
-      navNext.addEventListener('click', (e) => {
-        e.stopPropagation()
-        applyPick(pickedIdx >= videoList.length ? 1 : pickedIdx + 1)
-      })
-      chip.addEventListener('pointerdown', (e) => e.stopPropagation())
-      chip.addEventListener('click', (e) => {
-        if (videoList.length < 1) return
-        e.stopPropagation()
-        strip.dataset.open = strip.dataset.open === '1' ? '' : '1'
-      })
-      preview.addEventListener('click', (e) => {
-        if (strip.dataset.open === '1' && !strip.contains(e.target as Node) && !chip.contains(e.target as Node)) {
-          strip.dataset.open = ''
-        }
-      })
-    }
     scope.run(() => {
       bindLivePreview(node, busy, stageState)
       watch(
@@ -375,7 +226,7 @@ const GENERATORS: Record<string, GeneratorConfig> = {
   'ComfyTV.ImageEditStage':        { preview: 'image', linkKind: 'image-edit', corner: true, refTypes: ['image'] },
   'ComfyTV.CutoutStage':           { preview: 'image', linkKind: 'cutout', corner: true },
   'ComfyTV.VideoStage':            {
-    preview: 'video', linkKind: 'video', corner: true, refTypes: ['image', 'video', 'audio'],
+    preview: 'video', linkKind: 'video', refTypes: ['image', 'video', 'audio'],
     controls: [
       { name: 'duration_s', control: 'slider', labelKey: 'v2.ctl.duration' },
       { name: 'generate_audio', control: 'toggle', labelKey: 'v2.ctl.generateAudio' },

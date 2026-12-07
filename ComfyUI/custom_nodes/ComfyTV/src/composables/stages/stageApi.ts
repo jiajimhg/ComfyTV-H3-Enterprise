@@ -24,18 +24,3 @@ export async function postPickedIndex(outputId: number, pickedIndex: number): Pr
     console.warn('[ComfyTV/pick] persist picked_index threw', e)
   }
 }
-
-export async function postBatchPool(outputId: number, poolJson: string, pickedIndex: number): Promise<void> {
-  try {
-    const res = await app.api?.fetchApi?.(`/comfytv/outputs/${outputId}/batch_pool`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ payload_json: poolJson, picked_index: pickedIndex }),
-    })
-    if (res && !res.ok && res.status !== 404) {
-      console.warn('[ComfyTV/pool] persist batch_pool failed', res.status)
-    }
-  } catch {
-    // Endpoint may be 404 if Python server hasn't restarted yet; node.properties still persists pool
-  }
-}

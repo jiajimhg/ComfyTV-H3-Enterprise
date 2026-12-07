@@ -100,7 +100,7 @@ interface FlavorSet {
 const SETS: Record<MediaToolbarFlavor, FlavorSet> = {
   video: {
     category: 'videoChange', presets: VIDEO_CHANGE_PRESETS,
-    text: ['extend', 'extend-image', 'clip', 'split', 'speed', 'interpolate', 'stabilize', 'fx-chain'],
+    text: ['extend', 'clip', 'split', 'speed', 'interpolate', 'stabilize', 'fx-chain'],
     icons: ['extract-frame', 'concat', 'demux'],
   },
   vfx: {
@@ -126,14 +126,6 @@ function item(id: string): Item | null {
       icon: 'pi pi-arrow-right',
       label: t(actionLabelKey('video', 'extend')),
       tooltip: t(actionTooltipKey('video', 'extend')),
-    }
-  }
-  if (id === 'extend-image') {
-    return {
-      action: 'extend-image',
-      icon: 'pi pi-images',
-      label: t('v2.toolbar.extendImage'),
-      tooltip: t('v2.toolbar.extendImageTip'),
     }
   }
   const p = set.value.presets.find(x => x.id === id)
@@ -186,12 +178,12 @@ function fireFromMenu(id: string) {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 10px;
+  padding: 6px 8px;
   border: none;
   border-radius: 8px;
   background: transparent;
   color: var(--v2-text-mid);
-  font: 500 calc(12.5px * var(--ctv-font-scale, 1.2))/1.25 system-ui, sans-serif;
+  font: 500 11px/1.2 system-ui, sans-serif;
   cursor: pointer;
   text-align: left;
   min-width: 0;

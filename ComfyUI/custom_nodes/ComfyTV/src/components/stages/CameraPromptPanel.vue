@@ -56,7 +56,7 @@ const apertureOptions = [NONE, ...apertures.map(a => ({ label: a.label, value: a
 const BTN_BASE = 'ctv:inline-flex ctv:items-center ctv:justify-center ctv:h-7 ctv:px-3 ctv:rounded'
   + ' ctv:text-xs ctv:font-medium ctv:cursor-pointer ctv:border ctv:[font-family:inherit] ctv:transition-colors'
 const insertBtnClass = BTN_BASE
-  + ' ctv:bg-primary-background ctv:text-white ctv:border-transparent'
+  + ' ctv:bg-primary-background ctv:text-base-foreground ctv:border-transparent'
   + ' ctv:hover:bg-primary-background-hover ctv:disabled:opacity-40 ctv:disabled:cursor-not-allowed'
 const clearBtnClass = BTN_BASE
   + ' ctv:bg-secondary-background ctv:text-muted-foreground ctv:border-border-default'

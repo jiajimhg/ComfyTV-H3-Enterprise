@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { ENHANCE_TAGS, QUICK_PROMPTS } from '../promptHelperCatalog'
 import { PROMPT_TEMPLATES } from '../promptTemplateCatalog'
 import { applyModule } from './applyModule'
-import { BUILTIN_MODULES, QUICK_GROUP, IMAGE_TEMPLATE_GROUP, VIDEO_TEMPLATE_GROUP } from './builtins'
+import { BUILTIN_MODULES, QUICK_GROUP, TEMPLATE_GROUP } from './builtins'
 
 const byKind = (k: string) => BUILTIN_MODULES.filter(m => m.kind === k)
 
@@ -47,7 +47,7 @@ describe('built-in tags', () => {
 describe('built-in templates', () => {
   it('use wrap when a {subject} slot is present, append otherwise', () => {
     for (const m of byKind('template')) {
-      expect([IMAGE_TEMPLATE_GROUP, VIDEO_TEMPLATE_GROUP]).toContain(m.group)
+      expect(m.group).toBe(TEMPLATE_GROUP)
       if (m.body.includes('{subject}')) {
         expect(m.apply).toBe('wrap')
       } else {

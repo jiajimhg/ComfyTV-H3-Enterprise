@@ -8,7 +8,7 @@ import { bindNodeDrag } from '@/v2/nodeDrag'
 import { attachOutputToolbar } from '@/v2/outputToolbar'
 import { V2_SHELLS } from '@/v2/registry'
 import { bindShellChrome } from '@/v2/shellChrome'
-import { createNodeScope, ensureMinSize, hideNativeWidgets, ICON_GRIP } from '@/v2/shellCommon'
+import { createNodeScope, ensureMinSize, ICON_GRIP } from '@/v2/shellCommon'
 import { installV2ShellCss } from '@/v2/shellCss'
 import { bindWheelCapture } from '@/v2/wheelCapture'
 
@@ -16,7 +16,7 @@ const DIRECTOR_CSS = `
 .v2-director-body {
   position: relative;
   flex: 1 1 auto;
-  min-height: 240px;
+  min-height: 0;
   border-radius: 12px;
   overflow: hidden;
   background: #262626;
@@ -87,13 +87,7 @@ function attach(node: ComfyNode, kind: StageKind, variant: StageVariant) {
     queueMicrotask(mountCard)
   }
 
-  bindShellChrome(node, {
-    scope,
-    card,
-    socketAnchor: body,
-    state: stageApi.state,
-    manageHeight: { min: 240 },
-  })
+  bindShellChrome(node, { scope, card, socketAnchor: body, state: stageApi.state })
 
   const prevRemoved = anyNode.onRemoved
   anyNode.onRemoved = function (...args: unknown[]) {
@@ -101,7 +95,6 @@ function attach(node: ComfyNode, kind: StageKind, variant: StageVariant) {
     prevRemoved?.apply(this, args)
   }
 
-  hideNativeWidgets(node)
   return stageApi
 }
 

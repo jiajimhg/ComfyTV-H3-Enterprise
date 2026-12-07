@@ -2,7 +2,7 @@ import { BUILDER_COMPOSERS } from './builders'
 import { toggleToken } from './text'
 import type { PromptModule } from './types'
 
-export const SUBJECT_PLACEHOLDER = '【在此替换主体/剧情描述】'
+export const SUBJECT_PLACEHOLDER = '[describe your subject here]'
 
 export interface ApplyContext {
   currentPrompt: string

@@ -279,22 +279,6 @@ def update_output_picked_index(output_id: int, picked_index: int) -> Optional[di
         return _output_to_dict(out)
 
 
-def update_output_batch_pool(
-    output_id: int,
-    payload_json_obj: Any,
-    picked_index: Optional[int] = None,
-) -> Optional[dict]:
-    with db.get_session() as s:
-        out = s.get(Output, int(output_id))
-        if out is None:
-            return None
-        out.payload_json = json.dumps(payload_json_obj) if payload_json_obj is not None else None
-        if picked_index is not None:
-            out.picked_index = int(picked_index)
-        s.commit()
-        return _output_to_dict(out)
-
-
 def _params_of(o: Output) -> dict:
     params = json.loads(o.params_json) if o.params_json else None
     return params if isinstance(params, dict) else {}

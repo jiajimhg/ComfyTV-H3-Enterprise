@@ -22,8 +22,7 @@
     "genopt": {
       "resolution": "Resolution",
       "ratio": "Aspect ratio",
-      "count": "Count",
-      "autoRatio": "Auto"
+      "count": "Count"
     },
     "panelCollapse": "Collapse the panel — keeps a one-line summary and Run",
     "panelExpand": "Expand the panel",
@@ -47,8 +46,6 @@
     "cropHint": "Connect an upstream image to start cropping",
     "batchCount": "{n}",
     "batchPos": "{i}/{n}",
-    "videoCount": "{n}",
-    "videoPos": "{i}/{n}",
     "refsCount": "{n} refs",
     "poolCount": "{n} in pool",
     "clear": "Clear",
@@ -253,15 +250,7 @@
       "loadFailed": "Could not load workflow: {detail}",
       "saveFailed": "Save failed: {detail}",
       "needsOutput": "Pick at least one output",
-      "kinds": {
-        "image": "image",
-        "images": "image batch",
-        "video": "video",
-        "audio": "audio",
-        "model": "3D model",
-        "text": "text",
-        "param": "param"
-      },
+      "kinds": { "image": "image", "images": "image batch", "video": "video", "audio": "audio", "model": "3D model", "text": "text", "param": "param" },
       "summary": "{inputs} inputs · {outputs} outputs",
       "moveUp": "Move up",
       "asPrompt": "Feed from the card's main prompt ({'@'} references work there)",
@@ -297,15 +286,7 @@
       "grid": "Grid split",
       "panorama": "Panorama",
       "crop": "Crop",
-      "download": "Download",
-      "toVideo": "To Video",
-      "toVideoTip": "Spawn a Video Stage wired from this image (defaults to Pika H3 6-step FLF2V)",
-      "tailFrame": "Next Frame",
-      "tailFrameTip": "Spawn a Nano Banana 2.1 Image Stage wired from this image to predict the frame 5s later",
-      "charSheet": "Char Sheet",
-      "charSheetTip": "Extract a 16:9 full character turnaround & expression sheet from this image",
-      "extendImage": "End→Edit",
-      "extendImageTip": "Extract the last frame into a Nano Banana 2.1 Image Stage to refine before shooting the next clip"
+      "download": "Download"
     }
   },
   "workflow": {
@@ -476,11 +457,7 @@
     "reset": "Reset to default",
     "on": "On",
     "off": "Off",
-    "status": {
-      "checking": "Checking…",
-      "online": "Connected",
-      "offline": "Offline"
-    },
+    "status": { "checking": "Checking…", "online": "Connected", "offline": "Offline" },
     "blender": {
       "section": "Blender bridge"
     },
@@ -502,20 +479,12 @@
       "v2-lod-scale": {
         "label": "Poster mode below zoom",
         "desc": "Below this canvas zoom, V2 cards collapse to a thumbnail with a play/open button; panels come back once you zoom in past it again.",
-        "options": {
-          "30": "30%",
-          "42": "42%",
-          "50": "50%",
-          "60": "60%"
-        }
+        "options": { "30": "30%", "42": "42%", "50": "50%", "60": "60%" }
       },
       "v2-lod-fill": {
         "label": "Poster backdrop",
         "desc": "What fills the card around a letterboxed thumbnail: the checkerboard used by image previews, or a dimmed copy of the same picture stretched to fill.",
-        "options": {
-          "checker": "Checkerboard",
-          "image": "Same picture, dimmed"
-        }
+        "options": { "checker": "Checkerboard", "image": "Same picture, dimmed" }
       },
       "auto-picker": {
         "label": "Auto-attach picker on run",
@@ -887,67 +856,31 @@
     }
   },
   "promptHelper": {
-    "open": "Prompt Helper — Stage-separated Image & Video templates",
-    "badgeImage": "🎨 Image Stage Templates (Nano Banana 2.1)",
-    "badgeVideo": "🎬 Video Stage Templates (MiniMax H3 / Veo 3.1)",
-    "switchToImage": "Image Set",
-    "switchToVideo": "Video Set",
-    "switchScopeHint": "Auto-detected from current stage kind; click to preview the other set",
-    "usageHint": "Type a short subject first, then click a template to wrap it, or toggle tags below.",
+    "open": "Prompt helper — quick starters & enhancement tags",
     "templates": "Templates",
-    "imageTemplates": "[Image] Character & Storyboard Templates",
-    "videoTemplates": "[Video] MiniMax H3 & Veo Director Templates",
     "template": {
-      "charTurnaround16x9": "🎭 16:9 Full Character Turnaround",
-      "charH3Gray3x4": "🧍 3:4 H3 Gray-Backdrop Character Card",
-      "storyboardGrid": "🎞️ 3×3 Cinematic Storyboard Grid",
-      "tailFrame5s": "⏭️ Predict Tail Frame (+5s)",
-      "multiRefFusion": "👗 Multi-Ref Outfit/Scene Fusion",
-      "productSheet": "📦 Commercial Product Sheet",
-      "moodBoard": "🎨 Mood Board",
-      "upscale": "🔍 Lossless Detail Upscale",
-      "characterSheet": "🎭 Character Sheet",
-      "h3I2vStandard": "🎬 H3 I2V Audio-Video Standard",
-      "h3Flf2vBridge": "🔗 H3 First-Last Frame Bridge",
-      "h3CnDialogue": "🗣️ H3 Chinese Lip-Sync Dialogue",
-      "h3R2vLockface": "🧩 H3 Multi-Ref Identity Lock (R2V)",
-      "h3T2vMultishot": "🎥 H3 Two-Shot Cut Sequence",
-      "veo31Cinematic": "☁️ Veo 3.1 Cinematic Audio-Video"
+      "storyboardGrid": "Storyboard grid",
+      "characterSheet": "Character sheet",
+      "moodBoard": "Mood board",
+      "upscale": "Upscale"
     },
-    "quickStart": "[Image] Cinematic Quick Starters",
+    "quickStart": "Quick starters",
     "quick": {
-      "cinemaStill": "🎞️ Cinema Still",
-      "wuxia": "⚔️ Eastern Wuxia",
-      "scifi": "🌃 Cyberpunk Rain",
-      "portrait": "👤 85mm Portrait",
-      "wkwFilm": "🏮 Retro HK Film",
-      "anime": "✨ Anime Feature",
-      "product": "💎 Luxury Studio",
-      "fantasy": "🐉 Dark Fantasy",
-      "landscape": "🏔️ Landscape",
-      "food": "🍜 Food",
-      "architecture": "🏛️ Architecture"
+      "portrait": "Portrait",
+      "landscape": "Landscape",
+      "product": "Product",
+      "fantasy": "Fantasy",
+      "scifi": "Sci-Fi",
+      "food": "Food",
+      "architecture": "Architecture",
+      "anime": "Anime"
     },
     "category": {
       "quality": "Quality",
       "lighting": "Lighting",
       "mood": "Mood",
-      "style": "Style",
-      "imgFraming": "[Image] Framing & Composition",
-      "imgLighting": "[Image] Cinematic Lighting",
-      "imgGuardrail": "[Image] Full-Bleed Clean Guardrails",
-      "vidCamera": "[Video] Camera Movement",
-      "vidMotion": "[Video] Physics & Identity Lock",
-      "vidSound": "[Video] Foley & Soundscape"
-    },
-    "aiEnhance": "AI Enhance",
-    "aiVisionImage": "Vision Prompt",
-    "aiVisionVideo": "Vision Shot",
-    "aiEnhancing": "Enhancing…",
-    "aiEnhanceTip": "Expand draft prompt with Google Enterprise Gemini tailored to Image or Video stage",
-    "aiEnhanceVisionTip": "{n} reference image(s) detected — Gemini Vision will analyze them to write your prompt",
-    "aiUndoTip": "Undo AI enhance and restore previous draft",
-    "aiNeedInput": "Type a short idea or attach a reference image first"
+      "style": "Style"
+    }
   },
   "cameraPrompt": {
     "open": "Cinematic camera — compile camera/lens/aperture into the prompt",
@@ -996,13 +929,7 @@
     "slotEmpty": "This workflow has no reference-image slots bound yet — bind a LoadImage to \"Upstream image #N\" in the sidebar workflow config first."
   },
   "validator": {
-    "kind": {
-      "image": "image",
-      "video": "video",
-      "audio": "audio",
-      "text": "text",
-      "model": "3D model"
-    },
+    "kind": { "image": "image", "video": "video", "audio": "audio", "text": "text", "model": "3D model" },
     "unused": "\"{label}\" doesn't consume {kind} input — this connection will be ignored at run time.",
     "extra": "\"{label}\" only consumes {max} {kind} input(s) — this extra connection will be ignored at run time.",
     "needImage": "\"{label}\" requires an image — add a reference with ＋ on the card, or wire one in.",
@@ -1276,10 +1203,7 @@
     "remove": "Delete",
     "removeTitle": "Delete skill",
     "removeConfirm": "Delete skill \"{name}\" from disk? This cannot be undone.",
-    "source": {
-      "builtin": "built-in",
-      "user": "user"
-    }
+    "source": { "builtin": "built-in", "user": "user" }
   },
   "presets": {
     "imageVariant": {
@@ -1637,106 +1561,31 @@
       }
     },
     "audioChange": {
-      "clip": {
-        "label": "Trim",
-        "tooltip": "Trim the audio on a waveform timeline"
-      },
-      "split": {
-        "label": "Split",
-        "tooltip": "Cut the audio in two at a point"
-      },
-      "dynamics": {
-        "label": "Compressor",
-        "tooltip": "Compressor / gate / limiter / de-esser"
-      },
-      "loudness": {
-        "label": "Loudness",
-        "tooltip": "Normalize loudness (EBU R128 and friends)"
-      },
-      "duck": {
-        "label": "Ducking",
-        "tooltip": "Duck this track under a sidechain voice"
-      },
-      "eq": {
-        "label": "EQ",
-        "tooltip": "Parametric equalizer with an interactive curve"
-      },
-      "saturate": {
-        "label": "Saturate",
-        "tooltip": "Warmth, drive and soft clipping"
-      },
-      "modulation": {
-        "label": "Modulation",
-        "tooltip": "Chorus, flanger, phaser, vibrato, tremolo"
-      },
-      "echo": {
-        "label": "Echo",
-        "tooltip": "Delay and echo presets"
-      },
-      "stereo": {
-        "label": "Stereo Field",
-        "tooltip": "Pan, width and mid-side tools"
-      },
-      "time-pitch": {
-        "label": "Time & Pitch",
-        "tooltip": "Change speed and pitch independently"
-      },
-      "denoise": {
-        "label": "Denoise",
-        "tooltip": "Broadband noise removal filters"
-      },
-      "noise-reduction": {
-        "label": "Spectral Gate",
-        "tooltip": "Spectral gating noise reduction, optional noise print"
-      },
-      "repair": {
-        "label": "Repair",
-        "tooltip": "De-click, de-clip and hum removal"
-      },
-      "convolve": {
-        "label": "Convolve IR",
-        "tooltip": "Convolution reverb from an impulse response"
-      },
-      "deconvolve": {
-        "label": "Deconvolve",
-        "tooltip": "Recover an impulse response from a sweep recording"
-      },
-      "muse-reverb": {
-        "label": "Reverb",
-        "tooltip": "Algorithmic FDN reverb"
-      },
-      "mix": {
-        "label": "Mixer",
-        "tooltip": "Mix up to four tracks with gain and pan"
-      },
-      "crossfade": {
-        "label": "Crossfade",
-        "tooltip": "Crossfade two tracks with curve control"
-      },
-      "stem-split": {
-        "label": "Stem Split",
-        "tooltip": "Separate vocals, drums, bass and accompaniment"
-      },
-      "analyze": {
-        "label": "Analyze",
-        "tooltip": "Loudness, stats and silence analysis report"
-      },
-      "mir": {
-        "label": "Music Info",
-        "tooltip": "Detect beats, onsets and notes as labels"
-      },
-      "visualize": {
-        "label": "Visualize",
-        "tooltip": "Render a waveform or spectrum image"
-      },
-      "segment-export": {
-        "label": "Segments",
-        "tooltip": "Detect segments and export them as files"
-      },
-      "reactive": {
-        "label": "Reactive Keys",
-        "tooltip": "Turn the beat into animation keyframes"
-      }
+      "clip": { "label": "Trim", "tooltip": "Trim the audio on a waveform timeline" },
+      "split": { "label": "Split", "tooltip": "Cut the audio in two at a point" },
+      "dynamics": { "label": "Compressor", "tooltip": "Compressor / gate / limiter / de-esser" },
+      "loudness": { "label": "Loudness", "tooltip": "Normalize loudness (EBU R128 and friends)" },
+      "duck": { "label": "Ducking", "tooltip": "Duck this track under a sidechain voice" },
+      "eq": { "label": "EQ", "tooltip": "Parametric equalizer with an interactive curve" },
+      "saturate": { "label": "Saturate", "tooltip": "Warmth, drive and soft clipping" },
+      "modulation": { "label": "Modulation", "tooltip": "Chorus, flanger, phaser, vibrato, tremolo" },
+      "echo": { "label": "Echo", "tooltip": "Delay and echo presets" },
+      "stereo": { "label": "Stereo Field", "tooltip": "Pan, width and mid-side tools" },
+      "time-pitch": { "label": "Time & Pitch", "tooltip": "Change speed and pitch independently" },
+      "denoise": { "label": "Denoise", "tooltip": "Broadband noise removal filters" },
+      "noise-reduction": { "label": "Spectral Gate", "tooltip": "Spectral gating noise reduction, optional noise print" },
+      "repair": { "label": "Repair", "tooltip": "De-click, de-clip and hum removal" },
+      "convolve": { "label": "Convolve IR", "tooltip": "Convolution reverb from an impulse response" },
+      "deconvolve": { "label": "Deconvolve", "tooltip": "Recover an impulse response from a sweep recording" },
+      "muse-reverb": { "label": "Reverb", "tooltip": "Algorithmic FDN reverb" },
+      "mix": { "label": "Mixer", "tooltip": "Mix up to four tracks with gain and pan" },
+      "crossfade": { "label": "Crossfade", "tooltip": "Crossfade two tracks with curve control" },
+      "stem-split": { "label": "Stem Split", "tooltip": "Separate vocals, drums, bass and accompaniment" },
+      "analyze": { "label": "Analyze", "tooltip": "Loudness, stats and silence analysis report" },
+      "mir": { "label": "Music Info", "tooltip": "Detect beats, onsets and notes as labels" },
+      "visualize": { "label": "Visualize", "tooltip": "Render a waveform or spectrum image" },
+      "segment-export": { "label": "Segments", "tooltip": "Detect segments and export them as files" },
+      "reactive": { "label": "Reactive Keys", "tooltip": "Turn the beat into animation keyframes" }
     }
   },
   "shotCell": {
@@ -3299,35 +3148,5 @@
     "branchFrom": "Start a new chat that continues from this reply",
     "queue": "Queue",
     "queuedHint": "Queued — sends when the current turn finishes"
-  },
-  "directorStudio": {
-    "fabLabel": "Director Studio",
-    "fabTooltip": "Break down a script with Google Gemini and lay out Character Sheet → Keyframes → Videos → Concat on the canvas",
-    "modalTitle": "🎬 AI Director Studio — Multi-Shot Storyboard Builder",
-    "bannerTitle": "Multi-Shot Character-Locked Production Pipeline",
-    "bannerDesc": "Enter a story beat or commercial script. Gemini breaks it into coherent Nano Banana 2.1 keyframes and MiniMax H3 / Veo 3.1 audio-video prompts wired automatically on the canvas.",
-    "quickDemo": "Quick presets:",
-    "scriptLabel": "Story / Script / Ad Concept",
-    "scriptPlaceholder": "Describe your scene or story beat...",
-    "shotCount": "Number of Shots",
-    "shotUnit": "shots",
-    "aspectRatio": "Aspect Ratio",
-    "durationPerShot": "Default Duration",
-    "videoEngine": "Default Video Workflow",
-    "styleLabel": "Unified Visual & Cinematography Style",
-    "lockCharacterToggle": "Create a left-column 16:9 Master Character Sheet wired into all shot keyframes",
-    "concatToggle": "Add a right-column Video Concat Stage wired to all shot videos",
-    "generatingStatus": "⏳ Breaking down shots with Google Gemini (5–12s)...",
-    "footerHint": "Tip: Run the Master Character Sheet first, then Keyframes, then Videos & Concat.",
-    "cancel": "Cancel",
-    "buildBtn": "Break Down & Lay Out Canvas",
-    "buildingBtn": "Building Canvas…",
-    "toastTitle": "Storyboard Created",
-    "toastDetail": "Laid out {n} wired shot pipelines on the canvas!",
-    "fontScaleTip": "Click to cycle UI font scale (Standard / Large / Extra Large)",
-    "scaleCompact": "Font: Standard",
-    "scaleLarge": "Font: Large",
-    "scaleXLarge": "Font: X-Large",
-    "llmModelLabel": "Director LLM Model (Google Enterprise Gemini)"
   }
 }

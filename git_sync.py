@@ -1,10 +1,11 @@
 """
 ComfyTV-H3-Enterprise 双机 / Colab 同步助手（由两个 .bat 调用）
 
-  python git_sync.py pull      从 GitHub 拉取最新版定制插件
-  python git_sync.py push      先合并远端更新，再提交并推送本机改动
-  python git_sync.py upstream  合并原作者 jtydhr88/ComfyTV 最新版
-  python git_sync.py comfyui   安全升级本机 ComfyUI 官方本体与前端包（保护 CUDA / 插件 / 模型）
+  python git_sync.py pull           从 GitHub 拉取最新版定制插件
+  python git_sync.py push           先合并远端更新，再提交并推送本机改动
+  python git_sync.py upstream       拉取原作者 jtydhr88/ComfyTV 纯净最新版并按开关写入补丁
+  python git_sync.py apply-patches  离线重置 ComfyTV 为当前原版并按开关重新写入补丁
+  python git_sync.py comfyui        安全升级本机 ComfyUI 官方本体与前端包（保护 CUDA / 插件 / 模型）
 
 设计要点：
 - ComfyTV/js 是 npm 编译产物，两台电脑各自编译必然内容不同。遇到冲突一律以远端为准，
@@ -211,6 +212,19 @@ def sync_from_remote() -> tuple[int, bool]:
     """Fetch + rebase. Returns (commits_pulled, needs_rebuild)."""
     print("📡 正在检查 GitHub 上的最新版本...")
     net_git("fetch", "origin", BRANCH, "--progress")
+    # Also keep upstream-comfytv vendor ref synced silently (fast-forward only, never rewind local ahead commits)
+    try:
+        net_git("fetch", "origin", f"+{VENDOR_BRANCH}:refs/remotes/origin/{VENDOR_BRANCH}")
+        origin_vendor = git("rev-parse", "--verify", "-q", f"origin/{VENDOR_BRANCH}", check=False).stdout.strip()
+        if origin_vendor:
+            local_vendor = git("rev-parse", "--verify", "-q", VENDOR_BRANCH, check=False).stdout.strip()
+            if not local_vendor:
+                git("branch", "-f", VENDOR_BRANCH, origin_vendor, check=False)
+            elif local_vendor != origin_vendor:
+                if git("merge-base", "--is-ancestor", local_vendor, origin_vendor, check=False).returncode == 0:
+                    git("branch", "-f", VENDOR_BRANCH, origin_vendor, check=False)
+    except SyncError:
+        pass
     behind = int(out("rev-list", "--count", f"HEAD..origin/{BRANCH}") or 0)
     if behind == 0:
         print("✅ 远端没有新提交。")
@@ -244,7 +258,7 @@ def cmd_pull() -> None:
 def cmd_push() -> None:
     ensure_repo()
     _, needs_rebuild = sync_from_remote()
-    if needs_rebuild or src_dirty_uncommitted():
+    if needs_rebuild or (src_dirty_uncommitted() and not _src_matches_vendor()):
         build_frontend()
 
     print("📦 正在整理待上传的改动...")
@@ -257,15 +271,21 @@ def cmd_push() -> None:
         git("commit", "-q", "-m", f"Sync from {host} ({time.strftime('%Y-%m-%d %H:%M')})")
 
     ahead = int(out("rev-list", "--count", f"origin/{BRANCH}..HEAD") or 0)
-    if ahead == 0:
+    local_vendor = git("rev-parse", "--verify", "-q", VENDOR_BRANCH, check=False).stdout.strip()
+    remote_vendor = git("rev-parse", "--verify", "-q", f"origin/{VENDOR_BRANCH}", check=False).stdout.strip()
+    vendor_needs_push = bool(local_vendor and local_vendor != remote_vendor)
+    if ahead == 0 and not vendor_needs_push:
         print()
         print("[提示] 当前已是最新状态，没有新的改动需要上传。")
         return
 
+    push_refs = [f"HEAD:{BRANCH}"]
+    if vendor_needs_push:
+        push_refs.append(f"{VENDOR_BRANCH}:{VENDOR_BRANCH}")
     print(f"⬆️  正在推送 {ahead} 个提交到 GitHub...")
     for attempt in range(2):
         try:
-            net_git("push", "--progress", "origin", f"HEAD:{BRANCH}")
+            net_git("push", "--progress", "origin", *push_refs)
             break
         except SyncError:
             if attempt == 1:
@@ -287,16 +307,25 @@ def cmd_push() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 上游 ComfyTV（jtydhr88/ComfyTV）更新：vendor 分支 + 三方合并
+# 上游 ComfyTV（jtydhr88/ComfyTV）更新：纯净原版基座 + 可开关补丁引擎
 #
-#   upstream-comfytv 分支只存「原作者原版」的 ComfyTV（不含 js/ 编译产物）。
-#   每次更新：把原作者最新版提交到该分支 -> 合并进 main。
-#   Git 以「上一版原版」为基准做三方合并：原作者的变化被应用，你的定制保留。
+#   upstream-comfytv 分支保存「原作者 100% 纯净原版」ComfyTV（含官方预编译 js/，排除 .map）。
+#   每次更新或切换补丁开关：
+#     1. 将 ComfyUI/custom_nodes/ComfyTV 干净还原为 upstream-comfytv（保留 node_modules 与本地配置）
+#     2. 调用 comfytv_patches/patcher.py 按 comfytv_patches/config.json 开关写入启用的补丁
+#     3. 若有前端补丁生效则自动 npm run build；若全关则直接使用原作者官方 js/，零编译！
 # ---------------------------------------------------------------------------
 UPSTREAM_URL = "https://github.com/jtydhr88/ComfyTV.git"
 VENDOR_BRANCH = "upstream-comfytv"
 VENDOR_PREFIX = TV_DIR_REL + "/"
-VENDOR_EXCLUDE = ("js",)  # 相对 ComfyTV 目录：编译产物始终在本机重新生成
+PRESERVED_COMFYTV_LOCAL = {
+    "node_modules",
+    "comfytv.properties",
+    "db-backup",
+    "workflows_backup",
+    "temp",
+    "__pycache__",
+}
 
 
 def _fetch_upstream(rev: str) -> str:
@@ -312,8 +341,12 @@ def _vendor_tree(upstream_commit: str) -> str:
     env = dict(_NOEDIT_ENV, GIT_INDEX_FILE=str(idx))
     try:
         git("read-tree", f"--prefix={VENDOR_PREFIX}", f"{upstream_commit}^{{tree}}", env=env)
-        for ex in VENDOR_EXCLUDE:
-            git("rm", "--cached", "-r", "-q", "-f", "--ignore-unmatch", "--", VENDOR_PREFIX + ex, env=env)
+        # Drop huge .map sourcemaps to keep repo lean while preserving runnable official js/
+        staged = git("ls-files", "-z", env=env).stdout.split("\0")
+        maps = [p for p in staged if p.endswith(".map")]
+        if maps:
+            for i in range(0, len(maps), 200):
+                git("rm", "--cached", "-q", "-f", "--ignore-unmatch", "--", *maps[i:i + 200], env=env)
         return git("write-tree", env=env).stdout.strip()
     finally:
         if idx.exists():
@@ -341,8 +374,90 @@ def _require_clean(action: str) -> None:
         raise SyncError(f"本机还有未上传的改动，请先双击「双击上传同步到GitHub.bat」，再{action}。")
 
 
+def _restore_clean_comfytv(vendor_commit: str) -> None:
+    """Reset ComfyUI/custom_nodes/ComfyTV cleanly to vendor_commit while keeping node_modules & local runtime files."""
+    tv_dir = ROOT / TV_DIR_REL
+    saved_runners_cfg: bytes | None = None
+    runners_cfg = tv_dir / "runners" / "config.json"
+    if runners_cfg.is_file():
+        saved_runners_cfg = runners_cfg.read_bytes()
+
+    if tv_dir.is_dir():
+        for child in list(tv_dir.iterdir()):
+            if child.name in PRESERVED_COMFYTV_LOCAL:
+                continue
+            if child.is_dir():
+                _rmtree_force(child)
+            else:
+                try:
+                    child.unlink()
+                except OSError:
+                    pass
+
+    git("checkout", vendor_commit, "--", TV_DIR_REL)
+    git("reset", "-q", "HEAD", "--", TV_DIR_REL, check=False)
+
+    if saved_runners_cfg is not None:
+        runners_cfg.parent.mkdir(parents=True, exist_ok=True)
+        runners_cfg.write_bytes(saved_runners_cfg)
+
+
+def _apply_patches_and_maybe_build() -> dict:
+    import importlib.util
+
+    patcher_py = ROOT / "comfytv_patches" / "patcher.py"
+    if not patcher_py.is_file():
+        print("ℹ️  未检测到 comfytv_patches/patcher.py，将保留 100% 纯净原版 ComfyTV。")
+        return {"needs_frontend_build": False, "any_skipped": False, "patches": {}}
+
+    spec = importlib.util.spec_from_file_location("comfytv_patcher_runtime", str(patcher_py))
+    if spec is None or spec.loader is None:
+        raise SyncError(f"无法加载补丁引擎：{patcher_py}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+
+    state = mod.apply_configured(ROOT / TV_DIR_REL)
+    print(f"🧩 补丁引擎执行结果（ComfyTV v{state.get('comfytv_version', '?')}）：")
+    for pid, info in (state.get("patches") or {}).items():
+        if not info.get("enabled"):
+            print(f"   - [{pid}] 已关闭（保持原版）")
+        elif info.get("applied"):
+            print(f"   - [{pid}] ✅ 写入成功（锚点 {info.get('edits_applied', 0)} 处）")
+        else:
+            print(f"   - [{pid}] ⚠️ 锚点未命中，已安全跳过（不影响原版运行）：{info.get('error', '')}")
+
+    if state.get("needs_frontend_build"):
+        build_frontend()
+    else:
+        print("✅ 无需重编前端，直接使用原作者官方预编译 js/。")
+    return state
+
+
+def _src_matches_vendor() -> bool:
+    if not git("rev-parse", "--verify", "-q", VENDOR_BRANCH, check=False).stdout.strip():
+        return False
+    return git("diff", "--quiet", VENDOR_BRANCH, "--", *SRC_RELS, check=False).returncode == 0
+
+
+def _resolve_vendor_commit() -> str:
+    for ref in (VENDOR_BRANCH, f"origin/{VENDOR_BRANCH}"):
+        sha = git("rev-parse", "--verify", "-q", ref, check=False).stdout.strip()
+        if sha:
+            return sha
+    try:
+        net_git("fetch", "origin", f"+{VENDOR_BRANCH}:refs/remotes/origin/{VENDOR_BRANCH}")
+        sha = git("rev-parse", "--verify", "-q", f"origin/{VENDOR_BRANCH}", check=False).stdout.strip()
+        if sha:
+            git("branch", "-f", VENDOR_BRANCH, sha, check=False)
+            return sha
+    except SyncError:
+        pass
+    raise SyncError(f"仓库里还没有 {VENDOR_BRANCH} 分支，请先运行「双击更新ComfyTV原作者版本.bat」。")
+
+
 def cmd_upstream_init(base_sha: str) -> None:
-    """一次性：记录定制版所基于的原作者提交，建立 upstream-comfytv 分支。"""
+    """一次性：记录原作者纯净提交，建立 upstream-comfytv 分支。"""
     ensure_repo()
     _require_clean("初始化上游分支")
     up = _fetch_upstream(base_sha)
@@ -350,75 +465,73 @@ def cmd_upstream_init(base_sha: str) -> None:
     ver = _upstream_version(up)
     msg = f"Upstream ComfyTV base v{ver} ({up[:10]})\n\nUpstream-Commit: {up}"
     base_commit = git("commit-tree", tree, "-m", msg).stdout.strip()
-    git("merge", "-s", "ours", "--allow-unrelated-histories", "--no-edit", "-m",
-        f"Record ComfyTV upstream base v{ver} ({up[:10]})", base_commit)
     git("branch", "-f", VENDOR_BRANCH, base_commit)
     print(f"✅ 已记录上游基准 v{ver} ({up[:10]})，分支 {VENDOR_BRANCH} = {base_commit[:10]}")
 
 
-def cmd_upstream(push: bool = True) -> None:
+def cmd_apply_patches() -> None:
     ensure_repo()
-    _require_clean("更新上游 ComfyTV")
-    sync_from_remote()
-    _require_clean("更新上游 ComfyTV")
+    vendor_commit = _resolve_vendor_commit()
+    print("🔄 正在将 ComfyTV 干净还原为当前纯净原版基座...")
+    _restore_clean_comfytv(vendor_commit)
+    state = _apply_patches_and_maybe_build()
+    print()
+    print("=" * 60)
+    print(f"  [完成] 已按开关重新应用 ComfyTV v{state.get('comfytv_version', '?')} 补丁！")
+    if state.get("any_skipped"):
+        print("  ⚠️ 有补丁因原版代码变动已安全跳过（原版仍可正常启动），可把截图发给 AI 助手适配。")
+    print("  请重启 ComfyUI，并在浏览器按 Ctrl+F5 强制刷新页面。")
+    print("  若需同步到另一台电脑，测试满意后双击「双击上传同步到GitHub.bat」即可。")
+    print("=" * 60)
+
+
+def cmd_upstream(push: bool = True, force: bool = False) -> None:
+    ensure_repo()
+    if not force:
+        _require_clean("更新上游 ComfyTV")
+        sync_from_remote()
+        _require_clean("更新上游 ComfyTV")
+    prev = ""
     try:
         net_git("fetch", "origin", f"+{VENDOR_BRANCH}:refs/remotes/origin/{VENDOR_BRANCH}")
         prev = out("rev-parse", f"origin/{VENDOR_BRANCH}")
     except SyncError:
         prev = git("rev-parse", "--verify", "-q", VENDOR_BRANCH, check=False).stdout.strip()
-        if not prev:
-            raise SyncError(f"仓库里还没有 {VENDOR_BRANCH} 分支（上游基准），请让 AI 助手先初始化。")
-    prev_up = _vendor_upstream_sha(prev)
+    prev_up = _vendor_upstream_sha(prev) if prev else ""
 
     up = _fetch_upstream("main")
     ver = _upstream_version(up)
-    if up == prev_up:
-        print(f"✅ 你的定制版已包含原作者最新版 v{ver}（{up[:10]}），无需更新。")
+    if up == prev_up and not force:
+        print(f"✅ 本机已处于原作者最新版 v{ver}（{up[:10]}）。如需仅重打补丁开关，请双击「双击应用ComfyTV补丁开关.bat」。")
         return
-    tree = _vendor_tree(up)
-    if tree == out("rev-parse", f"{prev}^{{tree}}"):
-        print("✅ 原作者最新提交只改了编译产物，无需合并。")
-        return
-    msg = f"Upstream ComfyTV v{ver} ({up[:10]})\n\nUpstream-Commit: {up}"
-    new_vendor = git("commit-tree", tree, "-p", prev, "-m", msg).stdout.strip()
-    changed = lines("diff", "--name-only", prev, new_vendor)
-    print(f"🔀 原作者自上次同步以来改动了 {len(changed)} 个文件，正在与你的定制版合并...")
 
-    pre_head = out("rev-parse", "HEAD")
-    git("merge", "--no-ff", "--no-commit", new_vendor, check=False)
-    conflicted = lines("diff", "--name-only", "--diff-filter=U")
-    if conflicted:
-        git("merge", "--abort", check=False)
-        raise SyncError(
-            "原作者和你改了同一处代码，需要人工合并。已撤回，你的代码保持原样。\n"
-            "请把这个窗口截图发给 AI 助手处理。冲突文件：\n   " + "\n   ".join(conflicted)
-        )
-    git("commit", "-q", "--no-verify", "-m", f"Merge upstream ComfyTV v{ver} ({up[:10]})")
+    tree = _vendor_tree(up)
+    msg = f"Upstream ComfyTV v{ver} ({up[:10]})\n\nUpstream-Commit: {up}"
+    if prev:
+        new_vendor = git("commit-tree", tree, "-p", prev, "-m", msg).stdout.strip()
+    else:
+        new_vendor = git("commit-tree", tree, "-m", msg).stdout.strip()
     git("branch", "-f", VENDOR_BRANCH, new_vendor)
 
-    dep_files = [p for p in changed if p.endswith(("pyproject.toml", "requirements.txt", "package.json"))]
-    if dep_files:
-        print("ℹ️  原作者改动了依赖清单，如启动报缺少模块请告诉 AI 助手：", ", ".join(dep_files))
+    print(f"🔄 正在切换到原作者纯净原版 v{ver}（{up[:10]}）...")
+    _restore_clean_comfytv(new_vendor)
+    state = _apply_patches_and_maybe_build()
 
-    try:
-        build_frontend()
-    except SyncError as exc:
-        git("reset", "--hard", "-q", pre_head, check=False)
-        discard_local_js()
-        git("branch", "-f", VENDOR_BRANCH, prev, check=False)
-        raise SyncError(f"{exc}\n已回滚到更新前的状态，请把报错截图发给 AI 助手。")
-    git("add", "-A", ".")
-    if git("diff", "--cached", "--quiet", check=False).returncode != 0:
-        git("commit", "-q", "-m", f"Rebuild ComfyTV frontend after upstream v{ver} merge")
+    if not force:
+        git("add", "-A", ".")
+        if git("diff", "--cached", "--quiet", check=False).returncode != 0:
+            git("commit", "-q", "-m", f"Update upstream ComfyTV to v{ver} ({up[:10]}) and apply configured patches")
+        if push:
+            print("⬆️  正在推送到 GitHub...")
+            net_git("push", "--progress", "origin", f"HEAD:{BRANCH}", f"{VENDOR_BRANCH}:{VENDOR_BRANCH}")
 
-    if push:
-        print("⬆️  正在推送到 GitHub...")
-        net_git("push", "--progress", "origin", f"HEAD:{BRANCH}", f"{VENDOR_BRANCH}:{VENDOR_BRANCH}")
     print()
     print("=" * 60)
-    print(f"  [完成] 已合并原作者 ComfyTV v{ver}（{up[:10]}），你的定制全部保留！")
-    print("  请重启 ComfyUI，并在浏览器按 Ctrl+F5 刷新。")
-    if push:
+    print(f"  [完成] 已同步原作者 ComfyTV v{ver}（{up[:10]}）并按开关写入补丁！")
+    if state.get("any_skipped"):
+        print("  ⚠️ 个别补丁因原作者重构已安全跳过（原版完全可用），可把提示发给 AI 助手适配。")
+    print("  请重启 ComfyUI，并在浏览器按 Ctrl+F5 强制刷新。")
+    if push and not force:
         print("  另一台电脑双击拉取脚本、Colab 勾选 UPDATE_COMFYTV 即可同步。")
     print("=" * 60)
 
@@ -682,13 +795,15 @@ def main() -> int:
         elif mode == "push":
             cmd_push()
         elif mode == "upstream":
-            cmd_upstream(push="--no-push" not in sys.argv)
+            cmd_upstream(push="--no-push" not in sys.argv, force="--force" in sys.argv)
+        elif mode == "apply-patches":
+            cmd_apply_patches()
         elif mode == "upstream-init" and len(sys.argv) > 2:
             cmd_upstream_init(sys.argv[2])
         elif mode == "comfyui":
             cmd_comfyui()
         else:
-            print("用法：python git_sync.py pull|push|upstream|comfyui")
+            print("用法：python git_sync.py pull|push|upstream|apply-patches|comfyui")
             return 2
         return 0
     except SyncError as exc:

@@ -53,12 +53,10 @@
 }
 
 .d3-node { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.d3-node:not(.has-cover) { flex-direction: column; gap: 16px; padding: 20px 0; }
 .d3-node > img { width: 100%; height: 100%; object-fit: cover; }
 .d3-node-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-xl); padding: 0 32px; color: var(--muted); text-align: center; font-size: 13px; line-height: 1.5; }
 .d3-node-empty p { margin: 0; }
 .d3-node-open { position: absolute; left: 50%; bottom: 72px; transform: translateX(-50%); height: 34px; padding: 0 16px; border-radius: var(--radius-lg); background: var(--white); color: var(--gray-11); font-size: 13px; font-weight: 500; white-space: nowrap; }
-.d3-node:not(.has-cover) .d3-node-open { position: static; transform: none; flex-shrink: 0; }
 .d3-node.has-cover .d3-node-open { top: 50%; bottom: auto; transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.15s; }
 .d3-node.has-cover:hover .d3-node-open { opacity: 1; }
 

@@ -17,6 +17,7 @@ import {
   type StageVariant,
   useStageStore,
 } from '@/stores/stageStore'
+import { registerJobOwner } from '@/utils/jobOwner'
 import { extractRunError } from '@/utils/runError'
 
 type Store = ReturnType<typeof useStageStore>
@@ -159,6 +160,7 @@ export function createStageRun(opts: {
         previewMethod: a.extensionManager?.setting?.get?.('Comfy.Execution.PreviewMethod'),
       })
       runningPromptId = queueResp?.prompt_id ? String(queueResp.prompt_id) : null
+      if (runningPromptId) registerJobOwner(a, runningPromptId)
     } catch (e) {
       console.error('[ComfyTV/stage] queuePrompt failed', e)
       const err = extractRunError(e, node.id)
@@ -295,18 +297,8 @@ export function createStageRun(opts: {
     store.setLivePreview(state, URL.createObjectURL(blob))
   }
 
-  const onExecuted = (d: any) => {
-    if (!d || d.output == null) return
-    const a = app as any
-    if (a?.nodeOutputs && node?.id != null) {
-      a.nodeOutputs[String(node.id)] = d.output
-    }
-    store.applyExecutedPayload(state, d.output)
-  }
-
   const nodeRunHandlers = {
     getNodeId: () => String(node.id),
-    onExecuted,
     onProgress,
     onProgressText,
     onError: onExecError,

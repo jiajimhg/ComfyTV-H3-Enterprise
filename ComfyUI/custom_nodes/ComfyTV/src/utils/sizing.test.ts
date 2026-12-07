@@ -11,7 +11,6 @@ describe('sizing constants', () => {
     expect(SHORT_SIDE_BY_TIER).toEqual({
       '480P': 480,
       '720P': 720,
-      '768P': 768,
       '1K': 1024,
       '1080P': 1080,
       '1440P': 1440,

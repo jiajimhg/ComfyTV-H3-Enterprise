@@ -6,14 +6,12 @@
   >
     <component :is="m.component" v-bind="m.props" />
   </Teleport>
-  <DirectorFab />
   <ComfyTVDialog />
   <LightboxHost />
   <PresenceOverlay />
 </template>
 
 <script setup lang="ts">
-import DirectorFab from '@/components/DirectorFab.vue'
 import LightboxHost from '@/components/LightboxHost.vue'
 import ComfyTVDialog from '@/components/dialog/ComfyTVDialog.vue'
 import PresenceOverlay from '@/collab/PresenceOverlay.vue'

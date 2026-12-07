@@ -29,11 +29,11 @@
 
     <ComboboxPortal>
       <ComboboxContent
-        class="ctv:z-3000 ctv:overflow-hidden ctv:rounded-lg ctv:p-2 ctv:bg-interface-menu-surface ctv:text-base-foreground
-               ctv:border ctv:border-solid ctv:border-border-default ctv:shadow-lg
-               ctv:min-w-[var(--reka-combobox-trigger-width)] ctv:max-w-[440px]"
+        class="ctv:z-3000 ctv:overflow-hidden ctv:rounded-lg ctv:p-2 ctv:bg-base-background ctv:text-base-foreground
+               ctv:border ctv:border-solid ctv:border-border-default ctv:shadow-md
+               ctv:min-w-[var(--reka-combobox-trigger-width)] ctv:max-w-[360px]"
         position="popper"
-        :side-offset="4"
+        :side-offset="2"
         align="start"
       >
         <div v-if="filterable" class="ctv:px-1 ctv:pb-2">

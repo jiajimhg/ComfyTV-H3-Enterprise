@@ -2,24 +2,23 @@ from __future__ import annotations
 
 import asyncio
 import importlib.util
+import io
 import json
 import logging
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlparse
 
 from aiohttp import web
-from google import genai
-from google.genai import types as genai_types
-
-from ._common import routes
-from ..runners.thumbs import resolve_thumb
-from ..runners.media import view_url_to_path
+from PIL import Image, ImageOps
+from server import PromptServer
 
 _log = logging.getLogger(__name__)
+routes = PromptServer.instance.routes
 
-# Reuse credential loader from ComfyUI-Google-Enterprise so user only maintains one config file
-_GE_INIT_PATH = Path(__file__).resolve().parents[2] / "ComfyUI-Google-Enterprise" / "__init__.py"
+_CUSTOM_NODES_DIR = Path(__file__).resolve().parent.parent
+_GE_INIT_PATH = _CUSTOM_NODES_DIR / "ComfyUI-Google-Enterprise" / "__init__.py"
 _ge_mod: Any = None
 
 ENHANCE_MODELS = [
@@ -39,6 +38,36 @@ BREAKDOWN_MODELS = [
     "gemini-3.1-pro-preview",
     "gemini-3.5-flash-lite",
 ]
+
+DEFAULT_PATCH_CONFIG: dict[str, bool] = {
+    "append_pool": True,
+    "adaptive_768p": True,
+}
+
+
+def _find_patches_dir() -> Path:
+    """Locate F:\\ComfyUI_H3\\comfytv_patches relative to this plugin."""
+    cur = Path(__file__).resolve().parent
+    for parent in (cur, *cur.parents):
+        cand = parent / "comfytv_patches"
+        if cand.is_dir():
+            return cand
+    # Default to sibling of ComfyUI/ directory (F:\ComfyUI_H3\comfytv_patches)
+    return Path(__file__).resolve().parents[3] / "comfytv_patches"
+
+
+def _read_json_dict(path: Path) -> dict[str, Any]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _get_comfytv_version() -> str:
+    pkg = _CUSTOM_NODES_DIR / "ComfyTV" / "package.json"
+    data = _read_json_dict(pkg)
+    return str(data.get("version") or "unknown")
 
 
 def _should_fallback_err(exc: Exception) -> bool:
@@ -85,39 +114,70 @@ def _sanitize_err(err: Any) -> str:
     return s
 
 
-def _build_genai_client(timeout_s: float = 90.0) -> tuple[genai.Client, bool]:
+def _build_genai_client(timeout_s: float = 90.0) -> tuple[Any, bool]:
     ge = _get_ge_module()
     cfg = ge._load_merged_config()
     return ge._build_client(cfg, timeout_s=timeout_s)
 
 
+def _resolve_view_url_to_path(raw_url: str) -> Path | None:
+    """Resolve ComfyUI /view?... or /api/view?... URLs safely to local image paths."""
+    u = str(raw_url or "").strip()
+    if not u:
+        return None
+    try:
+        parsed = urlparse(u)
+        qs = parse_qs(parsed.query)
+        filename = (qs.get("filename") or [""])[0].strip()
+        if not filename:
+            return None
+        subfolder = (qs.get("subfolder") or [""])[0].strip()
+        folder_type = (qs.get("type") or ["output"])[0].strip().lower()
+
+        import folder_paths
+
+        if folder_type == "input":
+            base = Path(folder_paths.get_input_directory())
+        elif folder_type == "temp":
+            base = Path(folder_paths.get_temp_directory())
+        else:
+            base = Path(folder_paths.get_output_directory())
+
+        base_res = base.resolve()
+        cand = (base / subfolder / filename).resolve() if subfolder else (base / filename).resolve()
+        if base_res not in cand.parents and cand != base_res:
+            return None
+        if cand.is_file():
+            return cand
+    except Exception:
+        return None
+    return None
+
+
 def _load_ref_images_bytes(image_urls: list[str], max_count: int = 4) -> list[tuple[bytes, str]]:
     out: list[tuple[bytes, str]] = []
-    mime_by_ext = {
-        ".webp": "image/webp",
-        ".png": "image/png",
-        ".jpg": "image/jpeg",
-        ".jpeg": "image/jpeg",
-        ".bmp": "image/bmp",
-    }
+    valid_exts = {".webp", ".png", ".jpg", ".jpeg", ".bmp"}
     for raw_u in (image_urls or [])[:max_count]:
-        u = str(raw_u or "").strip()
-        if not u:
+        p = _resolve_view_url_to_path(str(raw_u or ""))
+        if not p or p.suffix.lower() not in valid_exts:
             continue
         try:
-            p = resolve_thumb(u, 1024)
-            if p and p.is_file():
-                mime = mime_by_ext.get(p.suffix.lower(), "image/webp")
-                out.append((p.read_bytes(), mime))
-                continue
-        except Exception:
-            pass
-        try:
-            p2 = view_url_to_path(u)
-            if p2 and p2.is_file() and p2.suffix.lower() in mime_by_ext:
-                out.append((p2.read_bytes(), mime_by_ext[p2.suffix.lower()]))
-        except Exception:
-            pass
+            with Image.open(p) as im:
+                im = ImageOps.exif_transpose(im)
+                if im.mode not in ("RGB", "RGBA"):
+                    im = im.convert("RGB")
+                if max(im.size) > 1024:
+                    im.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+                buf = io.BytesIO()
+                if im.mode == "RGBA":
+                    bg = Image.new("RGB", im.size, (255, 255, 255))
+                    bg.paste(im, mask=im.split()[3])
+                    bg.save(buf, format="JPEG", quality=88)
+                else:
+                    im.save(buf, format="JPEG", quality=88)
+                out.append((buf.getvalue(), "image/jpeg"))
+        except Exception as exc:
+            _log.debug("[DirectorStudio] skip ref image %s: %s", raw_u, exc)
     return out
 
 
@@ -209,7 +269,6 @@ def _build_video_enhance_system(ref_count: int, workflow_label: str, duration_s:
             "描写背景配乐器乐与情绪节奏，若无需配乐填 N/A。"
         )
 
-    # Default: MiniMax H3 Base / Pika H3 Flex 6-step (T2VA / I2VA / FL2VA)
     if ref_count == 1:
         align_line = (
             "首帧对齐指令：必须将以下英文原句作为第一行原样输出：\n"
@@ -238,7 +297,24 @@ def _build_video_enhance_system(ref_count: int, workflow_label: str, duration_s:
     )
 
 
+def _build_speech_enhance_system(workflow_label: str) -> str:
+    is_indextts = "indextts" in (workflow_label or "").lower()
+    pinyin_note = (
+        "若台词中有容易读错的多音字（如银行、重要、音乐、长短、角色），可按 IndexTTS 规范标注为 `<行|HANG2>` 格式；"
+        if is_indextts
+        else "不要添加任何 XML/尖括号标签；"
+    )
+    return (
+        "你是影视剧配音台词润色师，专门优化适合 AI 语音合成（Qwen3-TTS / IndexTTS-2.5）朗读的中文口语与旁白台词。\n"
+        "1. 只输出润色后可直接朗读的纯台词正文，不要任何前言、说明、舞台提示或 Markdown 代码块。\n"
+        "2. 保留用户原有意思与人物情绪，通过合理断句、逗号/句号/省略号/叹号控制自然呼吸停顿与情绪节奏，使口语朗读更真实有感染力。\n"
+        f"3. {pinyin_note}字数与原句相近或适度丰满，避免生硬书面语。"
+    )
+
+
 def _sync_enhance_prompt(payload: dict[str, Any]) -> str:
+    from google.genai import types as genai_types
+
     raw_prompt = str(payload.get("prompt") or "").strip()
     media_kind = str(payload.get("media_kind") or "image").strip().lower()
     workflow_label = str(payload.get("workflow_label") or "").strip()
@@ -248,13 +324,15 @@ def _sync_enhance_prompt(payload: dict[str, Any]) -> str:
     if not isinstance(image_urls, list):
         image_urls = []
 
-    refs = _load_ref_images_bytes([str(u) for u in image_urls], max_count=4)
+    refs = [] if media_kind == "speech" else _load_ref_images_bytes([str(u) for u in image_urls], max_count=4)
     if not raw_prompt and not refs:
         raise ValueError("请先输入一句简短想法，或在卡片上接入至少一张参考图后再点 AI 扩写。")
 
     client, _ = _build_genai_client(timeout_s=75.0)
 
-    if media_kind == "video":
+    if media_kind == "speech":
+        sys_inst = _build_speech_enhance_system(workflow_label)
+    elif media_kind == "video":
         sys_inst = _build_video_enhance_system(len(refs), workflow_label, duration_s, aspect_ratio)
     else:
         sys_inst = _build_image_enhance_system(len(refs), workflow_label, aspect_ratio)
@@ -265,7 +343,9 @@ def _sync_enhance_prompt(payload: dict[str, Any]) -> str:
         parts.append(genai_types.Part.from_text(text=tag_desc))
         parts.append(genai_types.Part.from_bytes(data=img_bytes, mime_type=mime))
 
-    if raw_prompt:
+    if media_kind == "speech":
+        user_msg = f"用户的原始台词/旁白如下：\n{raw_prompt}\n\n请润色为更适合配音自然朗读的版本："
+    elif raw_prompt:
         user_msg = f"用户的原始创意/草稿提示词如下：\n{raw_prompt}\n\n请立即按规范扩写为可直接运行的高质量提示词："
     else:
         user_msg = "用户未填写文字，请仔细观察上方接入的参考图，自动推演并编写一段极具电影感与故事张力的完整提示词："
@@ -296,7 +376,7 @@ def _sync_enhance_prompt(payload: dict[str, Any]) -> str:
         except Exception as exc:
             last_exc = exc
             if _should_fallback_err(exc):
-                _log.warning("[ComfyTV/ai_director] enhance fallback from %s: %s", model_id, _sanitize_err(exc)[:120])
+                _log.warning("[DirectorStudio] enhance fallback from %s: %s", model_id, _sanitize_err(exc)[:120])
                 continue
             raise
     raise last_exc or RuntimeError("AI 扩写未返回有效文本")
@@ -315,7 +395,7 @@ BREAKDOWN_SCHEMA: dict[str, Any] = {
         },
         "character_sheet_prompt": {
             "type": "STRING",
-            "description": "Full Chinese prompt for Nano Banana 2.1 to generate a 16:9 full character turnaround sheet (left half close-up + 3 expressions, right half front/side/back full-body, pure white studio background, no text/borders).",
+            "description": "Full Chinese prompt for Nano Banana 2.1 to generate a 16:9 full character turnaround sheet.",
         },
         "shots": {
             "type": "ARRAY",
@@ -325,14 +405,8 @@ BREAKDOWN_SCHEMA: dict[str, Any] = {
                     "shot_no": {"type": "INTEGER"},
                     "title": {"type": "STRING", "description": "Short Chinese shot title, e.g. '镜1 · 雨夜霓虹驻足'"},
                     "duration_s": {"type": "INTEGER", "description": "Recommended shot duration in seconds (4 to 8)"},
-                    "image_prompt": {
-                        "type": "STRING",
-                        "description": "Complete Chinese first-frame generation prompt for Nano Banana 2.1. If lock_character is enabled, reference @image_1 for character identity while placing them into the actual scene environment (full-bleed, no black bars, no text).",
-                    },
-                    "video_prompt": {
-                        "type": "STRING",
-                        "description": "Complete video generation prompt starting from the first frame (<Picture 1> / @image_1), including camera movement, timed action, dialogue if any, and synchronized soundscape.",
-                    },
+                    "image_prompt": {"type": "STRING", "description": "Complete Chinese first-frame generation prompt for Nano Banana 2.1."},
+                    "video_prompt": {"type": "STRING", "description": "Complete video generation prompt starting from the first frame."},
                 },
                 "required": ["shot_no", "title", "duration_s", "image_prompt", "video_prompt"],
             },
@@ -343,6 +417,8 @@ BREAKDOWN_SCHEMA: dict[str, Any] = {
 
 
 def _sync_breakdown_script(payload: dict[str, Any]) -> dict[str, Any]:
+    from google.genai import types as genai_types
+
     script = str(payload.get("script") or "").strip()
     if not script:
         raise ValueError("请输入剧本、故事梗概或广告创意后再拆镜。")
@@ -422,13 +498,33 @@ def _sync_breakdown_script(payload: dict[str, Any]) -> dict[str, Any]:
         except Exception as exc:
             last_exc = exc
             if _should_fallback_err(exc):
-                _log.warning("[ComfyTV/ai_director] breakdown fallback from %s: %s", model_id, _sanitize_err(exc)[:120])
+                _log.warning("[DirectorStudio] breakdown fallback from %s: %s", model_id, _sanitize_err(exc)[:120])
                 continue
             raise
     raise last_exc or RuntimeError("AI 导演拆镜未返回有效分镜数据")
 
 
-@routes.post("/comfytv/ai/enhance_prompt")
+def _build_patch_status() -> dict[str, Any]:
+    pdir = _find_patches_dir()
+    cfg_path = pdir / "config.json"
+    state_path = pdir / "state.json"
+
+    raw_cfg = _read_json_dict(cfg_path)
+    config = {
+        k: bool(raw_cfg.get(k, default))
+        for k, default in DEFAULT_PATCH_CONFIG.items()
+    }
+    state = _read_json_dict(state_path)
+    return {
+        "ok": True,
+        "comfytv_version": _get_comfytv_version(),
+        "config": config,
+        "state": state,
+        "patches_dir_exists": pdir.is_dir(),
+    }
+
+
+@routes.post("/director_studio/ai/enhance_prompt")
 async def ai_enhance_prompt(request: web.Request) -> web.Response:
     try:
         body = await request.json()
@@ -440,11 +536,11 @@ async def ai_enhance_prompt(request: web.Request) -> web.Response:
         )
         return web.json_response({"ok": True, "prompt": enhanced})
     except Exception as exc:
-        _log.exception("[ComfyTV/ai_director] enhance_prompt failed")
+        _log.exception("[DirectorStudio] enhance_prompt failed")
         return web.json_response({"ok": False, "error": _sanitize_err(exc)}, status=500)
 
 
-@routes.post("/comfytv/ai/breakdown_script")
+@routes.post("/director_studio/ai/breakdown_script")
 async def ai_breakdown_script(request: web.Request) -> web.Response:
     try:
         body = await request.json()
@@ -456,5 +552,41 @@ async def ai_breakdown_script(request: web.Request) -> web.Response:
         )
         return web.json_response({"ok": True, **result})
     except Exception as exc:
-        _log.exception("[ComfyTV/ai_director] breakdown_script failed")
+        _log.exception("[DirectorStudio] breakdown_script failed")
         return web.json_response({"ok": False, "error": _sanitize_err(exc)}, status=500)
+
+
+@routes.get("/director_studio/patches/status")
+async def get_patches_status(_request: web.Request) -> web.Response:
+    return web.json_response(_build_patch_status())
+
+
+@routes.post("/director_studio/patches/config")
+async def post_patches_config(request: web.Request) -> web.Response:
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"ok": False, "error": "无效的 JSON 请求"}, status=400)
+    if not isinstance(body, dict):
+        return web.json_response({"ok": False, "error": "请求体必须是对象"}, status=400)
+
+    pdir = _find_patches_dir()
+    pdir.mkdir(parents=True, exist_ok=True)
+    cfg_path = pdir / "config.json"
+    cur = _read_json_dict(cfg_path)
+    updated: dict[str, bool] = {}
+    for k, default in DEFAULT_PATCH_CONFIG.items():
+        if k in body:
+            updated[k] = bool(body[k])
+        else:
+            updated[k] = bool(cur.get(k, default))
+
+    try:
+        cfg_path.write_text(
+            json.dumps(updated, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+    except OSError as exc:
+        return web.json_response({"ok": False, "error": f"写入配置失败：{exc}"}, status=500)
+
+    return web.json_response(_build_patch_status())

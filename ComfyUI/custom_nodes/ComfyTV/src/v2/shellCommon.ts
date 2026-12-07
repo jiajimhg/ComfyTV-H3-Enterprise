@@ -7,43 +7,6 @@ import { useServerStore } from '@/stores/serverStore'
 
 const RING_FADE_MS = 400
 
-let activePointerButtons = 0
-let pointerListenersReady = false
-const pointerReleaseQueue = new Set<() => void>()
-
-function ensurePointerTracking() {
-  if (pointerListenersReady || typeof window === 'undefined') return
-  pointerListenersReady = true
-  window.addEventListener('pointerdown', (e: PointerEvent) => {
-    activePointerButtons = e.buttons || 1
-  }, { capture: true, passive: true })
-  window.addEventListener('pointermove', (e: PointerEvent) => {
-    activePointerButtons = e.buttons
-  }, { capture: true, passive: true })
-  const flushRelease = () => {
-    if (activePointerButtons === 0 && pointerReleaseQueue.size === 0) return
-    activePointerButtons = 0
-    const pending = [...pointerReleaseQueue]
-    pointerReleaseQueue.clear()
-    for (const fn of pending) {
-      try { fn() } catch { }
-    }
-  }
-  window.addEventListener('pointerup', flushRelease, { capture: true, passive: true })
-  window.addEventListener('pointercancel', flushRelease, { capture: true, passive: true })
-  window.addEventListener('blur', flushRelease, { passive: true })
-}
-
-export function isUserPointerActive(): boolean {
-  ensurePointerTracking()
-  return activePointerButtons !== 0
-}
-
-export function onNextPointerRelease(fn: () => void): void {
-  ensurePointerTracking()
-  pointerReleaseQueue.add(fn)
-}
-
 export const I = (d: string, sw = 1.7) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}">${d}</svg>`
 export const ICON_STOP = `<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>`
@@ -78,108 +41,48 @@ export function bindCardHeight(node: ComfyNode, opts: {
   scope: EffectScope
   card: HTMLElement
   flexible: HTMLElement
-  resolveFlexible?: () => HTMLElement
   min: number
 }): () => void {
   const anyNode = node as any
-  const { card, min } = opts
-  const flexEl = () => opts.resolveFlexible ? opts.resolveFlexible() : opts.flexible
+  const { card, flexible, min } = opts
   const laidOut = () => card.offsetHeight > 0
-  const measurable = () => laidOut() && flexEl().offsetHeight > 0
-  const chromeOf = () => {
-    const f = flexEl()
-    const totalNatural = Math.max(card.offsetHeight, card.scrollHeight)
-    return Math.max(0, totalNatural - f.offsetHeight)
-  }
+  const measurable = () => laidOut() && flexible.offsetHeight > 0
+  const chromeOf = () => card.offsetHeight - flexible.offsetHeight
 
   let chrome = -1
   let applied = -1
-  let wanted = min
+  let wanted = 0
+  // the card is taller than node.size by a constant (the hidden title row); measure it
+  // whenever the DOM and node.size are known to agree, and work in DOM space throughout.
   let offset = 0
-  let offsetReady = false
   let live = false
 
-  const calibrateOffset = () => {
-    if (!laidOut() || !(node.size[1] > 0)) return
-    // Only calibrate wrapper title-row delta when card is not overflowing its container
-    if (card.scrollHeight <= card.offsetHeight + 2) {
-      const raw = card.offsetHeight - node.size[1]
-      if (raw >= -100 && raw <= 100) {
-        offset = raw
-        offsetReady = true
-      }
-    } else if (!offsetReady) {
-      offset = 0
-    }
-  }
-
+  // Panels hydrate asynchronously after mount — islands, and a media strip that waits on the
+  // server. Absorbing that into the preview is what flexbox would do and keeps a saved node at
+  // the height it was saved at, so only take over once the user is demonstrably working here.
   const sample = () => {
-    calibrateOffset()
     chrome = chromeOf()
-    wanted = Math.max(min, flexEl().offsetHeight)
+    offset = card.offsetHeight - node.size[1]
+    wanted = Math.max(min, flexible.offsetHeight)
     applied = node.size[1]
   }
 
   const goLive = () => {
-    if (live || !laidOut()) return
+    if (live || !measurable()) return
     live = true
-    if (measurable()) {
-      sample()
-    } else {
-      calibrateOffset()
-      chrome = chromeOf()
-      wanted = Math.max(min, wanted)
-      applied = node.size[1]
-    }
-  }
-
-  const commitNodeHeight = (targetDomH: number) => {
-    const h = Math.round(targetDomH - offset)
-    applied = h
-    if (Math.abs(h - node.size[1]) < 1) return
-    node.setSize([node.size[0], h])
-    ;(app as any).graph?.setDirtyCanvas?.(true, true)
-  }
-
-  const enforceFloor = () => {
-    if (!laidOut()) return
-    const nextChrome = chromeOf()
-    if (!offsetReady || Math.abs(nextChrome - chrome) < 2) {
-      calibrateOffset()
-    }
-    chrome = nextChrome
-    const minDomH = chrome + min
-    const minNodeH = Math.round(minDomH - offset)
-    if (node.size[1] < minNodeH - 1) {
-      wanted = min
-      applied = minNodeH
-      node.setSize([node.size[0], minNodeH])
-      ;(app as any).graph?.setDirtyCanvas?.(true, true)
-    } else if (measurable()) {
-      sample()
-    }
+    sample()
   }
 
   const apply = () => {
     goLive()
     if (!live || !laidOut()) return
     chrome = chromeOf()
-    commitNodeHeight(chrome + Math.max(min, wanted))
+    const h = chrome + wanted - offset
+    applied = h
+    if (Math.abs(h - node.size[1]) < 1) return
+    node.setSize([node.size[0], h])
+    ;(app as any).graph?.setDirtyCanvas?.(true, true)
   }
-
-  ;(apply as any).setWanted = (px: number): boolean => {
-    if (!laidOut() || !(px > 0)) return false
-    if (!live) {
-      live = true
-      calibrateOffset()
-    }
-    chrome = chromeOf()
-    wanted = Math.max(min, Math.round(px))
-    commitNodeHeight(chrome + wanted)
-    return true
-  }
-
-  ;(apply as any).enforceFloor = enforceFloor
 
   card.dataset.v2Height = '1'
   card.addEventListener('pointerdown', goLive, { capture: true })
@@ -189,52 +92,16 @@ export function bindCardHeight(node: ComfyNode, opts: {
     return prevConn?.apply(this, args)
   }
 
-  let releaseScheduled = false
   opts.scope.run(() => {
-    let rafId = 0
     const onResize = () => {
-      if (rafId) return
-      rafId = requestAnimationFrame(() => {
-        rafId = 0
-        if (!laidOut()) return
-        const nextChrome = chromeOf()
-        if (!live) {
-          calibrateOffset()
-          chrome = nextChrome
-          // Even before going live, never allow content panels to overflow or crush the preview below min
-          if (flexEl().offsetHeight < min - 2 || card.scrollHeight > card.offsetHeight + 4) {
-            goLive()
-            apply()
-          }
-          return
-        }
-        if (Math.abs(nextChrome - chrome) >= 2) {
-          chrome = nextChrome
-          apply()
-          return
-        }
-        if (isUserPointerActive()) {
-          if (!releaseScheduled) {
-            releaseScheduled = true
-            onNextPointerRelease(() => {
-              releaseScheduled = false
-              enforceFloor()
-            })
-          }
-          return
-        }
-        if (measurable() && Math.abs(node.size[1] - applied) >= 1) {
-          enforceFloor()
-        }
-      })
+      if (!laidOut()) return
+      if (!live) { chrome = chromeOf(); return }
+      // chrome moved: we drive the node. chrome steady but the card moved: the user did.
+      if (chromeOf() !== chrome) apply()
+      else if (measurable() && Math.abs(node.size[1] - applied) >= 1) sample()
     }
     useResizeObserver(card, onResize)
-    useResizeObserver(opts.flexible, onResize)
-    for (const child of Array.from(card.children)) {
-      if (child instanceof HTMLElement && child !== opts.flexible) {
-        useResizeObserver(child, onResize)
-      }
-    }
+    useResizeObserver(flexible, onResize)
   })
   return apply
 }

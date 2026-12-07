@@ -1,0 +1,26 @@
+{
+  "updated_at": "2026-12-07 19:33:35",
+  "comfytv_version": "1.17.1",
+  "needs_frontend_build": true,
+  "any_skipped": false,
+  "patches": {
+    "append_pool": {
+      "enabled": true,
+      "applied": true,
+      "skipped": false,
+      "edits_applied": 17,
+      "edits_already_present": 0,
+      "touches_frontend": true,
+      "error": ""
+    },
+    "adaptive_768p": {
+      "enabled": true,
+      "applied": true,
+      "skipped": false,
+      "edits_applied": 24,
+      "edits_already_present": 0,
+      "touches_frontend": true,
+      "error": ""
+    }
+  }
+}

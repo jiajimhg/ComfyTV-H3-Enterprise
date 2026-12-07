@@ -6,7 +6,7 @@ vi.mock('@/composables/widgets/useProxiedVideoUrl', () => ({
   autoProxyOutput: (...a: unknown[]) => (autoProxyOutput as (...x: unknown[]) => unknown)(...a),
 }))
 
-import { useStageStore, computePickedImageUrl, computePickedFromBatch, imagePoolCount, mergeImagePool, POOL_MAX_ITEMS, nextPickerPool, toImagePoolJson, removeImageFromPool, type StageState } from './stageStore'
+import { useStageStore, computePickedImageUrl, computePickedFromBatch, imagePoolCount, mergeImagePool, nextPickerPool, toImagePoolJson, removeImageFromPool, type StageState } from './stageStore'
 
 function freshState(overrides: Partial<StageState> = {}): StageState {
   return {
@@ -528,16 +528,6 @@ describe('mergeImagePool', () => {
     expect(urls(mergeImagePool('', pool('a')))).toEqual(['a'])
   })
 
-  it('caps each node pool at POOL_MAX_ITEMS, dropping the oldest', () => {
-    const old = Array.from({ length: POOL_MAX_ITEMS }, (_, i) => `old${i}`)
-    const merged = mergeImagePool(pool(...old), pool('new1', 'new2'))
-    const out = urls(merged)
-    expect(out.length).toBe(POOL_MAX_ITEMS)
-    expect(out.slice(0, 3)).toEqual(['new1', 'new2', 'old0'])
-    expect(out).not.toContain(`old${POOL_MAX_ITEMS - 1}`)
-    expect(indices(merged)[POOL_MAX_ITEMS - 1]).toBe(String(POOL_MAX_ITEMS))
-  })
-
   it('ignores entries without an image_url and bad JSON', () => {
     const incoming = JSON.stringify({ images: [{ index: '1' }, img('a')] })
     expect(urls(mergeImagePool('not json', incoming))).toEqual(['a'])
@@ -814,30 +804,5 @@ describe('stageStore live sampling preview', () => {
     store.applyExecutionError(state, { message: 'boom' })
     expect(state.livePreview).toBeNull()
     revoke.mockRestore()
-  })
-
-  it('deduplicates identical executed payloads within the same turn while allowing distinct runs', async () => {
-    const store = useStageStore()
-    const node: any = { id: 74, comfyClass: 'ComfyTV.ImageStage', properties: {}, widgets: [] }
-    const state = store.registerStage(node, 'image-batch')
-    const msg1 = {
-      output: [JSON.stringify({ images: [{ index: '1', image_url: '/view?filename=a.png' }] })],
-      picked: ['/view?filename=a.png'],
-      picked_index: [1],
-      output_id: [101],
-    }
-    store.applyExecutedPayload(state, msg1)
-    store.applyExecutedPayload(state, msg1)
-    store.applyExecutedPayload(state, { ...msg1 })
-    expect(imagePoolCount(state.output)).toBe(1)
-
-    const msg2 = {
-      output: [JSON.stringify({ images: [{ index: '1', image_url: '/view?filename=b.png' }] })],
-      picked: ['/view?filename=b.png'],
-      picked_index: [1],
-      output_id: [102],
-    }
-    store.applyExecutedPayload(state, msg2)
-    expect(imagePoolCount(state.output)).toBe(2)
   })
 })

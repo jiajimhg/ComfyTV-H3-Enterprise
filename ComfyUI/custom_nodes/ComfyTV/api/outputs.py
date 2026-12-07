@@ -150,32 +150,3 @@ async def patch_output_picked_index(request: web.Request) -> web.Response:
     if row is None:
         return web.json_response({"error": "output not found"}, status=404)
     return web.json_response({"output": row})
-
-
-@routes.post("/comfytv/outputs/{oid}/batch_pool")
-async def patch_output_batch_pool(request: web.Request) -> web.Response:
-    try:
-        oid = int(request.match_info["oid"])
-    except ValueError:
-        return web.json_response({"error": "invalid output id"}, status=400)
-    try:
-        body = await request.json()
-    except Exception:
-        return web.json_response({"error": "invalid JSON body"}, status=400)
-    pool_raw = body.get("payload_json")
-    picked = body.get("picked_index")
-    import json as _json
-    if isinstance(pool_raw, str):
-        try:
-            pool_obj = _json.loads(pool_raw) if pool_raw.strip() else {"images": []}
-        except Exception:
-            return web.json_response({"error": "invalid payload_json"}, status=400)
-    elif isinstance(pool_raw, dict):
-        pool_obj = pool_raw
-    else:
-        pool_obj = {"images": []}
-    picked_int = int(picked) if isinstance(picked, (int, float)) else None
-    row = storage.update_output_batch_pool(oid, pool_obj, picked_index=picked_int)
-    if row is None:
-        return web.json_response({"error": "output not found"}, status=404)
-    return web.json_response({"output": row})

@@ -168,8 +168,6 @@ export const useStageStore = defineStore('comfytv-stage', () => {
   const stages = new WeakMap<object, StageState>()
   const nodeOf = new WeakMap<StageState, any>()
   const refreshers = new WeakMap<object, () => void>()
-  const appliedPayloads = new WeakSet<object>()
-  const inFlightExecSig = new WeakMap<StageState, string>()
   const stateTick = ref(0)
 
   function registerStage(
@@ -211,7 +209,7 @@ export const useStageStore = defineStore('comfytv-stage', () => {
         for (const linkId of out?.links ?? []) {
           const link = typeof graph.links?.get === 'function'
             ? graph.links.get(linkId)
-            : (graph.links?.[linkId] ?? graph.getLink?.(linkId))
+            : graph.links?.[linkId]
           const target = link ? graph.getNodeById?.(link.target_id) : null
           if (!target || seen.has(target)) continue
           seen.add(target)
@@ -280,19 +278,6 @@ export const useStageStore = defineStore('comfytv-stage', () => {
   }
 
   function applyExecutedPayload(state: StageState, msg: any) {
-    if (msg && typeof msg === 'object') {
-      if (appliedPayloads.has(msg)) return
-      appliedPayloads.add(msg)
-      let sig = ''
-      try { sig = JSON.stringify(msg) } catch { }
-      if (sig) {
-        if (inFlightExecSig.get(state) === sig) return
-        inFlightExecSig.set(state, sig)
-        queueMicrotask(() => {
-          if (inFlightExecSig.get(state) === sig) inFlightExecSig.delete(state)
-        })
-      }
-    }
     const payload = Array.isArray(msg?.output) ? msg.output[0] : msg?.output
     const picked = Array.isArray(msg?.picked) ? msg.picked[0] : msg?.picked
     const pickedIdxRaw = Array.isArray(msg?.picked_index) ? msg.picked_index[0] : msg?.picked_index
@@ -308,20 +293,19 @@ export const useStageStore = defineStore('comfytv-stage', () => {
     let s = typeof payload === 'string' ? payload : String(payload)
     let effectivePicked = picked
     let effectivePickedIdx = pickedIdxRaw
-
     const ownerNode = nodeOf.get(state)
-    const isAccumulatingImageStage =
-      state.kind === 'image-batch' && ownerNode?.comfyClass === 'ComfyTV.ImageStage'
-    const isAccumulatingVideoStage =
-      state.kind === 'video' && ownerNode?.comfyClass === 'ComfyTV.VideoStage'
-
+    const defaultAppend = (() => {
+      try { return typeof localStorage !== 'undefined' ? localStorage.getItem('directorStudio.patch.appendPoolDefault') !== '0' : true }
+      catch { return true }
+    })()
+    const nodeAppendOn = (n: any) => (n?.properties?.comfytv_append_results === false ? false : (n?.properties?.comfytv_append_results === true ? true : defaultAppend))
+    const isAccumulatingImageStage = state.kind === 'image-batch' && ownerNode?.comfyClass === 'ComfyTV.ImageStage'
+    const isAccumulatingVideoStage = state.kind === 'video' && ownerNode?.comfyClass === 'ComfyTV.VideoStage'
     if (isAccumulatingImageStage) {
       const props = (ownerNode.properties ??= {})
-      const append = props.comfytv_append_results !== false
+      const append = nodeAppendOn(ownerNode)
       const wasCleared = props.comfytv_image_pool === '__cleared__'
-      const existingRaw = wasCleared
-        ? null
-        : (state.pool || (state.output ? toImagePoolJson(state.output) : null))
+      const existingRaw = wasCleared ? null : (state.pool || (state.output ? toImagePoolJson(state.output) : null))
       const incomingPool = toImagePoolJson(s)
       if (append && existingRaw && imagePoolCount(existingRaw) > 0) {
         s = mergeImagePool(existingRaw, incomingPool)
@@ -336,24 +320,17 @@ export const useStageStore = defineStore('comfytv-stage', () => {
         const numOid = Number(outId)
         props.comfytv_pool_oid = numOid
         if (append && existingRaw && imagePoolCount(existingRaw) > 0 && Number.isFinite(numOid) && numOid > 0) {
-          void import('@/composables/stages/stageApi')
-            .then(m => m.postBatchPool(numOid, s, 1))
-            .catch(() => {})
+          void import('@/v2/_patch_append_pool').then(m => m.postBatchPool(numOid, s, 1)).catch(() => {})
         }
       }
       const idxW = ownerNode.widgets?.find((w: any) => w.name === 'selected_index')
       if (idxW && effectivePickedIdx != null) idxW.value = Number(effectivePickedIdx) || 1
     } else if (isAccumulatingVideoStage) {
       const props = (ownerNode.properties ??= {})
-      const append = props.comfytv_append_results !== false
+      const append = nodeAppendOn(ownerNode)
       const wasCleared = props.comfytv_video_pool === '__cleared__'
-      const savedPropPool =
-        typeof props.comfytv_video_pool === 'string' && props.comfytv_video_pool.trim().startsWith('{')
-          ? props.comfytv_video_pool
-          : null
-      const existingRaw = wasCleared
-        ? null
-        : (state.pool || savedPropPool || (state.output ? toImagePoolJson(state.output) : null))
+      const savedPropPool = typeof props.comfytv_video_pool === 'string' && props.comfytv_video_pool.trim().startsWith('{') ? props.comfytv_video_pool : null
+      const existingRaw = wasCleared ? null : (state.pool || savedPropPool || (state.output ? toImagePoolJson(state.output) : null))
       const incomingPool = toImagePoolJson(s)
       const poolJson = (append && existingRaw && imagePoolCount(existingRaw) > 0)
         ? mergeImagePool(existingRaw, incomingPool)
@@ -366,13 +343,10 @@ export const useStageStore = defineStore('comfytv-stage', () => {
         const numOid = Number(outId)
         props.comfytv_pool_oid = numOid
         if (Number.isFinite(numOid) && numOid > 0) {
-          void import('@/composables/stages/stageApi')
-            .then(m => m.postBatchPool(numOid, poolJson, 1))
-            .catch(() => {})
+          void import('@/v2/_patch_append_pool').then(m => m.postBatchPool(numOid, poolJson, 1)).catch(() => {})
         }
       }
     }
-
     state.output = s
     while (state.outputs.length < 1) state.outputs.push(null)
     state.outputs[0] = s
@@ -429,10 +403,7 @@ export const useStageStore = defineStore('comfytv-stage', () => {
 
   function setImageBatchPool(node: any, state: StageState, poolJson: string, pickedIdx = 1) {
     const count = imagePoolCount(poolJson)
-    if (count <= 0) {
-      clearImageBatchPool(node, state)
-      return
-    }
+    if (count <= 0) { clearImageBatchPool(node, state); return }
     const clampedIdx = Math.max(1, Math.min(count, Math.floor(pickedIdx || 1)))
     state.pool = poolJson
     state.pickedIndex = clampedIdx
@@ -441,20 +412,17 @@ export const useStageStore = defineStore('comfytv-stage', () => {
     if (node) {
       const props = (node.properties ??= {})
       props.comfytv_image_pool = poolJson
-      if (state.outputId != null && state.outputId > 0) {
-        props.comfytv_pool_oid = state.outputId
-      }
+      if (state.outputId != null && state.outputId > 0) props.comfytv_pool_oid = state.outputId
     }
+    const pickedUrl = computePickedFromBatch(poolJson, clampedIdx)
     while (state.outputs.length < 2) state.outputs.push(null)
     state.output = poolJson
     state.outputs[0] = poolJson
-    state.outputs[1] = computePickedFromBatch(poolJson, clampedIdx)
+    state.outputs[1] = pickedUrl
     notifyConsumers(state)
     if (state.outputId != null && state.outputId > 0) {
       const oid = state.outputId
-      void import('@/composables/stages/stageApi')
-        .then(m => m.postBatchPool(oid, poolJson, clampedIdx))
-        .catch(() => {})
+      void import('@/v2/_patch_append_pool').then(m => m.postBatchPool(oid, poolJson, clampedIdx)).catch(() => {})
     }
   }
 
@@ -466,9 +434,7 @@ export const useStageStore = defineStore('comfytv-stage', () => {
     if (node) {
       const props = (node.properties ??= {})
       props.comfytv_image_pool = '__cleared__'
-      if (state.outputId != null && state.outputId > 0) {
-        props.comfytv_pool_oid = state.outputId
-      }
+      if (state.outputId != null && state.outputId > 0) props.comfytv_pool_oid = state.outputId
     }
     while (state.outputs.length < 2) state.outputs.push(null)
     state.output = null
@@ -477,27 +443,20 @@ export const useStageStore = defineStore('comfytv-stage', () => {
     notifyConsumers(state)
     if (state.outputId != null && state.outputId > 0) {
       const oid = state.outputId
-      void import('@/composables/stages/stageApi')
-        .then(m => m.postBatchPool(oid, JSON.stringify({ images: [] }), 1))
-        .catch(() => {})
+      void import('@/v2/_patch_append_pool').then(m => m.postBatchPool(oid, JSON.stringify({ images: [] }), 1)).catch(() => {})
     }
   }
 
   function setVideoStagePool(node: any, state: StageState, poolJson: string, pickedIdx = 1) {
     const count = imagePoolCount(poolJson)
-    if (count <= 0) {
-      clearVideoStagePool(node, state)
-      return
-    }
+    if (count <= 0) { clearVideoStagePool(node, state); return }
     const clampedIdx = Math.max(1, Math.min(count, Math.floor(pickedIdx || 1)))
     state.pool = poolJson
     state.pickedIndex = clampedIdx
     if (node) {
       const props = (node.properties ??= {})
       props.comfytv_video_pool = poolJson
-      if (state.outputId != null && state.outputId > 0) {
-        props.comfytv_pool_oid = state.outputId
-      }
+      if (state.outputId != null && state.outputId > 0) props.comfytv_pool_oid = state.outputId
     }
     const pickedUrl = computePickedFromBatch(poolJson, clampedIdx)
     while (state.outputs.length < 1) state.outputs.push(null)
@@ -506,9 +465,7 @@ export const useStageStore = defineStore('comfytv-stage', () => {
     notifyConsumers(state)
     if (state.outputId != null && state.outputId > 0) {
       const oid = state.outputId
-      void import('@/composables/stages/stageApi')
-        .then(m => m.postBatchPool(oid, poolJson, clampedIdx))
-        .catch(() => {})
+      void import('@/v2/_patch_append_pool').then(m => m.postBatchPool(oid, poolJson, clampedIdx)).catch(() => {})
     }
   }
 
@@ -518,9 +475,7 @@ export const useStageStore = defineStore('comfytv-stage', () => {
     if (node) {
       const props = (node.properties ??= {})
       props.comfytv_video_pool = '__cleared__'
-      if (state.outputId != null && state.outputId > 0) {
-        props.comfytv_pool_oid = state.outputId
-      }
+      if (state.outputId != null && state.outputId > 0) props.comfytv_pool_oid = state.outputId
     }
     while (state.outputs.length < 1) state.outputs.push(null)
     state.output = null
@@ -528,9 +483,7 @@ export const useStageStore = defineStore('comfytv-stage', () => {
     notifyConsumers(state)
     if (state.outputId != null && state.outputId > 0) {
       const oid = state.outputId
-      void import('@/composables/stages/stageApi')
-        .then(m => m.postBatchPool(oid, JSON.stringify({ images: [] }), 1))
-        .catch(() => {})
+      void import('@/v2/_patch_append_pool').then(m => m.postBatchPool(oid, JSON.stringify({ images: [] }), 1)).catch(() => {})
     }
   }
 
@@ -621,8 +574,6 @@ export function imagePoolCount(json: string | null | undefined): number {
   }
 }
 
-/** 每个节点自己的攒图 / 攒片池最多保留的条数（按节点计，不限制整个项目）。
- *  超出的旧条目只是移出池子，文件本身仍在输出目录与资产库里。 */
 export const POOL_MAX_ITEMS = 48
 
 export function mergeImagePool(

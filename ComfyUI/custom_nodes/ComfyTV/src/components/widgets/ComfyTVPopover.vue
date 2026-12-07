@@ -75,14 +75,11 @@ onScopeDispose(() => { if (closeCurrent === close) closeCurrent = null })
   z-index: 998;
   display: flex;
   flex-direction: column;
-  max-height: var(--reka-popover-content-available-height, 74vh);
+  max-height: var(--reka-popover-content-available-height, 70vh);
   overflow: auto;
   overscroll-behavior: contain;
-  border-radius: 10px;
+  border-radius: 8px;
   box-shadow: 0 10px 32px rgba(0, 0, 0, .45);
-}
-html[style*="color-scheme: light"] .v2-pop {
-  box-shadow: 0 10px 28px rgba(15, 23, 42, .14), 0 2px 6px rgba(15, 23, 42, .07);
 }
 .v2-pop > * { margin-top: 0; }
 </style>

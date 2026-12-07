@@ -1,7 +1,6 @@
 import { useResizeObserver } from '@vueuse/core'
-import { computed, h, onScopeDispose, watch, type EffectScope } from 'vue'
+import { h, onScopeDispose, watch, type EffectScope } from 'vue'
 
-import { useMediaInfo } from '@/composables/stages/useMediaInfo'
 import { t } from '@/i18n'
 import { app, type ComfyNode } from '@/lib/comfyApp'
 import { isPoolPickerKind, useStageStore, type StageState } from '@/stores/stageStore'
@@ -12,14 +11,8 @@ import { bindClusterHoverIntent, nudgeSlotAnchors } from '@/v2/nodeDrag'
 import { observeProperty } from '@/v2/observeProps'
 import { bindLodPoster, registerCull } from '@/v2/lodV2'
 import { cancelMeasure, scheduleMeasure } from '@/v2/measureBatch'
-import {
-  bindCardHeight,
-  el,
-  isUserPointerActive,
-  onNextPointerRelease,
-  stopNativeAutoGrow,
-} from '@/v2/shellCommon'
-import { useWidgetValues } from '@/v2/useWidgetValues'
+import { el, stopNativeAutoGrow } from '@/v2/shellCommon'
+import { bindAdaptiveCardHeight, bindAdaptivePreviewAspect, isUserPointerActive, onNextPointerRelease } from '@/v2/_patch_adaptive_aspect'
 
 export function bindShellChrome(node: ComfyNode, opts: {
   scope: EffectScope
@@ -41,15 +34,9 @@ export function bindShellChrome(node: ComfyNode, opts: {
       : socketAnchor
 
   stopNativeAutoGrow(node)
-  anyNode.badges = []
-  anyNode.drawBadges = () => {}
   if (opts.manageHeight) {
-    anyNode.__comfytvSyncHeight = bindCardHeight(node, {
-      scope,
-      card,
-      flexible: socketAnchor,
-      resolveFlexible: resolveAnchor,
-      min: opts.manageHeight.min,
+    anyNode.__comfytvSyncHeight = bindAdaptiveCardHeight(node, {
+      scope, card, flexible: socketAnchor, resolveFlexible: resolveAnchor, min: opts.manageHeight.min,
     })
   }
 
@@ -95,13 +82,9 @@ export function bindShellChrome(node: ComfyNode, opts: {
         { immediate: true },
       )
     })
-    if (!opts.skipMeta) {
-      bindMediaMeta(state, opts.media, socketAnchor, scope)
-    }
+    if (!opts.skipMeta) bindMediaMeta(state, opts.media, socketAnchor, scope)
     if (opts.lod && opts.media) bindLodPoster(card, socketAnchor, state, opts.media.source, scope)
-    if (opts.manageHeight && opts.media) {
-      bindAdaptivePreviewAspect(node, state, opts.media.source, socketAnchor, resolveAnchor, scope)
-    }
+    if (opts.manageHeight && opts.media) bindAdaptivePreviewAspect(node, state, opts.media.source, socketAnchor, resolveAnchor, scope)
   }
 
   const titleEl = card.querySelector<HTMLElement>('.v2-handle span')
@@ -196,9 +179,8 @@ export function bindShellChrome(node: ComfyNode, opts: {
     scheduleMeasure(card, () => {
       const r = root
       if (!r || !card.isConnected) return null
-      const anchorEl = resolveAnchor()
       const rootBox = r.getBoundingClientRect()
-      const box = anchorEl.getBoundingClientRect()
+      const box = resolveAnchor().getBoundingClientRect()
       if (!(rootBox.height > 0 && box.height > 0)) return null
       const scale = rootBox.height / (r.offsetHeight || rootBox.height)
       const mid = socketY === 'center'
@@ -213,10 +195,7 @@ export function bindShellChrome(node: ComfyNode, opts: {
               nudgeDeferred = true
               onNextPointerRelease(() => {
                 nudgeDeferred = false
-                if (r.isConnected) {
-                  nudgedY = y
-                  nudgeSlotAnchors(r)
-                }
+                if (r.isConnected) { nudgedY = y; nudgeSlotAnchors(r) }
               })
             }
           } else {
@@ -294,156 +273,4 @@ function bindMediaMeta(
     }),
   })
   scope.run(() => onScopeDispose(() => islands.unmountAll()))
-}
-
-function parseRatioString(raw: unknown): number | null {
-  const s = String(raw ?? '').trim()
-  if (!s || s.toLowerCase() === 'auto') return null
-  const [a, b] = s.split(':').map(Number)
-  if (Number.isFinite(a) && Number.isFinite(b) && a > 0 && b > 0) {
-    return a / b
-  }
-  return null
-}
-
-function bindAdaptivePreviewAspect(
-  node: ComfyNode,
-  state: StageState,
-  source: MediaSource,
-  socketAnchor: HTMLElement,
-  resolveAnchor: () => HTMLElement,
-  scope: EffectScope,
-) {
-  const anyNode = node as any
-  scope.run(() => {
-    const { values } = useWidgetValues(() => node, ['aspect_ratio'])
-
-    const outUrl = computed(() => pickedMediaItem(state, source)?.url ?? '')
-    const outInfo = useMediaInfo(outUrl)
-
-    const upstreamImgUrl = computed(() => {
-      const fromInputs = (state.inputs ?? []).find(
-        inp => (inp.type === 'COMFYTV_IMAGE' || inp.slot.includes('image')) && !!inp.content,
-      )?.content
-      return fromInputs ? String(fromInputs) : ''
-    })
-    const upInfo = useMediaInfo(upstreamImgUrl)
-
-    const explicitLockedRatio = computed<number | null>(() => parseRatioString(values.aspect_ratio))
-
-    const readAttrRatio = (): number | null => {
-      const anchor = resolveAnchor()
-      const aw = Number(anchor.dataset.mediaW)
-      const ah = Number(anchor.dataset.mediaH)
-      return aw > 0 && ah > 0 ? aw / ah : null
-    }
-
-    const targetRatio = computed<number | null>(() => {
-      const ow = Number(outInfo.value?.width)
-      const oh = Number(outInfo.value?.height)
-      if (ow > 0 && oh > 0) return ow / oh
-
-      const attrR = readAttrRatio()
-      if (attrR) return attrR
-
-      if (outUrl.value) return null
-      if (explicitLockedRatio.value) return explicitLockedRatio.value
-
-      const uw = Number(upInfo.value?.width)
-      const uh = Number(upInfo.value?.height)
-      if (uw > 0 && uh > 0) return uw / uh
-
-      return values.aspect_ratio != null ? 16 / 9 : null
-    })
-
-    let lastAppliedW = 0
-    let lastAppliedRatio = 0
-    let idleNodeSize: [number, number] = [node.size[0], node.size[1]]
-    let dragReleasePending = false
-
-    const updateFitAttr = (anchor: HTMLElement, ratio: number | null) => {
-      if (!ratio || !(ratio > 0) || anchor.dataset.grid === '1') {
-        delete anchor.dataset.fit
-        return
-      }
-      const w = anchor.clientWidth
-      const h = anchor.clientHeight
-      if (!(w > 40 && h > 40)) return
-      const expectedH = w / ratio
-      anchor.dataset.fit = Math.abs(h - expectedH) <= 6 ? 'exact' : ''
-    }
-
-    const syncAspectHeight = (force = false) => {
-      const anchor = resolveAnchor()
-      if (anchor.dataset.grid === '1') {
-        delete anchor.dataset.fit
-        return
-      }
-      const ratio = targetRatio.value ?? readAttrRatio()
-      if (!ratio || !(ratio > 0)) {
-        delete anchor.dataset.fit
-        return
-      }
-      const w = anchor.clientWidth
-      if (!(w > 40)) return
-      if (!force && Math.abs(w - lastAppliedW) < 2 && Math.abs(ratio - lastAppliedRatio) < 0.005) {
-        updateFitAttr(anchor, ratio)
-        return
-      }
-      const rawH = Math.round(w / ratio)
-      const clampedH = Math.max(92, Math.min(680, rawH))
-      const syncFn = anyNode.__comfytvSyncHeight as any
-      if (typeof syncFn?.setWanted === 'function') {
-        const applied = syncFn.setWanted(clampedH)
-        if (applied === false) return
-      }
-      lastAppliedW = w
-      lastAppliedRatio = ratio
-      anchor.dataset.fit = Math.abs(clampedH - rawH) <= 5 ? 'exact' : ''
-      idleNodeSize = [node.size[0], node.size[1]]
-    }
-
-    watch(
-      () => [targetRatio.value, outUrl.value] as const,
-      () => {
-        requestAnimationFrame(() => syncAspectHeight(true))
-      },
-      { immediate: true },
-    )
-
-    useResizeObserver(socketAnchor, () => {
-      const anchor = resolveAnchor()
-      const ratio = targetRatio.value ?? readAttrRatio()
-      if (isUserPointerActive()) {
-        // Never fight user pointer resize mid-drag; keep contain fit if stretched freely
-        updateFitAttr(anchor, ratio)
-        if (!dragReleasePending) {
-          const [w0, h0] = idleNodeSize
-          dragReleasePending = true
-          onNextPointerRelease(() => {
-            dragReleasePending = false
-            const dw = Math.abs(node.size[0] - w0)
-            const dh = Math.abs(node.size[1] - h0)
-            idleNodeSize = [node.size[0], node.size[1]]
-            const locked = explicitLockedRatio.value != null
-            const horizontalResize = dw >= 6 && dh < 14
-            if (locked || horizontalResize) {
-              syncAspectHeight(true)
-            } else {
-              ;(anyNode.__comfytvSyncHeight as any)?.enforceFloor?.()
-              updateFitAttr(resolveAnchor(), targetRatio.value ?? readAttrRatio())
-            }
-          })
-        }
-        return
-      }
-      idleNodeSize = [node.size[0], node.size[1]]
-      const w = anchor.clientWidth
-      if (w > 40 && Math.abs(w - lastAppliedW) >= 2) {
-        syncAspectHeight(false)
-      } else {
-        updateFitAttr(anchor, ratio)
-      }
-    })
-  })
 }

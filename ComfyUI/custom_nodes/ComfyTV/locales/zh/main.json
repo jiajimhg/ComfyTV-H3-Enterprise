@@ -22,8 +22,7 @@
     "genopt": {
       "resolution": "清晰度",
       "ratio": "比例",
-      "count": "生成数量",
-      "autoRatio": "自适应"
+      "count": "生成数量"
     },
     "panelCollapse": "收起面板——只保留一行信息和运行按钮",
     "panelExpand": "展开面板",
@@ -47,8 +46,6 @@
     "cropHint": "连入上游图片开始裁剪",
     "batchCount": "{n}张",
     "batchPos": "{i}/{n}张",
-    "videoCount": "{n}条",
-    "videoPos": "{i}/{n}条",
     "refsCount": "{n} 个引用",
     "poolCount": "池内 {n} 张",
     "clear": "清空",
@@ -253,15 +250,7 @@
       "loadFailed": "工作流加载失败：{detail}",
       "saveFailed": "保存失败：{detail}",
       "needsOutput": "至少选择一个输出",
-      "kinds": {
-        "image": "图像",
-        "images": "图像批次",
-        "video": "视频",
-        "audio": "音频",
-        "model": "3D 模型",
-        "text": "文本",
-        "param": "参数"
-      },
+      "kinds": { "image": "图像", "images": "图像批次", "video": "视频", "audio": "音频", "model": "3D 模型", "text": "文本", "param": "参数" },
       "summary": "{inputs} 个输入 · {outputs} 个输出",
       "moveUp": "上移",
       "asPrompt": "由卡片主提示词驱动（支持 {'@'} 引用）",
@@ -297,15 +286,7 @@
       "grid": "宫格切分",
       "panorama": "全景",
       "crop": "裁剪",
-      "download": "下载",
-      "toVideo": "转视频",
-      "toVideoTip": "在右侧派生视频阶段并自动连入当前图（默认选用 Pika H3 6步 FLF2V 音画同步工作流）",
-      "tailFrame": "推演尾帧",
-      "tailFrameTip": "在右侧派生 Nano Banana 2.1 生图阶段并连入当前图，自动预填 5 秒后连贯动作尾帧提示词",
-      "charSheet": "角色卡",
-      "charSheetTip": "基于当前图一键提取生成 16:9 工业级全套角色三视图+微表情设定卡（纯白无字）",
-      "extendImage": "末帧改图",
-      "extendImageTip": "抽取本段视频最后一帧并连入 Nano Banana 2.1 图像阶段，改图或换景后可继续无缝拍下一镜"
+      "download": "下载"
     }
   },
   "workflow": {
@@ -476,11 +457,7 @@
     "reset": "恢复默认",
     "on": "开",
     "off": "关",
-    "status": {
-      "checking": "检测中…",
-      "online": "已连接",
-      "offline": "未连接"
-    },
+    "status": { "checking": "检测中…", "online": "已连接", "offline": "未连接" },
     "blender": {
       "section": "Blender 桥接"
     },
@@ -502,20 +479,12 @@
       "v2-lod-scale": {
         "label": "海报图模式阈值",
         "desc": "画布缩放低于此值时，V2 卡片收起为缩略图并显示播放/放大按钮；放大越过阈值后面板恢复。",
-        "options": {
-          "30": "30%",
-          "42": "42%",
-          "50": "50%",
-          "60": "60%"
-        }
+        "options": { "30": "30%", "42": "42%", "50": "50%", "60": "60%" }
       },
       "v2-lod-fill": {
         "label": "海报图底",
         "desc": "缩略图留白部分用什么填充：图片预览同款棋盘格，或同一张画面压暗后铺满整卡。",
-        "options": {
-          "checker": "棋盘格",
-          "image": "同图压暗铺满"
-        }
+        "options": { "checker": "棋盘格", "image": "同图压暗铺满" }
       },
       "auto-picker": {
         "label": "运行时自动接挑选节点",
@@ -887,67 +856,31 @@
     }
   },
   "promptHelper": {
-    "open": "提示词助手 —— 已按【生图 / 视频】严格分离专属模板与影视词条",
-    "badgeImage": "🎨 当前：图像阶段专属模板库（Nano Banana 2.1）",
-    "badgeVideo": "🎬 当前：视频阶段专属模板库（MiniMax H3 / Veo 3.1）",
-    "switchToImage": "切到生图库",
-    "switchToVideo": "切到视频库",
-    "switchScopeHint": "默认根据当前卡片类型自动匹配，也可手动切换查看另一套模板",
-    "usageHint": "先在框内输入简短想法（如：黑衣女侠立于雪林），点击【模板】即自动套壳为完整提示词；下方圆角标签可点击开关叠加。",
+    "open": "提示词助手 —— 快速起步 & 增强标签",
     "templates": "模板",
-    "imageTemplates": "【生图专属】工业设定卡与分镜模板",
-    "videoTemplates": "【视频专属】MiniMax H3 / Veo 音画导演模板",
     "template": {
-      "charTurnaround16x9": "🎭 16:9 全套角色三视图卡",
-      "charH3Gray3x4": "🧍 3:4 H3锁脸单人灰底卡",
-      "storyboardGrid": "🎞️ 3×3 连续电影九宫格分镜",
-      "tailFrame5s": "⏭️ 首帧推演 5 秒后尾帧",
-      "multiRefFusion": "👗 多图融合 · 换装/入景",
-      "productSheet": "📦 商业产品多角度设定卡",
-      "moodBoard": "🎨 视觉情绪概念板",
-      "upscale": "🔍 像素级无损超清精修",
-      "characterSheet": "🎭 角色设定表",
-      "h3I2vStandard": "🎬 H3 图生视频 · 标准音画同步",
-      "h3Flf2vBridge": "🔗 H3 首尾帧过渡 · 丝滑衔接",
-      "h3CnDialogue": "🗣️ H3 中文口型对白 · 原声表演",
-      "h3R2vLockface": "🧩 H3 多图锁脸 · 剥离灰底入实景",
-      "h3T2vMultishot": "🎥 H3 纯文生视频 · 双镜切镜叙事",
-      "veo31Cinematic": "☁️ Veo 3.1 云端电影实拍音画"
+      "storyboardGrid": "分镜九宫格",
+      "characterSheet": "角色设定表",
+      "moodBoard": "情绪板",
+      "upscale": "高清放大"
     },
-    "quickStart": "【生图专属】电影美学快速起步",
+    "quickStart": "快速起步",
     "quick": {
-      "cinemaStill": "🎞️ 电影实拍剧照",
-      "wuxia": "⚔️ 东方武侠美学",
-      "scifi": "🌃 赛博雨夜霓虹",
-      "portrait": "👤 85mm电影人像",
-      "wkwFilm": "🏮 港风复古胶片",
-      "anime": "✨ 剧场版动画光影",
-      "product": "💎 高奢商业棚拍",
-      "fantasy": "🐉 史诗奇幻概念",
-      "landscape": "🏔️ 电影风光",
-      "food": "🍜 商业美食",
-      "architecture": "🏛️ 建筑空间"
+      "portrait": "人像",
+      "landscape": "风景",
+      "product": "产品",
+      "fantasy": "奇幻",
+      "scifi": "科幻",
+      "food": "美食",
+      "architecture": "建筑",
+      "anime": "动漫"
     },
     "category": {
       "quality": "画质",
       "lighting": "光照",
       "mood": "氛围",
-      "style": "风格",
-      "imgFraming": "【生图】景别与镜头构图",
-      "imgLighting": "【生图】电影布光与氛围",
-      "imgGuardrail": "【生图】去黑边无水印护栏",
-      "vidCamera": "【视频】摄影机运镜控制",
-      "vidMotion": "【视频】物理动态与人物锁脸",
-      "vidSound": "【视频】立体声拟音与配乐"
-    },
-    "aiEnhance": "AI扩写",
-    "aiVisionImage": "看图写词",
-    "aiVisionVideo": "看图写镜",
-    "aiEnhancing": "扩写中…",
-    "aiEnhanceTip": "调用 Google 企业 Gemini 大模型，按当前阶段（生图/视频）将简短草稿扩写为工业级完整提示词",
-    "aiEnhanceVisionTip": "已检测到 {n} 张接入参考图！点击由 Gemini 多模态视觉看图并编写专属提示词（文字可留空）",
-    "aiUndoTip": "撤回刚才的 AI 扩写，恢复原草稿",
-    "aiNeedInput": "请先输入简短想法，或在卡片上方 ＋ 接入至少一张参考图后再点扩写"
+      "style": "风格"
+    }
   },
   "cameraPrompt": {
     "open": "电影感相机 —— 把相机/镜头/光圈编译进提示词",
@@ -996,13 +929,7 @@
     "slotEmpty": "这个工作流还没绑定参考图槽位 —— 先在侧边栏工作流配置里把 LoadImage 绑到「Upstream image #N」。"
   },
   "validator": {
-    "kind": {
-      "image": "图片",
-      "video": "视频",
-      "audio": "音频",
-      "text": "文本",
-      "model": "3D 模型"
-    },
+    "kind": { "image": "图片", "video": "视频", "audio": "音频", "text": "文本", "model": "3D 模型" },
     "unused": "「{label}」不接收{kind}输入 —— 这条连线运行时会被忽略。",
     "extra": "「{label}」只接收 {max} 个{kind}输入 —— 这条多出来的连线运行时会被忽略。",
     "needImage": "「{label}」需要一张图片 —— 点卡片上的 ＋ 添加参考图，或连一张图进来。",
@@ -1276,10 +1203,7 @@
     "remove": "删除",
     "removeTitle": "删除技能",
     "removeConfirm": "从磁盘删除技能「{name}」?此操作不可恢复。",
-    "source": {
-      "builtin": "内置",
-      "user": "用户"
-    }
+    "source": { "builtin": "内置", "user": "用户" }
   },
   "presets": {
     "imageVariant": {
@@ -1637,106 +1561,31 @@
       }
     },
     "audioChange": {
-      "clip": {
-        "label": "修剪",
-        "tooltip": "在波形时间线上修剪音频"
-      },
-      "split": {
-        "label": "分割",
-        "tooltip": "在指定点把音频一分为二"
-      },
-      "dynamics": {
-        "label": "压缩器",
-        "tooltip": "压缩 / 门限 / 限幅 / 咝声消除"
-      },
-      "loudness": {
-        "label": "响度",
-        "tooltip": "响度标准化（EBU R128 等）"
-      },
-      "duck": {
-        "label": "闪避",
-        "tooltip": "被侧链人声压低本轨音量"
-      },
-      "eq": {
-        "label": "均衡器",
-        "tooltip": "交互曲线的参数均衡器"
-      },
-      "saturate": {
-        "label": "饱和",
-        "tooltip": "温暖度、过载与软削波"
-      },
-      "modulation": {
-        "label": "调制",
-        "tooltip": "合唱、镶边、移相、颤音、震音"
-      },
-      "echo": {
-        "label": "回声",
-        "tooltip": "延迟与回声预设"
-      },
-      "stereo": {
-        "label": "声场",
-        "tooltip": "声像、宽度与中侧处理"
-      },
-      "time-pitch": {
-        "label": "变速变调",
-        "tooltip": "独立调整速度与音高"
-      },
-      "denoise": {
-        "label": "降噪",
-        "tooltip": "宽带噪声滤除"
-      },
-      "noise-reduction": {
-        "label": "谱门控",
-        "tooltip": "谱门控降噪，可接噪声样本"
-      },
-      "repair": {
-        "label": "修复工具",
-        "tooltip": "去咔哒、去削波、去电流声"
-      },
-      "convolve": {
-        "label": "卷积混响",
-        "tooltip": "用脉冲响应做卷积混响"
-      },
-      "deconvolve": {
-        "label": "逆卷积",
-        "tooltip": "从扫频录音还原脉冲响应"
-      },
-      "muse-reverb": {
-        "label": "算法混响",
-        "tooltip": "FDN 算法混响"
-      },
-      "mix": {
-        "label": "调音台",
-        "tooltip": "最多四轨混音，带增益与声像"
-      },
-      "crossfade": {
-        "label": "交叉淡化",
-        "tooltip": "两轨交叉淡化，可选曲线"
-      },
-      "stem-split": {
-        "label": "分轨",
-        "tooltip": "分离人声、鼓、贝斯与伴奏"
-      },
-      "analyze": {
-        "label": "分析",
-        "tooltip": "响度、统计与静音分析报告"
-      },
-      "mir": {
-        "label": "乐理探测",
-        "tooltip": "检测节拍、起音与音符生成标签"
-      },
-      "visualize": {
-        "label": "频谱图",
-        "tooltip": "渲染波形或频谱图片"
-      },
-      "segment-export": {
-        "label": "分段导出",
-        "tooltip": "检测分段并逐段导出文件"
-      },
-      "reactive": {
-        "label": "节奏打点",
-        "tooltip": "把节拍转成动画关键帧"
-      }
+      "clip": { "label": "修剪", "tooltip": "在波形时间线上修剪音频" },
+      "split": { "label": "分割", "tooltip": "在指定点把音频一分为二" },
+      "dynamics": { "label": "压缩器", "tooltip": "压缩 / 门限 / 限幅 / 咝声消除" },
+      "loudness": { "label": "响度", "tooltip": "响度标准化（EBU R128 等）" },
+      "duck": { "label": "闪避", "tooltip": "被侧链人声压低本轨音量" },
+      "eq": { "label": "均衡器", "tooltip": "交互曲线的参数均衡器" },
+      "saturate": { "label": "饱和", "tooltip": "温暖度、过载与软削波" },
+      "modulation": { "label": "调制", "tooltip": "合唱、镶边、移相、颤音、震音" },
+      "echo": { "label": "回声", "tooltip": "延迟与回声预设" },
+      "stereo": { "label": "声场", "tooltip": "声像、宽度与中侧处理" },
+      "time-pitch": { "label": "变速变调", "tooltip": "独立调整速度与音高" },
+      "denoise": { "label": "降噪", "tooltip": "宽带噪声滤除" },
+      "noise-reduction": { "label": "谱门控", "tooltip": "谱门控降噪，可接噪声样本" },
+      "repair": { "label": "修复工具", "tooltip": "去咔哒、去削波、去电流声" },
+      "convolve": { "label": "卷积混响", "tooltip": "用脉冲响应做卷积混响" },
+      "deconvolve": { "label": "逆卷积", "tooltip": "从扫频录音还原脉冲响应" },
+      "muse-reverb": { "label": "算法混响", "tooltip": "FDN 算法混响" },
+      "mix": { "label": "调音台", "tooltip": "最多四轨混音，带增益与声像" },
+      "crossfade": { "label": "交叉淡化", "tooltip": "两轨交叉淡化，可选曲线" },
+      "stem-split": { "label": "分轨", "tooltip": "分离人声、鼓、贝斯与伴奏" },
+      "analyze": { "label": "分析", "tooltip": "响度、统计与静音分析报告" },
+      "mir": { "label": "乐理探测", "tooltip": "检测节拍、起音与音符生成标签" },
+      "visualize": { "label": "频谱图", "tooltip": "渲染波形或频谱图片" },
+      "segment-export": { "label": "分段导出", "tooltip": "检测分段并逐段导出文件" },
+      "reactive": { "label": "节奏打点", "tooltip": "把节拍转成动画关键帧" }
     }
   },
   "shotCell": {
@@ -3299,35 +3148,5 @@
     "branchFrom": "从这条回复分支出新对话继续",
     "queue": "排队",
     "queuedHint": "已排队 — 当前轮结束后自动发送"
-  },
-  "directorStudio": {
-    "fabLabel": "导演拆镜台",
-    "fabTooltip": "输入一段剧本或创意，由 Google Gemini 自动拆解多分镜并在画布铺好【角色总卡 → 分镜首帧 → 音画视频 → 合成成片】全套连线",
-    "modalTitle": "🎬 AI 导演拆镜台 —— 剧本一键铺设多分镜工业画布",
-    "bannerTitle": "融合主流 AI 画布平台（TapNow / LibTV / Flow）工业级多镜流水线",
-    "bannerDesc": "输入一句话创意或分场脚本，Gemini 导演大脑将自动建立连续性台账，拆解景别交替的首帧提示词（Nano Banana 2.1）与音画同步视频提示词（MiniMax H3 / Veo 3.1），并在画布自动排布连线。",
-    "quickDemo": "一键填入灵感示例：",
-    "scriptLabel": "故事梗概 / 广告脚本 / 剧情片段",
-    "scriptPlaceholder": "例如：雨夜霓虹闪烁的老街，身穿黑风衣的女特工撑伞穿行；突然停步回头看向镜头说“别躲了，我看到你了”；随后收伞冲入深巷光影之中…",
-    "shotCount": "拆解分镜数量",
-    "shotUnit": "镜",
-    "aspectRatio": "目标画幅比例",
-    "durationPerShot": "单镜默认时长",
-    "videoEngine": "视频阶段默认工作流",
-    "styleLabel": "全片统一摄影与美术风格",
-    "lockCharacterToggle": "自动在最左侧生成「🎭 主角一致性设定总卡 (16:9 三视图)」并连入所有分镜首帧锁脸",
-    "concatToggle": "自动在最右侧串联「🎞️ 全片一键拼接成片」节点（各镜跑完点一下即合成完整短片）",
-    "generatingStatus": "⏳ 正在调用 Google Gemini 导演模型拆解分镜并锁定人物光影连续性（约 5～12 秒）…",
-    "footerHint": "建议流程：先点左侧【主角总卡】运行 → 再点中间各【首帧】运行 → 最后运行右侧【视频】与【拼接】！",
-    "cancel": "取消",
-    "buildBtn": "AI 拆镜并铺上画布",
-    "buildingBtn": "正在拆镜铺设…",
-    "toastTitle": "导演拆镜铺设完成",
-    "toastDetail": "已在画布自动创建并连好 {n} 组完整分镜流水线！",
-    "fontScaleTip": "点击实时切换全局界面字号档位（紧凑 / 舒适大字 / 特大护眼），自动记忆无需重启",
-    "scaleCompact": "字号: 标准",
-    "scaleLarge": "字号: 舒适大",
-    "scaleXLarge": "字号: 特大护眼",
-    "llmModelLabel": "拆镜与提示词大脑模型（Google Enterprise Gemini）"
   }
 }

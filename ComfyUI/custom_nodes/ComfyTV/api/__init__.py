@@ -40,7 +40,7 @@ from . import agent_routes  # noqa: F401
 from . import eagle      # noqa: F401
 from . import blender    # noqa: F401
 from . import llm        # noqa: F401
-from . import ai_director  # noqa: F401
 from . import view_patch  # noqa: F401
+from . import _patch_batch_pool  # noqa: F401
 
 from .stages import _compute_input_usage  # noqa: F401

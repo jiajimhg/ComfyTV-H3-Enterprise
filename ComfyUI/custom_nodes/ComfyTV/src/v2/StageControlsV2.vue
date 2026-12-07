@@ -127,17 +127,18 @@ function write(name: string, v: unknown) {
 }
 .v2-ctl__row[data-wide='1'] { grid-column: 1 / -1; }
 .v2-ctl__label {
-  color: var(--v2-text-mid);
-  font: 500 calc(12px * var(--ctv-font-scale, 1.2))/1.2 system-ui, sans-serif;
-  letter-spacing: 0.02em;
+  color: var(--v2-text-muted);
+  font: 500 10px/1 system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .v2-ctl :deep(button:not(.ctv-toggle)) {
-  height: calc(28px * var(--ctv-font-scale, 1.2));
-  padding: 0 10px;
-  font-size: calc(12.5px * var(--ctv-font-scale, 1.2));
+  height: 26px;
+  padding: 0 8px;
+  font-size: 11px;
   border-radius: 8px;
   border-width: 1px;
   background: transparent;
@@ -145,12 +146,11 @@ function write(name: string, v: unknown) {
 }
 .v2-ctl :deep(button:not(.ctv-toggle):hover) { background: var(--v2-hover-bg); }
 .v2-ctl :deep(textarea),
-.v2-ctl :deep(input[type='text']),
-.v2-ctl :deep(input[type='number']) {
+.v2-ctl :deep(input[type='text']) {
   border: 1px solid var(--v2-chip-border);
   border-radius: 8px;
   background: transparent;
   color: var(--v2-text-strong);
-  font: 500 calc(12.5px * var(--ctv-font-scale, 1.2))/1.4 system-ui, sans-serif;
+  font: 500 11px/1.5 system-ui, sans-serif;
 }
 </style>
