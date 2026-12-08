@@ -2,7 +2,10 @@ import { app } from '../../scripts/app.js'
 import { api } from '../../scripts/api.js'
 import {
   DIRECTOR_DEMOS,
+  DIRECTOR_MUX_MODES,
+  DIRECTOR_SPEECH_STYLES,
   DIRECTOR_STYLE_PRESETS,
+  DIRECTOR_TTS_MODES,
   GEMINI_TEXT_MODELS,
   IMAGE_ENHANCE_CATEGORIES,
   IMAGE_QUICK_PROMPTS,
@@ -21,11 +24,15 @@ import {
   applyTemplateToText,
   buildBreakdownOnCanvas,
   collectConnectedImageUrls,
+  countConnectedAudioSlots,
   detectNodeScope,
   findPromptWidget,
   getSelectedNode,
   hasTagInText,
   installSpeechPlaceholderEnhancer,
+  isR2vEngine,
+  linkSpeechAndVideoMuxOnCanvas,
+  linkSpeechToR2vVideoOnCanvas,
   readWidgetStr,
   spawnSpeechChainOnCanvas,
   toggleTagInText,
@@ -76,10 +83,14 @@ class DirectorStudioApp {
     this.bdShots = 4
     this.bdRatio = '16:9'
     this.bdDuration = 5
-    this.bdEngine = 'h3-pika'
+    this.bdEngine = prefs.breakdownTtsMode === 'r2v_audio' ? 'h3-hybrid-pika-r2v' : 'h3-pika'
     this.bdStyle = DIRECTOR_STYLE_PRESETS[0]
     this.bdLockChar = true
     this.bdConcat = true
+    this.bdTtsMode = prefs.breakdownTtsMode
+    this.bdMuxMode = prefs.breakdownMuxMode
+    this.bdSpeechStyle = prefs.breakdownSpeechStyle
+    this.bdVoiceWish = ''
     this.bdLoading = false
     this.bdMsg = null
 
@@ -305,6 +316,13 @@ class DirectorStudioApp {
       ? `${icons[scope] || '🎯'} ${node.title || node.comfyClass || '节点'} (#${node.id})`
       : '📝 未选中画布节点（自由草稿模式）'
     const refs = node && (scope === 'image' || scope === 'video') ? collectConnectedImageUrls(app, node) : []
+    const audCount = node && scope === 'video' ? countConnectedAudioSlots(app, node) : 0
+    const statusParts = []
+    if (refs.length > 0) statusParts.push(`📎 ${refs.length}图`)
+    if (audCount > 0) statusParts.push(`🔊 ${audCount}音频`)
+    const statusText = statusParts.length > 0
+      ? `已连 ${statusParts.join(' · ')}`
+      : (node ? '已联动' : '点选节点联动')
 
     this.nodeBarEl.replaceChildren(
       h('span', {
@@ -312,9 +330,7 @@ class DirectorStudioApp {
         dataset: { scope },
         title: node ? `类型：${node.comfyClass || node.type} | 点击画布任意节点自动切换目标` : '点选画布节点即可实时联动写入',
       }, label),
-      h('span', { style: 'color: var(--ds-text-muted); font-size: 11px; white-space: nowrap;' },
-        refs.length > 0 ? `📎 已连 ${refs.length} 图` : (node ? '已联动' : '点选节点联动'),
-      ),
+      h('span', { style: 'color: var(--ds-text-muted); font-size: 11px; white-space: nowrap;' }, statusText),
     )
   }
 
@@ -384,6 +400,7 @@ class DirectorStudioApp {
     })
 
     const modelSelect = h('select', {
+      id: 'ds-helper-model',
       className: 'ds-select',
       style: 'flex: 1 1 150px; min-width: 130px; padding: 5px 8px;',
       onChange: (e) => { prefs.enhanceModel = e.target.value },
@@ -448,17 +465,23 @@ class DirectorStudioApp {
     }, '清空')
 
     const editorCard = h('div', { className: 'ds-card' },
-      h('div', { className: 'ds-label' },
+      h('label', { className: 'ds-label', for: 'ds-helper-prompt' },
         h('span', {}, node ? '📝 实时同步提示词框' : '📝 草稿提示词框（点选画布节点可自动写入）'),
         h('span', { style: 'font-weight:400; color: var(--ds-text-muted);' }, `${this.draftPrompt.length} 字`),
       ),
       promptTa,
       h('div', { className: 'ds-row' }, aiBtn, undoBtn, copyBtn, clearBtn),
       h('div', { className: 'ds-row' },
-        h('span', { style: 'font-size: 11px; color: var(--ds-text-muted); white-space: nowrap;' }, '扩写模型：'),
+        h('label', { for: 'ds-helper-model', style: 'font-size: 11px; color: var(--ds-text-muted); white-space: nowrap;' }, '扩写模型：'),
         modelSelect,
       ),
-      this.aiMsg ? h('div', { className: `ds-msg ds-msg--${this.aiMsg.type}` }, this.aiMsg.text) : null,
+      this.aiMsg
+        ? h('div', {
+            className: `ds-msg ds-msg--${this.aiMsg.type}`,
+            role: this.aiMsg.type === 'err' ? 'alert' : 'status',
+            'aria-live': 'polite',
+          }, this.aiMsg.text)
+        : null,
     )
 
     const inner = h('div', { className: 'ds-panel-inner' }, scopeBar, editorCard)
@@ -471,14 +494,100 @@ class DirectorStudioApp {
       )
     } else if (scope === 'video') {
       inner.append(
+        this.buildAudioVideoQuickLinkCard(node, 'video'),
         ...VIDEO_ENHANCE_CATEGORIES.map((cat) => this.buildTagCategory(cat)),
         this.buildTemplateSection('🎬 H3 / Veo 视频工业模板（点击套用）', VIDEO_TEMPLATES),
       )
     } else {
-      inner.append(...this.buildSpeechHelperSections(node, currentWf))
+      inner.append(
+        this.buildAudioVideoQuickLinkCard(node, 'speech'),
+        ...this.buildSpeechHelperSections(node, currentWf),
+      )
     }
 
     panel.replaceChildren(inner)
+  }
+
+  buildAudioVideoQuickLinkCard(node, scope) {
+    const isVideoSel = node?.comfyClass === 'ComfyTV.VideoStage'
+    const isSpeechSel = node?.comfyClass === 'ComfyTV.SpeechStage'
+    const hintText = isVideoSel
+      ? `当前已联动视频节点「${node.title || '视频阶段'} (#${node.id})」：若画布已有语音卡将自动复用连线，若无语音卡将自动创建「捏音色 ➔ IndexTTS配音」并连好！`
+      : (isSpeechSel
+        ? `当前已联动语音节点「${node.title || '语音阶段'} (#${node.id})」：一键将它与画布视频节点自动连线！`
+        : '无需手拖连线：自动识别画布已有语音/视频节点（或新建缺失节点）并完成插槽绑定。')
+
+    return h('div', { className: 'ds-link-box' },
+      h('div', { className: 'ds-label', style: 'color: var(--ds-speech-fg);' },
+        h('span', {}, '🔗 音画节点一键出线连接'),
+        h('span', { style: 'font-weight: 400; font-size: 11px;' }, '全自动插槽连线'),
+      ),
+      h('div', { style: 'font-size: 11px; color: var(--ds-text-mid); line-height: 1.45;' }, hintText),
+      h('button', {
+        type: 'button',
+        className: 'ds-btn ds-btn--primary',
+        style: 'width: 100%;',
+        onClick: () => {
+          const res = linkSpeechAndVideoMuxOnCanvas(app, this.targetNode, {
+            muxMode: 'mix',
+            speechText: scope === 'speech' ? this.draftPrompt : '',
+          })
+          this.aiMsg = res.ok
+            ? {
+                type: 'ok',
+                text: `已自动连线：${res.speechTitle} + ${res.videoTitle} ➔ ${res.muxTitle}（混音模式，保留视频环境声效并叠加清晰配音）！`,
+              }
+            : { type: 'err', text: res.error || '创建合成音轨连线失败' }
+          this.renderNodeBar()
+          this.renderHelperTab(true)
+        },
+      }, '🔊 一键连入「合成音轨」节点 (配音 + 视频混音)'),
+      h('div', { className: 'ds-row' },
+        h('button', {
+          type: 'button',
+          className: 'ds-btn',
+          style: 'flex: 1 1 170px;',
+          title: '将语音节点直接连入 R2V 视频节点的 audio 参考插槽 (<Audio 1>)，驱动 Hybrid b30-49 / MiniMax H3 原生对口型',
+          onClick: () => {
+            const res = linkSpeechToR2vVideoOnCanvas(app, this.targetNode, {
+              speechText: scope === 'speech' ? this.draftPrompt : '',
+            })
+            if (res.ok) {
+              const extra = [
+                res.switchedWorkflow ? `已自动切换为「${res.switchedWorkflow}」` : '',
+                res.filledPrompt ? '已自动填入 <Audio 1> 口型对白提示词' : '',
+              ].filter(Boolean).join('，')
+              this.aiMsg = {
+                type: 'ok',
+                text: `已直连声纹口型：${res.speechTitle} ➔ ${res.videoTitle} 的 audio 插槽${extra ? `（${extra}）` : ''}！`,
+              }
+              if (this.targetNode?.comfyClass === 'ComfyTV.VideoStage' && res.filledPrompt) {
+                this.draftPrompt = readWidgetStr(this.targetNode, 'main_prompt')
+              }
+            } else {
+              this.aiMsg = { type: 'err', text: res.error || '直连 R2V 音频插槽失败' }
+            }
+            this.renderNodeBar()
+            this.renderHelperTab(true)
+          },
+        }, '👄 直连 R2V 视频口型 (@audio_1)'),
+        h('button', {
+          type: 'button',
+          className: 'ds-btn',
+          style: 'flex: 1 1 140px;',
+          title: '单独在画布新建「Qwen3 许愿捏音色 ➔ IndexTTS-2.5 锁音色情绪配音」双节点串联',
+          onClick: () => {
+            const ok = spawnSpeechChainOnCanvas(app, {
+              speechText: scope === 'speech' ? this.draftPrompt : '',
+            })
+            this.aiMsg = ok
+              ? { type: 'ok', text: '已在画布创建「许愿捏音色 ➔ IndexTTS 锁音色情绪配音」双卡串联！' }
+              : { type: 'err', text: '未检测到 ComfyTV.SpeechStage 节点，请确认 ComfyTV 已正常加载。' }
+            this.renderHelperTab(true)
+          },
+        }, '🎙️ 新建捏音色双卡链'),
+      ),
+    )
   }
 
   buildQuickPromptSection(items) {
@@ -597,7 +706,7 @@ class DirectorStudioApp {
       }, p.label))),
     )
 
-    // 3. IndexTTS polyphone pinyin helper + 1-click voice design -> emotion chain
+    // 3. IndexTTS polyphone pinyin helper
     const pinyinCard = h('div', { className: 'ds-card' },
       h('div', { className: 'ds-label' }, '🔤 IndexTTS-2.5 多音字拼音纠错（点击插入台词框）'),
       h('div', { className: 'ds-row' }, ...SPEECH_PINYIN_SNIPPETS.map((sn) => h('button', {
@@ -608,20 +717,6 @@ class DirectorStudioApp {
           this.renderHelperTab(true)
         },
       }, sn.label))),
-      h('div', { style: 'border-top: 1px solid var(--ds-border-subtle); padding-top: 8px; margin-top: 4px; display: flex; flex-direction: column; gap: 6px;' },
-        h('div', { style: 'font-size: 11.5px; color: var(--ds-text-mid);' }, '💡 王炸串联：先用 Qwen3 文字许愿捏出专属音色，直接连进 IndexTTS-2.5 情绪版，整部片永久锁死同一声线！'),
-        h('button', {
-          type: 'button',
-          className: 'ds-btn ds-btn--primary',
-          onClick: () => {
-            const ok = spawnSpeechChainOnCanvas(app)
-            this.aiMsg = ok
-              ? { type: 'ok', text: '已在画布创建「许愿捏音色 ➔ 锁音色情绪配音」双节点串联！' }
-              : { type: 'err', text: '未检测到 ComfyTV.SpeechStage 节点，请确认 ComfyTV 已正常加载。' }
-            this.renderHelperTab(true)
-          },
-        }, '🔗 一键创建「捏音色 ➔ 情绪配音」串联'),
-      ),
     )
 
     // 4. 5-Workflow cheat sheet (highlights current active workflow)
@@ -656,6 +751,7 @@ class DirectorStudioApp {
     try {
       const aspectRatio = readWidgetStr(this.targetNode, 'aspect_ratio') || '16:9'
       const durationVal = Number(readWidgetStr(this.targetNode, 'duration_s')) || 5
+      const audioCount = scope === 'video' ? countConnectedAudioSlots(app, this.targetNode) : 0
       const resp = await api.fetchApi('/director_studio/ai/enhance_prompt', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -665,6 +761,7 @@ class DirectorStudioApp {
           workflow_label: workflowLabel,
           aspect_ratio: aspectRatio,
           duration_s: durationVal,
+          audio_count: audioCount,
           image_urls: refUrls.slice(0, 4),
           model: prefs.enhanceModel,
         }),
@@ -691,9 +788,15 @@ class DirectorStudioApp {
     const panel = this.tabPanels.breakdown
     if (!panel) return
 
+    const bannerDesc = this.bdTtsMode === 'mux'
+      ? 'Gemini 导演自动拆解分镜与台词，一键生成并连线【角色锁脸 + Qwen3许愿声线总卡 → 各镜首帧 + 视频 + IndexTTS情绪配音 → 🔊 合成音轨 → 全片拼接】完整节点链。'
+      : (this.bdTtsMode === 'r2v_audio'
+        ? 'Gemini 导演自动拆解分镜与台词，一键生成并连线【角色锁脸 + Qwen3许愿声线总卡 → 各镜首帧 + IndexTTS声纹台词 → 🎬 R2V口型视频 (<Audio 1>) → 全片拼接】完整节点链。'
+        : 'Gemini 导演自动拆解连贯分镜，生成【角色锁脸总卡 → 各镜首帧图 → 视频生成 → 一键拼接成片】完整工作流节点链。')
+
     const banner = h('div', { className: 'ds-banner' },
-      h('strong', {}, '🎬 一句话剧本 ➔ 自动拆镜并铺满画布'),
-      'Gemini 导演自动拆解连贯分镜，生成【角色锁脸总卡 → 各镜首帧图 → 视频生成 → 一键拼接成片】完整工作流节点链。',
+      h('strong', {}, '🎬 一句话剧本 ➔ 自动拆镜并铺满音画节点链'),
+      bannerDesc,
     )
 
     const demosRow = h('div', { className: 'ds-row' },
@@ -705,12 +808,14 @@ class DirectorStudioApp {
           this.bdScript = d.script
           this.bdStyle = d.style
           this.bdRatio = d.ratio
+          if (d.voiceWish) this.bdVoiceWish = d.voiceWish
           this.renderBreakdownTab()
         },
       }, d.label)),
     )
 
     const scriptTa = h('textarea', {
+      id: 'ds-bd-script',
       className: 'ds-textarea',
       rows: 4,
       value: this.bdScript,
@@ -719,27 +824,33 @@ class DirectorStudioApp {
       onKeydown: (e) => e.stopPropagation(),
     })
 
-    const shotPills = h('div', { className: 'ds-row' },
+    const shotPills = h('div', { className: 'ds-row', role: 'radiogroup', 'aria-label': '分镜数量' },
       ...[2, 3, 4, 5, 6].map((n) => h('button', {
         type: 'button',
+        role: 'radio',
+        'aria-checked': this.bdShots === n ? 'true' : 'false',
         className: 'ds-chip',
         dataset: { active: this.bdShots === n ? '1' : '0' },
         onClick: () => { this.bdShots = n; this.renderBreakdownTab() },
       }, `${n} 镜`)),
     )
 
-    const ratioPills = h('div', { className: 'ds-row' },
+    const ratioPills = h('div', { className: 'ds-row', role: 'radiogroup', 'aria-label': '目标画幅比例' },
       ...['16:9', '9:16', '21:9', '1:1', '3:4'].map((r) => h('button', {
         type: 'button',
+        role: 'radio',
+        'aria-checked': this.bdRatio === r ? 'true' : 'false',
         className: 'ds-chip',
         dataset: { active: this.bdRatio === r ? '1' : '0' },
         onClick: () => { this.bdRatio = r; this.renderBreakdownTab() },
       }, r)),
     )
 
-    const durPills = h('div', { className: 'ds-row' },
+    const durPills = h('div', { className: 'ds-row', role: 'radiogroup', 'aria-label': '单镜时长' },
       ...[4, 5, 6, 8].map((d) => h('button', {
         type: 'button',
+        role: 'radio',
+        'aria-checked': this.bdDuration === d ? 'true' : 'false',
         className: 'ds-chip',
         dataset: { active: this.bdDuration === d ? '1' : '0' },
         onClick: () => { this.bdDuration = d; this.renderBreakdownTab() },
@@ -747,14 +858,23 @@ class DirectorStudioApp {
     )
 
     const engineSel = h('select', {
+      id: 'ds-bd-engine',
       className: 'ds-select',
-      onChange: (e) => { this.bdEngine = e.target.value },
+      onChange: (e) => {
+        this.bdEngine = e.target.value
+        if (this.bdTtsMode === 'r2v_audio' && !isR2vEngine(this.bdEngine)) {
+          this.bdTtsMode = 'mux'
+          prefs.breakdownTtsMode = 'mux'
+          this.renderBreakdownTab()
+        }
+      },
     }, ...VIDEO_ENGINES.map((eng) => h('option', {
       value: eng.id,
       selected: this.bdEngine === eng.id,
     }, eng.label)))
 
     const modelSel = h('select', {
+      id: 'ds-bd-model',
       className: 'ds-select',
       onChange: (e) => { prefs.breakdownModel = e.target.value },
     }, ...GEMINI_TEXT_MODELS.map((m) => h('option', {
@@ -762,24 +882,147 @@ class DirectorStudioApp {
       selected: prefs.breakdownModel === m.id,
     }, m.full)))
 
+    // TTS Audio Node Chain Card
+    const activeTtsSpec = DIRECTOR_TTS_MODES.find((m) => m.id === this.bdTtsMode) || DIRECTOR_TTS_MODES[0]
+    const ttsModeBtns = h('div', { className: 'ds-tts-mode-bar', role: 'radiogroup', 'aria-label': 'AI配音节点连线模式' },
+      ...DIRECTOR_TTS_MODES.map((m) => h('button', {
+        type: 'button',
+        role: 'radio',
+        'aria-checked': this.bdTtsMode === m.id ? 'true' : 'false',
+        className: 'ds-scope-btn',
+        dataset: { scope: m.id === 'off' ? 'none' : 'speech', active: this.bdTtsMode === m.id ? '1' : '0' },
+        onClick: () => {
+          this.bdTtsMode = m.id
+          prefs.breakdownTtsMode = m.id
+          if (m.id === 'r2v_audio' && !isR2vEngine(this.bdEngine)) {
+            this.bdEngine = 'h3-hybrid-pika-r2v'
+          }
+          this.renderBreakdownTab()
+        },
+      }, m.short)),
+    )
+
+    const voiceWishInput = h('input', {
+      id: 'ds-bd-voice-wish',
+      type: 'text',
+      className: 'ds-input',
+      value: this.bdVoiceWish,
+      placeholder: '留空由 Gemini 导演根据角色自动捏音色，或点选上方声线预设…',
+      onInput: (e) => { this.bdVoiceWish = e.target.value },
+      onKeydown: (e) => {
+        if (e.isComposing) return
+        e.stopPropagation()
+      },
+    })
+
+    const ttsSubControls = this.bdTtsMode !== 'off'
+      ? [
+          h('div', {},
+            h('div', { className: 'ds-label', style: 'margin-bottom: 5px;' }, '台词分配策略'),
+            h('div', { className: 'ds-row', role: 'radiogroup', 'aria-label': '台词分配策略' },
+              ...DIRECTOR_SPEECH_STYLES.map((st) => h('button', {
+                type: 'button',
+                role: 'radio',
+                'aria-checked': this.bdSpeechStyle === st.id ? 'true' : 'false',
+                className: 'ds-chip',
+                dataset: { active: this.bdSpeechStyle === st.id ? '1' : '0' },
+                onClick: () => {
+                  this.bdSpeechStyle = st.id
+                  prefs.breakdownSpeechStyle = st.id
+                  this.renderBreakdownTab()
+                },
+              }, st.label)),
+            ),
+          ),
+          this.bdTtsMode === 'mux'
+            ? h('div', {},
+                h('label', { className: 'ds-label', for: 'ds-bd-mux-mode', style: 'margin-bottom: 5px;' }, '合成音轨混音方式'),
+                h('select', {
+                  id: 'ds-bd-mux-mode',
+                  className: 'ds-select',
+                  onChange: (e) => {
+                    this.bdMuxMode = e.target.value
+                    prefs.breakdownMuxMode = this.bdMuxMode
+                  },
+                }, ...DIRECTOR_MUX_MODES.map((mm) => h('option', {
+                  value: mm.id,
+                  selected: this.bdMuxMode === mm.id,
+                }, mm.label))),
+              )
+            : null,
+          h('div', {},
+            h('label', { className: 'ds-label', for: 'ds-bd-voice-wish', style: 'margin-bottom: 5px;' },
+              h('span', {}, '角色声线人设（Qwen3 许愿锁声线）'),
+              this.bdVoiceWish
+                ? h('button', {
+                    type: 'button',
+                    className: 'ds-chip',
+                    style: 'padding: 1px 7px; font-size: 10.5px;',
+                    onClick: () => { this.bdVoiceWish = ''; this.renderBreakdownTab() },
+                  }, '🤖 改由AI自动设计')
+                : h('span', { style: 'font-weight: 400; font-size: 11px; color: var(--ds-text-muted);' }, '当前：AI自动设计'),
+            ),
+            h('div', { className: 'ds-row', style: 'margin-bottom: 6px;' },
+              ...SPEECH_DESIGN_PRESETS.map((p) => h('button', {
+                type: 'button',
+                className: 'ds-chip',
+                title: p.text,
+                dataset: { active: this.bdVoiceWish === p.text ? '1' : '0' },
+                onClick: () => {
+                  this.bdVoiceWish = this.bdVoiceWish === p.text ? '' : p.text
+                  this.renderBreakdownTab()
+                },
+              }, p.label)),
+            ),
+            voiceWishInput,
+          ),
+          (this.patchStatus && !this.patchStatus.tts_breakdown_ready)
+            ? h('div', { className: 'ds-msg ds-msg--info', role: 'status' },
+                '💡 检测到 ComfyUI 控制台尚未重启加载最新配音拆镜协议：建议重启一次 ComfyUI 窗口以激活 AI 分镜写台词与自动捏声线（未重启前点击拆镜也会自动提取对白并完成全套配音连线）。',
+              )
+            : null,
+        ]
+      : []
+
+    const ttsCard = h('div', { className: 'ds-card' },
+      h('div', { className: 'ds-label' },
+        h('span', {}, '🎙️ AI 配音与音色锁死节点链（Qwen3-TTS + IndexTTS-2.5）'),
+      ),
+      ttsModeBtns,
+      h('div', { style: 'font-size: 11px; color: var(--ds-text-muted); line-height: 1.45;' }, activeTtsSpec.desc),
+      ...ttsSubControls,
+    )
+
     const styleInput = h('input', {
+      id: 'ds-bd-style',
       type: 'text',
       className: 'ds-input',
       value: this.bdStyle,
       onInput: (e) => { this.bdStyle = e.target.value },
-      onKeydown: (e) => e.stopPropagation(),
+      onKeydown: (e) => {
+        if (e.isComposing) return
+        e.stopPropagation()
+      },
     })
 
     const lockCb = h('input', {
+      id: 'ds-bd-lock-char',
       type: 'checkbox',
       checked: this.bdLockChar,
       onChange: (e) => { this.bdLockChar = e.target.checked },
     })
     const concatCb = h('input', {
+      id: 'ds-bd-concat',
       type: 'checkbox',
       checked: this.bdConcat,
       onChange: (e) => { this.bdConcat = e.target.checked },
     })
+
+    const buildBtnLabel = this.bdLoading
+      ? '⏳ Gemini 正在拆解剧本与配音台词并铺设连线…'
+      : (this.bdTtsMode === 'off'
+        ? '🎬 一键拆镜并铺满画布'
+        : '🎬🎙️ 一键拆镜 + 自动生成配音节点链')
 
     const buildBtn = h('button', {
       type: 'button',
@@ -787,13 +1030,13 @@ class DirectorStudioApp {
       style: 'width: 100%; padding: 10px 14px;',
       disabled: this.bdLoading,
       onClick: () => void this.onRunBreakdown(),
-    }, this.bdLoading ? '⏳ Gemini 正在拆解剧本并铺设画布…' : '🎬 一键拆镜并铺满画布')
+    }, buildBtnLabel)
 
     const inner = h('div', { className: 'ds-panel-inner' },
       banner,
       demosRow,
       h('div', { className: 'ds-card' },
-        h('div', { className: 'ds-label' }, '剧本 / 创意梗概'),
+        h('label', { className: 'ds-label', for: 'ds-bd-script' }, '剧本 / 创意梗概'),
         scriptTa,
       ),
       h('div', { className: 'ds-card' },
@@ -802,11 +1045,12 @@ class DirectorStudioApp {
           h('div', {}, h('div', { className: 'ds-label', style: 'margin-bottom:5px;' }, '单镜时长'), durPills),
         ),
         h('div', {}, h('div', { className: 'ds-label', style: 'margin-bottom:5px;' }, '目标画幅比例'), ratioPills),
-        h('div', {}, h('div', { className: 'ds-label', style: 'margin-bottom:5px;' }, '视频生成引擎'), engineSel),
-        h('div', {}, h('div', { className: 'ds-label', style: 'margin-bottom:5px;' }, '拆镜大模型'), modelSel),
+        h('div', {}, h('label', { className: 'ds-label', for: 'ds-bd-engine', style: 'margin-bottom:5px;' }, '视频生成引擎'), engineSel),
+        h('div', {}, h('label', { className: 'ds-label', for: 'ds-bd-model', style: 'margin-bottom:5px;' }, '拆镜大模型'), modelSel),
       ),
+      ttsCard,
       h('div', { className: 'ds-card' },
-        h('div', { className: 'ds-label' }, '视觉风格基调'),
+        h('label', { className: 'ds-label', for: 'ds-bd-style' }, '视觉风格基调'),
         h('div', { className: 'ds-row' }, ...DIRECTOR_STYLE_PRESETS.map((st) => h('button', {
           type: 'button',
           className: 'ds-chip',
@@ -816,10 +1060,22 @@ class DirectorStudioApp {
         styleInput,
       ),
       h('div', { className: 'ds-card' },
-        h('label', { style: 'display:flex; align-items:center; gap:8px; cursor:pointer;' }, lockCb, '自动创建【主角一致性设定总卡】并连线锁脸'),
-        h('label', { style: 'display:flex; align-items:center; gap:8px; cursor:pointer;' }, concatCb, '末尾自动挂载【全片拼接成片】节点'),
+        h('div', { style: 'display:flex; align-items:center; gap:8px;' },
+          lockCb,
+          h('label', { for: 'ds-bd-lock-char', style: 'cursor:pointer;' }, '自动创建【主角一致性设定总卡】并连线锁脸'),
+        ),
+        h('div', { style: 'display:flex; align-items:center; gap:8px;' },
+          concatCb,
+          h('label', { for: 'ds-bd-concat', style: 'cursor:pointer;' }, '末尾自动挂载【全片拼接成片】节点'),
+        ),
       ),
-      this.bdMsg ? h('div', { className: `ds-msg ds-msg--${this.bdMsg.type}` }, this.bdMsg.text) : null,
+      this.bdMsg
+        ? h('div', {
+            className: `ds-msg ds-msg--${this.bdMsg.type}`,
+            role: this.bdMsg.type === 'err' ? 'alert' : 'status',
+            'aria-live': 'polite',
+          }, this.bdMsg.text)
+        : null,
       buildBtn,
     )
 
@@ -838,7 +1094,10 @@ class DirectorStudioApp {
     this.renderBreakdownTab()
 
     try {
-      const wfCandidates = videoWorkflowCandidates(this.bdEngine)
+      const effectiveEngine = (this.bdTtsMode === 'r2v_audio' && !isR2vEngine(this.bdEngine))
+        ? 'h3-hybrid-pika-r2v'
+        : this.bdEngine
+      const wfCandidates = videoWorkflowCandidates(effectiveEngine)
       const resp = await api.fetchApi('/director_studio/ai/breakdown_script', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -850,6 +1109,10 @@ class DirectorStudioApp {
           style: this.bdStyle.trim(),
           lock_character: this.bdLockChar,
           video_workflow: wfCandidates[0],
+          tts_mode: this.bdTtsMode,
+          mux_mode: this.bdMuxMode,
+          speech_style: this.bdSpeechStyle,
+          voice_wish: this.bdVoiceWish.trim(),
           model: prefs.breakdownModel,
         }),
       })
@@ -858,22 +1121,35 @@ class DirectorStudioApp {
         throw new Error(data?.error || `拆镜失败 (HTTP ${resp.status})`)
       }
 
-      const n = await buildBreakdownOnCanvas(app, data, {
+      const summary = await buildBreakdownOnCanvas(app, data, {
         aspectRatio: this.bdRatio,
         durationS: this.bdDuration,
-        videoEngine: this.bdEngine,
+        videoEngine: effectiveEngine,
         lockCharacter: this.bdLockChar,
         addConcatNode: this.bdConcat,
+        ttsMode: this.bdTtsMode,
+        muxMode: this.bdMuxMode,
+        voiceWish: this.bdVoiceWish.trim(),
       })
+      const shotCount = typeof summary === 'number' ? summary : summary.shotCount
+      const speechCount = typeof summary === 'object' ? summary.speechCount : 0
+      const runGuide = this.bdTtsMode === 'mux' && speechCount > 0
+        ? `（含 1 张声线总卡 + ${speechCount} 镜 IndexTTS 配音与合成音轨；从左向右依次点击运行：锁脸/声线总卡 → 首帧/视频/配音 → 合成音轨 → 全片拼接）`
+        : (this.bdTtsMode === 'r2v_audio' && speechCount > 0
+          ? `（含 1 张声线总卡 + ${speechCount} 镜 IndexTTS 声纹直连 R2V 视频口型；从左向右依次点击运行：锁脸/声线总卡 → 首帧与声纹台词 → R2V口型视频 → 全片拼接）`
+          : '！可直接从左向右依次点击运行。')
+
       this.bdMsg = {
         type: 'ok',
-        text: `已铺设 ${n} 组分镜节点并自动连线（模型：${data.model_used || prefs.breakdownModel}）！可直接从左向右依次点击运行。`,
+        text: `已铺设 ${shotCount} 组分镜节点并完成自动连线（模型：${data.model_used || prefs.breakdownModel}）${runGuide}`,
       }
       app?.extensionManager?.toast?.add?.({
         severity: 'info',
-        summary: '🎬 导演拆镜完成',
-        detail: `已生成 ${n} 组分镜工作流并自动连线`,
-        life: 5000,
+        summary: '🎬 导演拆镜与音画连线完成',
+        detail: speechCount > 0
+          ? `已铺设 ${shotCount} 镜画面 + ${speechCount} 镜锁音色配音节点链`
+          : `已生成 ${shotCount} 组分镜工作流并自动连线`,
+        life: 5500,
       })
     } catch (err) {
       this.bdMsg = { type: 'err', text: err?.message || String(err) }
@@ -893,6 +1169,7 @@ class DirectorStudioApp {
       if (data?.ok) {
         this.patchStatus = data
         if (this.activeTab === 'settings') this.renderSettingsTab()
+        else if (this.activeTab === 'breakdown') this.renderBreakdownTab()
       }
     } catch {}
   }

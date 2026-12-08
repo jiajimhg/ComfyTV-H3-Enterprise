@@ -1,6 +1,6 @@
 {
   "_comment": "Shipped preset for MiniMax H3 text-to-video+audio (t2va mode of the fl2va checkpoint). Flat graph: MiniMaxH3ImageToVideo #131 (no keyframes) -> sampler chain -> video+audio decode -> CreateVideo -> SaveVideo #92. ResolutionSelector #115 width/height outputs are bound to computed:width/height (snap 32); duration_s feeds PrimitiveFloat #133, and ComfyMathExpression #132 snaps the frame count onto the model's 17k+5 grid.",
-  "label": "Local Pika H3 Flex 6步 · 文生视频 (T2V)",
+  "label": "Local Pika H3 Flex 6步 · 文生视频 (T2V) [INT8 · 19.5G]",
   "order": 1,
   "description": "Pika H3 Flex 6步极速文生音视频（lcm + 6步专用Sigmas + INT8主权重）。直接输入画面、运镜与音效描述即可免积分生成带立体声视频。",
   "result": {

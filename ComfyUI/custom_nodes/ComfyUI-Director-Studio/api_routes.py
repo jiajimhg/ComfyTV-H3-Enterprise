@@ -213,7 +213,13 @@ def _build_image_enhance_system(ref_count: int, workflow_label: str, aspect_rati
     )
 
 
-def _build_video_enhance_system(ref_count: int, workflow_label: str, duration_s: int, aspect_ratio: str) -> str:
+def _build_video_enhance_system(
+    ref_count: int,
+    workflow_label: str,
+    duration_s: int,
+    aspect_ratio: str,
+    audio_count: int = 0,
+) -> str:
     wf_lower = (workflow_label or "").lower()
     dur = max(3, min(15, int(duration_s or 5)))
 
@@ -247,20 +253,31 @@ def _build_video_enhance_system(ref_count: int, workflow_label: str, duration_s:
             "3. 请用凝练具象的中文按以下结构一段式或分段写出：【机位与平滑运镜（如缓慢推镜 push-in / 侧向跟拍 tracking / 焦点转移）】+【主体分阶段连贯物理动作、微表情与衣摆发丝动态】+【光影变化与电影实拍质感】+【同步环境音、动作拟音 Foley 与对白（若有台词请保留原话）】。"
         )
 
-    if "r2v" in wf_lower or "多图" in wf_lower:
+    if "r2v" in wf_lower or "多图" in wf_lower or "全能参考" in wf_lower:
+        audio_hint = (
+            f"，并已接入 {audio_count} 段参考音频（对应 `<Audio 1>`"
+            + (f" .. `<Audio {audio_count}>`" if audio_count > 1 else "")
+            + "，请在 `subject_definitions` 中声明 `<Subject 1>` 的说话声线与语气节奏严格参考 `<Audio 1>`，并在 `detailed_description` 中用 `(S1) 角色名开口说道：<d>[Chinese] 原台词</d>` 驱动精准口型）"
+            if audio_count > 0
+            else ""
+        )
         return (
             "你是 MiniMax H3 (Ref2VA 多图音视频参考模式) 专属电影导演提示词专家。\n"
             "1. 只输出严格符合 MiniMax H3 Ref2VA 规范的提示词正文，不要任何寒暄或 Markdown 代码块。\n"
             f"2. 当前接入了 {max(1, ref_count)} 张参考图（对应 `<Picture 1>`"
             + (f" .. `<Picture {ref_count}>`" if ref_count > 1 else "")
-            + f"），目标时长 {dur} 秒。\n"
+            + f"）{audio_hint}，目标时长 {dur} 秒。\n"
             "3. 必须严格保留以下 6 个英文段落标题（顺序不可变），段落内部描述可使用清晰精准的中文（对白用 `<d>[Chinese] 台词</d>`）：\n"
             "subject_definitions:\n"
-            "<Subject 1> 引用 <Picture 1> 中的人物/主体特征（注意：若参考图为纯灰/纯白影棚背景，必须明确声明仅提取人物外貌与服装，彻底剥离影棚纯色背景并融入目标实景光影）。\n\n"
+            "<Subject 1> 引用 <Picture 1> 中的人物/主体特征"
+            + ("，其说话声线音色与语调严格参考 <Audio 1>" if audio_count > 0 else "")
+            + "（注意：若参考图为纯灰/纯白影棚背景，必须明确声明仅提取人物外貌与服装，彻底剥离影棚纯色背景并融入目标实景光影）。\n\n"
             "summary:\n"
             "[reference generation] 一句话概括镜头任务。\n\n"
             "retention_analysis:\n"
-            "<Subject 1> (appears in [Shot 1]): fully_preserved - 保持五官骨相、发型与服装一致。\n\n"
+            "<Subject 1> (appears in [Shot 1]): fully_preserved - 保持五官骨相、发型与服装"
+            + ("及 <Audio 1> 声线特征" if audio_count > 0 else "")
+            + "一致。\n\n"
             "detailed_description:\n"
             f"写明画风与光影基调，随后以 `[Shot 1]` 开头，按 0～{dur} 秒时间线具体描写构图、机位运镜（推/拉/摇/移/跟）、主体连贯动作反馈、物理细节与稳定锁死项（无身份漂移、无多手多脚、无画面畸变）。若有说话，写成 `(S1) 角色名开口说道：<d>[Chinese] 原台词</d>`。\n\n"
             "overall_soundscape:\n"
@@ -320,6 +337,7 @@ def _sync_enhance_prompt(payload: dict[str, Any]) -> str:
     workflow_label = str(payload.get("workflow_label") or "").strip()
     aspect_ratio = str(payload.get("aspect_ratio") or "16:9").strip()
     duration_s = int(payload.get("duration_s") or 5)
+    audio_count = max(0, min(3, int(payload.get("audio_count") or 0)))
     image_urls = payload.get("image_urls") or []
     if not isinstance(image_urls, list):
         image_urls = []
@@ -333,7 +351,7 @@ def _sync_enhance_prompt(payload: dict[str, Any]) -> str:
     if media_kind == "speech":
         sys_inst = _build_speech_enhance_system(workflow_label)
     elif media_kind == "video":
-        sys_inst = _build_video_enhance_system(len(refs), workflow_label, duration_s, aspect_ratio)
+        sys_inst = _build_video_enhance_system(len(refs), workflow_label, duration_s, aspect_ratio, audio_count=audio_count)
     else:
         sys_inst = _build_image_enhance_system(len(refs), workflow_label, aspect_ratio)
 
@@ -391,11 +409,23 @@ BREAKDOWN_SCHEMA: dict[str, Any] = {
         },
         "character_anchor_name": {
             "type": "STRING",
-            "description": "Short Chinese title for the main character/subject card, e.g. '主角设定卡 · 黑衣女特工'. Empty if no recurring character.",
+            "description": "Short Chinese title for the main character/subject card, e.g. '🎭 主角设定卡 · 黑衣女特工'. Empty if no recurring character.",
         },
         "character_sheet_prompt": {
             "type": "STRING",
             "description": "Full Chinese prompt for Nano Banana 2.1 to generate a 16:9 full character turnaround sheet.",
+        },
+        "voice_anchor_name": {
+            "type": "STRING",
+            "description": "Short Chinese title for the master Qwen3-TTS voice design card, e.g. '🎙️ 角色声线总卡 · 黑衣女特工'. Empty when TTS is disabled.",
+        },
+        "voice_design_instruct": {
+            "type": "STRING",
+            "description": "Natural-language Chinese voice persona prompt for Qwen3-TTS VoiceDesign 1.7B (age, gender, vocal timbre, resonance, accent/clarity, baseline mood). Empty when TTS is disabled.",
+        },
+        "voice_sample_text": {
+            "type": "STRING",
+            "description": "A natural 15-26 Chinese character voice-check line matching the persona for Qwen3-TTS VoiceDesign to synthesize a clean reference voice clip. Empty when TTS is disabled.",
         },
         "shots": {
             "type": "ARRAY",
@@ -407,12 +437,43 @@ BREAKDOWN_SCHEMA: dict[str, Any] = {
                     "duration_s": {"type": "INTEGER", "description": "Recommended shot duration in seconds (4 to 8)"},
                     "image_prompt": {"type": "STRING", "description": "Complete Chinese first-frame generation prompt for Nano Banana 2.1."},
                     "video_prompt": {"type": "STRING", "description": "Complete video generation prompt starting from the first frame."},
+                    "has_speech": {"type": "BOOLEAN", "description": "Whether this shot has spoken dialogue or voiceover narration."},
+                    "speech_text": {
+                        "type": "STRING",
+                        "description": "Spoken dialogue or narration line for IndexTTS-2.5 paced to fit duration_s (may use <字|PIN1> for ambiguous Chinese polyphones). Empty if has_speech is false.",
+                    },
+                    "speech_emotion": {
+                        "type": "STRING",
+                        "description": "Concise Chinese emotion & prosody instruction for IndexTTS-2.5 (e.g. '压抑冷静，低声警觉质问'). Empty if has_speech is false.",
+                    },
+                    "speech_speed": {
+                        "type": "NUMBER",
+                        "description": "Speaking speed multiplier (0.9 to 1.25, default 1.0) so speech_text finishes cleanly inside duration_s.",
+                    },
                 },
-                "required": ["shot_no", "title", "duration_s", "image_prompt", "video_prompt"],
+                "required": [
+                    "shot_no",
+                    "title",
+                    "duration_s",
+                    "image_prompt",
+                    "video_prompt",
+                    "has_speech",
+                    "speech_text",
+                    "speech_emotion",
+                    "speech_speed",
+                ],
             },
         },
     },
-    "required": ["has_recurring_character", "character_anchor_name", "character_sheet_prompt", "shots"],
+    "required": [
+        "has_recurring_character",
+        "character_anchor_name",
+        "character_sheet_prompt",
+        "voice_anchor_name",
+        "voice_design_instruct",
+        "voice_sample_text",
+        "shots",
+    ],
 }
 
 
@@ -429,8 +490,26 @@ def _sync_breakdown_script(payload: dict[str, Any]) -> dict[str, Any]:
     style = str(payload.get("style") or "电影级实拍质感").strip()
     lock_character = bool(payload.get("lock_character", True))
     video_workflow = str(payload.get("video_workflow") or "").lower()
+
+    tts_mode = str(payload.get("tts_mode") or "off").strip().lower()
+    if tts_mode not in ("off", "mux", "r2v_audio"):
+        tts_mode = "off"
+    mux_mode = str(payload.get("mux_mode") or "mix").strip().lower()
+    if mux_mode not in ("mix", "replace"):
+        mux_mode = "mix"
+    speech_style = str(payload.get("speech_style") or "auto").strip().lower()
+    if speech_style not in ("auto", "narration", "dialogue_only"):
+        speech_style = "auto"
+    voice_wish = str(payload.get("voice_wish") or "").strip()
+
     is_omni = "omni" in video_workflow
     is_veo = "veo" in video_workflow
+    is_r2v = (
+        tts_mode == "r2v_audio"
+        or "r2v" in video_workflow
+        or "全能参考" in video_workflow
+        or "多图" in video_workflow
+    )
 
     client, _ = _build_genai_client(timeout_s=120.0)
 
@@ -443,29 +522,104 @@ def _sync_breakdown_script(payload: dict[str, Any]) -> dict[str, Any]:
         "- 用户未开启独立角色设定卡：请在每个分镜的 `image_prompt` 中完整重复固定主角的外貌、发型与服装细节描写，确保各分镜独立生图时角色依然高度统一，末尾加“全画幅满铺构图，无上下黑边，无文字水印”。"
     )
 
-    if is_omni:
-        video_rule = (
-            f"- 每个分镜的 `video_prompt` 面向 Google Gemini Omni 1.2 Flash（首帧驱动，单镜约 {duration_s} 秒）："
-            "用自然语言承接首帧（如包含 `Use this image as the starting frame. In a single continuous shot:`），严禁使用废弃尖括号图片标签；具象写出平滑运镜、连贯物理动作表情变化以及同步立体声环境音/Foley 与原味台词。"
-        )
-    elif is_veo:
-        video_rule = (
-            f"- 每个分镜的 `video_prompt` 面向 Google Veo 3.1（首帧驱动，单镜约 {duration_s} 秒）：用具象中文写出【机位运镜】+【承接首帧画面的连贯物理动作与表情变化】+【同步环境立体声效/Foley 与原味台词】。"
+    # Anti-double-voice coordination when independent TTS will be mixed onto the video soundtrack
+    suppress_video_dialogue = (tts_mode == "mux" and mux_mode == "mix")
+    max_chars_hint = max(10, int(round(duration_s * 3.6)))
+
+    if tts_mode == "off":
+        tts_rule = (
+            "- 用户关闭了独立 TTS 配音节点链：`voice_anchor_name`、`voice_design_instruct`、`voice_sample_text` 均填 `\"\"`；"
+            "每个分镜的 `has_speech` 填 `false`，`speech_text` 和 `speech_emotion` 填 `\"\"`，`speech_speed` 填 `1.0`。"
         )
     else:
+        wish_clause = (
+            f"用户指定了声线许愿方向：「{voice_wish}」，请在此基础上完善 `voice_design_instruct`（保留用户核心设定，补全年龄感、共鸣质感、吐字颗粒度与基准语调，供 Qwen3-TTS 文字许愿捏音色 1.7B 使用）。"
+            if voice_wish
+            else "请根据剧本主角（或全片叙述者）的年龄、性别、性格与影片气质，在 `voice_design_instruct` 中编写一段极具辨识度的中文声线许愿描述（约 25～45 字，供 Qwen3-TTS 文字许愿捏音色 1.7B 生成全片基准声纹）。"
+        )
+        if speech_style == "narration":
+            style_clause = "配音模式为【全程画外旁白/内心独白】：请为每个分镜编写一句高度凝练、有电影文学感或商业解说张力的画外音台词（`has_speech=true`），画面中的人物保持双唇自然闭合无需张口对口型。"
+        elif speech_style == "dialogue_only":
+            style_clause = "配音模式为【仅角色开口处配音】：只有剧本/剧情中明确需要角色开口说台词的镜头才设 `has_speech=true` 并填写 `speech_text`；纯动作、空镜或沉默氛围镜头设 `has_speech=false`、`speech_text=\"\"`（至少保留 1 个最核心的台词镜头为 `true`）。"
+        else:
+            style_clause = "配音模式为【智能对白与独白】：有角色开口说话的镜头编写贴合人物口吻的台词，无直接对白但适合情绪递进的关键镜头可编写精炼内心独白/旁白（纯快速动作空镜可设 `has_speech=false` 留白呼吸，全片至少一半以上镜头 `has_speech=true`）。"
+
+        tts_rule = (
+            f"- 用户开启了【Qwen3-TTS 许愿锁声线 ➔ IndexTTS-2.5 分镜情绪配音】完整音频节点链（模式：`{tts_mode}`）：\n"
+            f"  1) `voice_anchor_name` 填写简短声线总卡标题（如 `🎙️ 角色声线总卡 · 冷冽女特工`）；{wish_clause}\n"
+            "  2) `voice_sample_text` 编写一句 16～26 字、符合角色人设的自然中文试音台词（不要任何括号或拼音标签），用于捏出纯净 4～6 秒声纹锚点。\n"
+            f"  3) {style_clause}\n"
+            f"  4) 严控单镜字数卡点：单镜时长 {duration_s} 秒，每镜 `speech_text` 必须精炼在 {max_chars_hint} 字以内（绝不可超时长篇大论），并根据字数给出 `speech_speed`（常规 `1.0`，字略多时给 `1.05`～`1.15`）；若含易读错的多音字（如银行 `<行|HANG2>`、行走 `<行|XING2>`、重复 `<重|CHONG2>`、角色 `<角|JUE2>`），可在 `speech_text` 内按 IndexTTS-2.5 规范标注 `<字|PIN1>`。\n"
+            "  5) 每镜 `speech_emotion` 用 6～18 字精准描述该镜说话情绪与气息（如“压抑冷静，低声警觉质问”、“温柔释然，带轻微叹息与暖意”），驱动 IndexTTS-2.5 情绪解耦。"
+        )
+
+    if is_r2v:
+        r2v_audio_clause = (
+            "若该镜 `has_speech=true`，画布会自动将该镜的 IndexTTS 配音音频连入视频节点的 `<Audio 1>` 参考插槽！"
+            "因此 `has_speech=true` 的镜头必须在 `subject_definitions:` 中写明 `<Subject 1> 引用 <Picture 1> 中的人物外貌与场景起始构图，其说话声线与语气节奏严格参考 <Audio 1>`，"
+            "并在 `detailed_description:` 中写出 `(S1) 角色开口说道：<d>[Chinese] 与 speech_text 一致的纯文字台词（去掉 <字|PIN1> 尖括号拼音标注只留汉字）</d>`（若是画外音独白则写明画外音参考 `<Audio 1>` 朗读而画面人物双唇闭合）；"
+            "若 `has_speech=false`，则不要引用 `<Audio 1>` 也不要写 `<d>` 对白。"
+            if tts_mode == "r2v_audio"
+            else (
+                "注意：当前开启了独立 TTS 后期混音合成（`mux/mix`），为严防双人声重叠，`detailed_description:` 中绝对禁止输出 `<d>...</d>` 语音标签，让视频模型仅生成纯现场环境底噪与物理动作拟音 Foley！"
+                if suppress_video_dialogue
+                else "若有角色开口台词，在 `detailed_description:` 中写成 `(S1) 角色名开口说道：<d>[Chinese] 台词</d>`。"
+            )
+        )
+        video_rule = (
+            f"- 每个分镜的 `video_prompt` 面向本地 MiniMax H3 / Hybrid b30-49 全能参考 R2V（单镜约 {duration_s} 秒），必须严格包含以下 6 个英文段落标题（顺序不可变）：\n"
+            "  `subject_definitions:`\n"
+            "  `<Subject 1> 引用 <Picture 1> 中的人物/主体特征与首帧构图...`\n\n"
+            "  `summary:`\n"
+            "  `[reference generation] 一句话概括该镜头任务。`\n\n"
+            "  `retention_analysis:`\n"
+            "  `<Subject 1> (appears in [Shot 1]): fully_preserved - 保持五官骨相、发型与服装全程稳定一致。`\n\n"
+            "  `detailed_description:`\n"
+            f"  `写明画风与光影，随后以 [Shot 1] 开头描写 0～{duration_s} 秒内的机位运镜、连贯物理动作与表情细节。{r2v_audio_clause}`\n\n"
+            "  `overall_soundscape:`\n"
+            "  `具体描写现场立体环境底噪与动作同步拟音（Foley），不重复台词或配乐。`\n\n"
+            "  `non_diegetic_music:`\n"
+            "  `描写克制的电影背景配乐或填 N/A。`"
+        )
+    elif is_omni:
+        omni_audio_note = (
+            "注意：由于已启用独立 IndexTTS 配音后期混音，请只描写纯净立体声环境音效与动作拟音（Foley），禁止在 `video_prompt` 中让视频模型直接生成人声念白，以免双声道人声重叠（若是画外旁白镜头请保持人物双唇自然闭合）。"
+            if suppress_video_dialogue
+            else "同步写出立体声环境音/Foley 与原味台词。"
+        )
+        video_rule = (
+            f"- 每个分镜的 `video_prompt` 面向 Google Gemini Omni 1.2 Flash（首帧驱动，单镜约 {duration_s} 秒）："
+            f"用自然语言承接首帧（如包含 `Use this image as the starting frame. In a single continuous shot:`），严禁使用废弃尖括号图片标签；具象写出平滑运镜、连贯物理动作表情变化。{omni_audio_note}"
+        )
+    elif is_veo:
+        veo_audio_note = (
+            "注意：由于已启用独立 IndexTTS 配音后期混音，`video_prompt` 中只要求生成现场环境立体声效与动作拟音（Foley），不要在 `video_prompt` 中写入人声念白以免与独立 TTS 重叠。"
+            if suppress_video_dialogue
+            else "包含同步环境立体声效/Foley 与原味台词。"
+        )
+        video_rule = (
+            f"- 每个分镜的 `video_prompt` 面向 Google Veo 3.1（首帧驱动，单镜约 {duration_s} 秒）：用具象中文写出【机位运镜】+【承接首帧画面的连贯物理动作与表情变化】+【{veo_audio_note}】。"
+        )
+    else:
+        flf_dialogue_note = (
+            "【重要防重音规则】：当前已启用独立 IndexTTS 配音并通过合成音轨混音（mix），因此在 `integrated_multimodal_description` 中绝对禁止写入 `(S1)` 或 `<d>[Chinese] ...</d>` 语音生成标签！若是角色出镜说话可描写细腻神态与自然口型动作（若是画外独白则写明角色双唇紧闭），让 H3 视频音轨只产出纯粹干净的立体声现场环境底噪与物理拟音 Foley"
+            if suppress_video_dialogue
+            else "若有角色台词必须用 `(S1) 角色说道：<d>[Chinese] 台词</d>`（若是画外音旁白则写明角色双唇紧闭）"
+        )
         video_rule = (
             f"- 每个分镜的 `video_prompt` 面向本地 MiniMax H3 图生视频（首帧驱动，单镜约 {duration_s} 秒），必须严格采用以下三段式格式：\n"
             "  第一行固定英文：`For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced.`\n"
-            "  空一行后写 `integrated_multimodal_description: [Shot 1] ...`（用精准导演中文描写承接首帧的动作推进、镜头推拉摇移跟与物理细节；若有角色台词必须用 `(S1) 角色说道：<d>[Chinese] 台词</d>`；末尾加正向稳定锁死词）。\n"
+            f"  空一行后写 `integrated_multimodal_description: [Shot 1] ...`（用精准导演中文描写承接首帧的动作推进、镜头推拉摇移跟与物理细节；{flf_dialogue_note}；末尾加正向稳定锁死词）。\n"
             "  空一行后写 `overall_soundscape: ...`（具体环境音与同步动作拟音 Foley）。\n"
             "  空一行后写 `non_diegetic_music: ...`（配乐情绪与乐器，或 N/A）。"
         )
 
     sys_inst = (
-        "你是资深电影执行导演与 AI 制片总监。请将用户的剧本/创意拆解为叙事连贯、景别交替有致的电影分镜表，用于一键铺设到画布生成。\n"
+        "你是资深电影执行导演、声音总监与 AI 制片总监。请将用户的剧本/创意拆解为叙事连贯、景别交替有致、音画一体的电影分镜表，用于一键铺设到画布生成完整节点链。\n"
         f"- 严格拆解为恰好 {shot_count} 个镜头（shots 数组长度为 {shot_count}），画幅比例 {aspect_ratio}，视觉风格：「{style}」。\n"
         "- 相邻镜头必须讲究景别呼吸感（远景定场 / 中景叙事 / 近景特写情绪交替）、轴线方向一致、光影色温连贯。\n"
         f"{char_rule}\n"
+        f"{tts_rule}\n"
         f"{video_rule}"
     )
 
@@ -521,6 +675,7 @@ def _build_patch_status() -> dict[str, Any]:
         "config": config,
         "state": state,
         "patches_dir_exists": pdir.is_dir(),
+        "tts_breakdown_ready": True,
     }
 
 

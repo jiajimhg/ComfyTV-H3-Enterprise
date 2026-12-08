@@ -466,6 +466,10 @@ html[style*="color-scheme: light"] {
 .ds-select:focus {
   border-color: var(--ds-accent);
 }
+.ds-drawer :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
 .ds-select option {
   background: var(--ds-bg);
   color: var(--ds-text);
@@ -488,6 +492,22 @@ html[style*="color-scheme: light"] {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+}
+
+.ds-tts-mode-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ds-link-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ds-speech-bg);
+  border: 1px solid var(--ds-speech-bd);
 }
 
 .ds-scope-btn {

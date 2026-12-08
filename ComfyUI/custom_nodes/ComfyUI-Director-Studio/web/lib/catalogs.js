@@ -8,10 +8,42 @@ export const GEMINI_TEXT_MODELS = [
 ]
 
 export const VIDEO_ENGINES = [
-  { id: 'h3-pika', label: '⚡ 本地 Pika H3 Flex 6步 · 768P 极速音画 (FLF2V)' },
-  { id: 'h3-full', label: '🎞️ 本地 MiniMax H3 · 768P 20步精修 (FLF2V)' },
-  { id: 'veo31', label: '☁️ Google Enterprise · Veo 3.1 云端生视频 (原生4K)' },
-  { id: 'omni12', label: '🌐 Google Enterprise · Gemini Omni 1.2 Flash (3-15s/4K)' },
+  { id: 'h3-pika', label: '⚡ 本地 Pika H3 Flex 6步 · 768P 极速音画 (FLF2V)', supportsAudioRef: false },
+  { id: 'h3-hybrid-pika-r2v', label: '🧬 本地 Hybrid b30-49 · Pika 6步 全能参考 (R2V · 支持声纹口型)', supportsAudioRef: true },
+  { id: 'h3-hybrid-full-r2v', label: '🎬 本地 Hybrid b30-49 · 24步精修 全能参考 (R2V · 支持声纹口型)', supportsAudioRef: true },
+  { id: 'h3-pika-r2v', label: '🧩 本地 Pika H3 Flex 6步 · 多图音视频参考 (R2V · 支持声纹口型)', supportsAudioRef: true },
+  { id: 'h3-full', label: '🎞️ 本地 MiniMax H3 · 768P 20步精修 (FLF2V)', supportsAudioRef: false },
+  { id: 'veo31', label: '☁️ Google Enterprise · Veo 3.1 云端生视频 (原生4K)', supportsAudioRef: false },
+  { id: 'omni12', label: '🌐 Google Enterprise · Gemini Omni 1.2 Flash (3-15s/4K)', supportsAudioRef: false },
+]
+
+export const DIRECTOR_TTS_MODES = [
+  {
+    id: 'mux',
+    short: '🎙️ 捏音色 ➔ 配音+合成音轨',
+    desc: '全引擎通用（推荐）：自动铺设并连线【Qwen3 许愿声线总卡 ➔ 各镜 IndexTTS-2.5 情绪卡点配音 ➔ 🔊 混音合成音轨 ➔ 全片拼接】，台词零乱读、全片音色锁死，同时保留视频立体声环境拟音。',
+  },
+  {
+    id: 'r2v_audio',
+    short: '👄 捏音色 ➔ 直连R2V口型',
+    desc: 'R2V 专属音画一体：自动铺设【Qwen3 许愿声线总卡 ➔ 各镜 IndexTTS-2.5 声纹台词】并直接连入 R2V 视频节点的音频插槽 (<Audio 1>)，驱动 Hybrid b30-49 / H3 R2V 原生生成角色口型与环境声。',
+  },
+  {
+    id: 'off',
+    short: '🔇 关闭独立TTS',
+    desc: '不生成语音阶段节点，仅生成画面节点链并使用视频模型原生伴音。',
+  },
+]
+
+export const DIRECTOR_SPEECH_STYLES = [
+  { id: 'auto', label: '🎭 智能对白/独白' },
+  { id: 'narration', label: '🗣️ 全程画外旁白' },
+  { id: 'dialogue_only', label: '💬 仅角色开口处' },
+]
+
+export const DIRECTOR_MUX_MODES = [
+  { id: 'mix', label: '🔊 混音叠加（保留视频环境声效 + 清晰配音）' },
+  { id: 'replace', label: '🎙️ 纯净替换（仅保留 TTS 配音音轨）' },
 ]
 
 export const DIRECTOR_STYLE_PRESETS = [
@@ -28,18 +60,21 @@ export const DIRECTOR_DEMOS = [
     script: '霓虹闪烁的雨夜老街，穿黑色皮风衣的年轻女特工撑着透明伞快步穿行；她突然察觉身后异样停下脚步，缓缓回头凝视镜头并低声说：“别躲了，我看到你了”；随后她果断收伞迈步冲入深巷光影之中。',
     style: '赛博朋克黑色电影实拍质感，潮湿路面粉蓝霓虹倒影，35mm变形宽银幕镜头',
     ratio: '16:9',
+    voiceWish: '28岁清冷果决的御姐女特工，声线微哑带距离感，咬字干脆克制充满压迫感',
   },
   {
     label: '⚔️ 竹林风雪拔剑',
-    script: '漫天飞雪的幽深翠竹林，头戴斗笠身披素白大氅的孤傲剑客静立雪中；一片落雪轻触剑柄，剑客骤然抬眼露出一双凌厉双眸；右手拇指顶开剑锷寒光一闪，劲风卷起满地积雪与竹叶。',
+    script: '漫天飞雪的幽深翠竹林，头戴斗笠身披素白大氅的孤傲剑客静立雪中；一片落雪轻触剑柄，剑客骤然抬眼露出一双凌厉双眸，沉声道：“这一剑，等了十年”；右手拇指顶开剑锷寒光一闪，劲风卷起满地积雪与竹叶。',
     style: '东方古典武侠电影实拍美学，冷冽晨雾丁达尔光束，胶片浅景深质感',
     ratio: '21:9',
+    voiceWish: '30岁沉静孤傲的江湖剑客男声，声线冷峻带有轻微沧桑颗粒感，沉稳有力',
   },
   {
     label: '☕ 深夜便利店治愈短片',
     script: '凌晨飘雪的城市街头，加班后的年轻女孩推开暖光融融的24小时便利店玻璃门，风铃轻响；她在货架前拿起一罐热咖啡贴在微凉脸颊取暖，露出释然微笑；走出店门站在路灯雪花下喝了一口热气腾腾的咖啡。',
     style: '日系治愈电影实拍质感，室内暖钨丝灯与室外蓝调雪夜冷暖对比，50mm定焦镜头',
     ratio: '16:9',
+    voiceWish: '24岁温柔清亮的治愈系女生独白，声线轻柔温暖带自然呼吸感，语调松弛亲切',
   },
 ]
 

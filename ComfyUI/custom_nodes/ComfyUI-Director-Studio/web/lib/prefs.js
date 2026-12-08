@@ -14,6 +14,9 @@ const KEYS = {
   activeTab: 'directorStudio.activeTab',
   enhanceModel: 'comfytv.aiEnhanceModel',
   breakdownModel: 'comfytv.aiBreakdownModel',
+  breakdownTtsMode: 'directorStudio.bdTtsMode',
+  breakdownMuxMode: 'directorStudio.bdMuxMode',
+  breakdownSpeechStyle: 'directorStudio.bdSpeechStyle',
   patchAppendPoolRuntime: 'directorStudio.patch.appendPoolDefault',
   patchAdaptiveAspectRuntime: 'directorStudio.patch.adaptiveAspect',
 }
@@ -95,6 +98,24 @@ export const prefs = {
 
   get breakdownModel() { return readStr(KEYS.breakdownModel, 'gemini-4-carbon') },
   set breakdownModel(v) { writeStr(KEYS.breakdownModel, v) },
+
+  get breakdownTtsMode() {
+    const v = readStr(KEYS.breakdownTtsMode, 'mux')
+    return ['mux', 'r2v_audio', 'off'].includes(v) ? v : 'mux'
+  },
+  set breakdownTtsMode(v) { writeStr(KEYS.breakdownTtsMode, v) },
+
+  get breakdownMuxMode() {
+    const v = readStr(KEYS.breakdownMuxMode, 'mix')
+    return ['mix', 'replace'].includes(v) ? v : 'mix'
+  },
+  set breakdownMuxMode(v) { writeStr(KEYS.breakdownMuxMode, v) },
+
+  get breakdownSpeechStyle() {
+    const v = readStr(KEYS.breakdownSpeechStyle, 'auto')
+    return ['auto', 'narration', 'dialogue_only'].includes(v) ? v : 'auto'
+  },
+  set breakdownSpeechStyle(v) { writeStr(KEYS.breakdownSpeechStyle, v) },
 
   get appendPoolDefault() { return readBool(KEYS.patchAppendPoolRuntime, true) },
   set appendPoolDefault(v) { writeBool(KEYS.patchAppendPoolRuntime, !!v) },

@@ -41,6 +41,8 @@ ComfyUI/user/default/*
 !ComfyUI/custom_nodes/ComfyTV/**
 !ComfyUI/user/default/workflows/
 !ComfyUI/user/default/workflows/*.json
+# 仅保留在本机 8G/32G 环境的 INT4/W4A8 工作流，不同步到高显存电脑
+ComfyUI/user/default/workflows/*INT4-W4A8*.json
 
 # 4. 严格排除插件内部依赖、缓存、备份、调试体积包与任何潜在私密配置
 **/__pycache__/

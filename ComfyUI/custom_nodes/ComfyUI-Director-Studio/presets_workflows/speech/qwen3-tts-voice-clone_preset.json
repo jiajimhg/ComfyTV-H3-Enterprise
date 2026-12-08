@@ -1,6 +1,6 @@
 {
   "_comment": "Shipped preset for Qwen3-TTS 1.7B Base zero-shot voice cloning.",
-  "label": "⭐ Qwen3-TTS · 3秒零样本声音克隆 (Base 1.7B)",
+  "label": "⭐ Qwen3-TTS · 3秒零样本声音克隆 (Base 1.7B) [BF16]",
   "order": 2,
   "description": "支持接入任意 3~15 秒『参考音频』（包括上一个 Qwen3 许愿捏音色阶段的输出！）进行跨语种高保真音色克隆；未连线时可在『音色』栏输入内置音色名（如 御姐 / 甜美 / 磁性），若填写『指令 / 参考文本』为参考音频原词可开启更高精度 ICL 克隆。",
   "result": {
