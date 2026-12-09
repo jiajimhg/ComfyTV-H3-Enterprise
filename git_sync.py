@@ -620,6 +620,20 @@ def _parse_safe_comfy_requirements(req_file: Path) -> list[str]:
     return safe
 
 
+def _active_git_proxies() -> list[str | None]:
+    """Return [None] plus only currently-listening local proxy endpoints."""
+    result: list[str | None] = [None]
+    candidates = [
+        ("socks5h://127.0.0.1:10808", 10808),
+        ("socks5h://127.0.0.1:7890", 7890),
+        ("socks5h://127.0.0.1:7897", 7897),
+    ]
+    for proxy_url, port in candidates:
+        if _is_port_open("127.0.0.1", port):
+            result.append(proxy_url)
+    return result
+
+
 def _pip_install_safe(reqs: list[str]) -> None:
     if not reqs:
         return
@@ -634,15 +648,16 @@ def _pip_install_safe(reqs: list[str]) -> None:
     ]
     attempts: list[tuple[str, list[str]]] = [
         ("PyPI 官方源（直连/系统代理）", [*base_cmd, *reqs]),
-        ("清华镜像源", [*base_cmd, "-i", "https://pypi.tuna.tsinghua.edu.cn/simple", *reqs]),
-        ("本地代理 10809", [*base_cmd, "--proxy", "http://127.0.0.1:10809", *reqs]),
-        ("本地代理 7890", [*base_cmd, "--proxy", "http://127.0.0.1:7890", *reqs]),
     ]
+    for port in (10808, 10809, 7890, 7897):
+        if _is_port_open("127.0.0.1", port):
+            attempts.append((f"PyPI 官方源（本地 HTTP 代理 {port}）", [*base_cmd, "--proxy", f"http://127.0.0.1:{port}", *reqs]))
+    attempts.append(("清华镜像源", [*base_cmd, "-i", "https://pypi.tuna.tsinghua.edu.cn/simple", *reqs]))
     for label, cmd in attempts:
-        print(f"   → 正在通过 {label} 校验并升级前端与核心依赖...", flush=True)
+        print(f"   → 正在通过 {label} 校验并升级前端、模板与核心依赖...", flush=True)
         if subprocess.run(cmd).returncode == 0:
             return
-    raise SyncError("pip 升级前端与核心依赖失败，请确认网络可用并确保 ComfyUI 窗口已关闭后重试。")
+    raise SyncError("pip 升级前端、模板与核心依赖失败，请确认网络可用并确保 ComfyUI 窗口已关闭后重试。")
 
 
 def _rmtree_force(p: Path) -> None:
@@ -659,23 +674,95 @@ def _rmtree_force(p: Path) -> None:
         shutil.rmtree(p, onerror=_on_err)
 
 
-def _resolve_latest_comfyui_release_tag(default_tag: str = "v0.47.0") -> str:
+def _pick_highest_stable_tag(tag_names: list[str]) -> str | None:
+    import re
+
+    best: tuple[tuple[int, int, int], str] | None = None
+    for name in tag_names:
+        m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", name.strip())
+        if not m:
+            continue
+        ver = (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        if best is None or ver > best[0]:
+            best = (ver, name.strip())
+    return best[1] if best else None
+
+
+def _resolve_latest_comfyui_release_tag() -> str:
+    """Resolve the latest official stable ComfyUI tag (e.g. v0.47.5, including stable patch tags).
+
+    Uses `git ls-remote --tags --refs` first (natively supports socks5h:// proxies and avoids
+    GitHub REST API rate limits & `/releases/latest` omitting stable patch tags like v0.47.5),
+    then falls back to `curl.exe` / HTTP-only `urllib` against GitHub tags API.
+    Never silently falls back to a stale hardcoded tag.
+    """
     import json
     import urllib.request
 
-    api_url = "https://api.github.com/repos/comfyanonymous/ComfyUI/releases/latest"
-    for proxy in PROXIES:
+    # 1) Primary: git ls-remote --tags --refs (supports socks5h:// natively, no API rate limit)
+    for proxy in _active_git_proxies():
+        cfg = ["-c", f"http.https://github.com.proxy={proxy}"] if proxy else []
+        try:
+            proc = subprocess.run(
+                [GIT, *cfg, "ls-remote", "--tags", "--refs", COMFYUI_REPO_URL],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=20,
+            )
+            if proc.returncode == 0 and proc.stdout:
+                tags: list[str] = []
+                for line in proc.stdout.splitlines():
+                    parts = line.split("\t", 1)
+                    if len(parts) == 2 and parts[1].startswith("refs/tags/"):
+                        tags.append(parts[1][len("refs/tags/"):].strip())
+                best = _pick_highest_stable_tag(tags)
+                if best:
+                    return best
+        except Exception:
+            continue
+
+    # 2) Fallback: GitHub tags API via curl.exe (supports socks5h://) or HTTP-only urllib
+    tags_api = "https://api.github.com/repos/comfyanonymous/ComfyUI/tags?per_page=30"
+    curl = shutil.which("curl.exe") or shutil.which("curl")
+    if curl:
+        for proxy in _active_git_proxies():
+            cmd = [curl, "-fsS", "--max-time", "15", "-H", "User-Agent: ComfyTV-H3-Sync/1.0"]
+            if proxy:
+                cmd.extend(["-x", proxy])
+            cmd.append(tags_api)
+            try:
+                proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
+                if proc.returncode == 0 and proc.stdout.strip():
+                    data = json.loads(proc.stdout)
+                    best = _pick_highest_stable_tag([str(item.get("name") or "") for item in data if isinstance(item, dict)])
+                    if best:
+                        return best
+            except Exception:
+                continue
+
+    http_proxies: list[str | None] = [None]
+    for port in (10808, 10809, 7890, 7897):
+        if _is_port_open("127.0.0.1", port):
+            http_proxies.append(f"http://127.0.0.1:{port}")
+    for proxy in http_proxies:
         try:
             handlers = [urllib.request.ProxyHandler({"https": proxy, "http": proxy})] if proxy else []
             opener = urllib.request.build_opener(*handlers)
-            req = urllib.request.Request(api_url, headers={"User-Agent": "ComfyTV-H3-Sync/1.0"})
-            with opener.open(req, timeout=8) as resp:
-                tag = str(json.loads(resp.read().decode("utf-8")).get("tag_name") or "").strip()
-                if tag.startswith("v"):
-                    return tag
+            req = urllib.request.Request(tags_api, headers={"User-Agent": "ComfyTV-H3-Sync/1.0"})
+            with opener.open(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                best = _pick_highest_stable_tag([str(item.get("name") or "") for item in data if isinstance(item, dict)])
+                if best:
+                    return best
         except Exception:
             continue
-    return default_tag
+
+    raise SyncError(
+        "无法获取 ComfyUI 官方最新正式版版本号：直连与本地代理均连接 GitHub 失败。\n"
+        "请确认代理已开启（如 v2rayN 10808 / Clash 7890）后重试，本次已中止（不会静默回退到旧版本）。"
+    )
 
 
 def cmd_comfyui() -> None:
@@ -692,6 +779,7 @@ def cmd_comfyui() -> None:
         )
 
     old_fe = _pkg_version("comfyui-frontend-package")
+    old_tpl = _pkg_version("comfyui-workflow-templates")
     old_ver = "?"
     ver_py = comfy_dir / "comfyui_version.py"
     if ver_py.is_file():
@@ -699,15 +787,16 @@ def cmd_comfyui() -> None:
         if m:
             old_ver = m.group(1)
 
-    target_tag = _resolve_latest_comfyui_release_tag("v0.47.0")
-    print(f"📌 当前本机版本：ComfyUI {old_ver} | 前端 comfyui-frontend-package {old_fe}", flush=True)
-    print(f"🎯 目标官方最新正式版：{target_tag}（仅同步正式发布版，跳过未定型的 master 测试分支）", flush=True)
+    print("🔍 正在查询 ComfyUI 官方最新正式稳定版标签（含补丁版，如 v0.47.x）...", flush=True)
+    target_tag = _resolve_latest_comfyui_release_tag()
+    print(f"📌 当前本机版本：ComfyUI {old_ver} | 前端 {old_fe} | 官方模板 {old_tpl}", flush=True)
+    print(f"🎯 目标官方最新正式版：{target_tag}（仅同步正式稳定标签，跳过未定型的 master 测试分支）", flush=True)
     stage_dir = ROOT / "_comfyui_upgrade_tmp"
     _rmtree_force(stage_dir)
     try:
         print(f"⬇️  正在拉取官方正式版 ComfyUI ({target_tag}) 核心文件...", flush=True)
         cloned = False
-        for proxy in PROXIES:
+        for proxy in _active_git_proxies():
             cfg = ["-c", f"http.https://github.com.proxy={proxy}"] if proxy else []
             label = "直连" if not proxy else f"代理 {proxy.rsplit(':', 1)[-1]}"
             print(f"   → {label}：git clone ComfyUI ({target_tag})", flush=True)
@@ -766,11 +855,12 @@ def cmd_comfyui() -> None:
     finally:
         _rmtree_force(stage_dir)
 
-    print("📦 正在安全升级官方前端包与非 PyTorch 依赖（已锁定保护本机 CUDA PyTorch）...")
+    print("📦 正在安全升级官方前端包、工作流模板与非 PyTorch 依赖（已锁定保护本机 CUDA PyTorch）...")
     safe_reqs = _parse_safe_comfy_requirements(comfy_dir / "requirements.txt")
     _pip_install_safe(safe_reqs)
 
     new_fe = _pkg_version("comfyui-frontend-package")
+    new_tpl = _pkg_version("comfyui-workflow-templates")
     new_ver = old_ver
     if ver_py.is_file():
         m = re.search(r'__version__\s*=\s*["\']([^"\']+)["\']', ver_py.read_text(encoding="utf-8", errors="ignore"))
@@ -779,10 +869,11 @@ def cmd_comfyui() -> None:
 
     print()
     print("=" * 60)
-    print("  [完成] 本机 ComfyUI 官方本体与前端包已安全升级！")
+    print("  [完成] 本机 ComfyUI 官方本体、前端与模板已安全升级！")
     print(f"  - ComfyUI 核心版本：{old_ver} -> {new_ver}")
     print(f"  - 官方前端包版本  ：{old_fe} -> {new_fe}")
-    print("  - 定制插件 / 模型 / 工作流 / CUDA PyTorch 均完好无损。")
+    print(f"  - 官方工作流模板包：{old_tpl} -> {new_tpl}")
+    print("  - 定制插件 / 模型 / 自建工作流 / CUDA PyTorch 均完好无损。")
     print("  请重新启动 ComfyUI，并在浏览器按 Ctrl+F5 强刷页面。")
     print("=" * 60)
 
