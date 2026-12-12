@@ -1097,6 +1097,34 @@ def sync_custom_nodes_to_drive(local_cn: str, drive_cn: str) -> None:
 # ---------------------------------------------------------------------------
 # 5. Hybrid b30-49 硬件精度自动校准（直接校准 Director-Studio 正版预设，不再制造重复工作流）
 # ---------------------------------------------------------------------------
+_RETIRED_COMFYTV_WORKFLOWS = (
+    "video/local-pika-h3-flex-t2v.json",
+    "video/local-pika-h3-flex-t2v_preset.json",
+    "video/local-pika-h3-flex-r2v.json",
+    "video/local-pika-h3-flex-r2v_preset.json",
+    "video/google-enterprise-veo31.json",
+    "video/google-enterprise-veo31_preset.json",
+    "video/local-minimax-h3-hybrid-b30-49-full-r2v.json",
+    "video/local-minimax-h3-hybrid-b30-49-full-r2v_preset.json",
+    "video/local-minimax-h3-hybrid-b30-49-pika-r2v.json",
+    "video/local-minimax-h3-hybrid-b30-49-pika-r2v_preset.json",
+)
+
+
+def _prune_retired_comfytv_workflows(wf_root: str) -> int:
+    """清理云盘/本地残留的已退役或旧版 Colab 生成的重复 ComfyTV 工作流文件。"""
+    removed = 0
+    for rel in _RETIRED_COMFYTV_WORKFLOWS:
+        p = os.path.join(wf_root, *rel.split("/"))
+        if os.path.isfile(p):
+            try:
+                os.remove(p)
+                removed += 1
+            except OSError:
+                pass
+    return removed
+
+
 def _adapt_hybrid_b30_49_for_hardware(
     comfy_dir: str,
     run_comfy_dir: str,
@@ -1979,6 +2007,10 @@ def run_step3(config: dict[str, Any]) -> None:
 
         drive_tv_user = os.path.join(drive_user_dir, "comfytv")
         local_tv_user = os.path.join(local_user_dir, "comfytv")
+        _pruned_drive_wfs = _prune_retired_comfytv_workflows(os.path.join(drive_tv_user, "workflows"))
+        _prune_retired_comfytv_workflows(os.path.join(local_tv_user, "workflows"))
+        if _pruned_drive_wfs:
+            print(f"🧹 已自动清理云盘中 {_pruned_drive_wfs} 个旧版/重复 ComfyTV 视频工作流文件")
         wf_copy_pairs: list[tuple[str, str]] = []
         for entry in os.listdir(drive_tv_user):
             if entry.endswith(".tmp_sync"):
@@ -2147,6 +2179,7 @@ def run_step3(config: dict[str, Any]) -> None:
         }
         print(f"✅ 本地 SSD 运行环境就绪（耗时 {time.time()-t_sync:.1f} 秒）")
     else:
+        _prune_retired_comfytv_workflows(os.path.join(comfy_dir, "user", "comfytv", "workflows"))
         ensure_enterprise_bundle_ready(
             comfy_dir, comfy_dir, smart_ssd=False,
             install=install_comfytv, update=update_comfytv, remote_sha=remote_sha,

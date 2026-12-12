@@ -17,6 +17,8 @@ _RETIRED_PRESET_WORKFLOWS: tuple[str, ...] = (
     "video/local-pika-h3-flex-t2v.json",
     "video/local-pika-h3-flex-r2v.json",
     "video/google-enterprise-veo31.json",
+    "video/local-minimax-h3-hybrid-b30-49-full-r2v.json",
+    "video/local-minimax-h3-hybrid-b30-49-pika-r2v.json",
 )
 
 # Unused upstream ComfyTV video presets hidden once by default (users can unhide anytime in ComfyTV sidebar).
