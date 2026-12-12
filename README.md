@@ -28,15 +28,18 @@
   2. **`👄 捏音色 ➔ 直连 R2V 口型`**（R2V 专属）：将逐镜声纹台词直连入 `Hybrid / MiniMax H3 R2V` 的 `<Audio 1>` 参考槽，驱动视频模型原生对口型并同步生成环境声。
   3. **`🔇 关闭独立 TTS`**：仅生成画面分镜链，沿用视频模型原生伴音。
 - **✨ 提示词助手 & ⚡ AI 扩写 / 看图写词 / 看图写镜**：
-  - 按 **图像 / 视频 / 语音** 严格分离模板库（16:9 角色三视图、3:4 灰底锁脸卡、3×3 九宫格分镜、首推尾帧、H3/Veo/Omni 视频工业模板、多音字 `<行|HANG2>` 拼音纠错）；
+  - 按 **图像 / 视频 / 语音** 严格分离模板库（16:9 角色三视图、3:4 灰底锁脸卡、3×3 九宫格分镜、首推尾帧、H3/Omni 视频工业模板、多音字 `<行|HANG2>` 拼音纠错）；
   - 自动读取当前节点接入的参考图（`<Picture N>`）与参考音频（`<Audio N>`），按目标工作流规范扩写提示词并一键写入、支持撤回；
   - **🔗 音画节点一键自动连线**：选中任意视频或语音节点，一键自动复用或补建配音节点并连入「合成音轨」或 R2V `<Audio 1>` 口型槽，告别手拖连线。
 - **⚙️ 外观与补丁控制台**：即时开关浅色护眼补丁、A / A+ / A++ 三档字号、单卡追加攒图默认行为、预览框自适应伸缩，以及在线切换 ComfyTV 源码补丁开关。
 
-### 2. 本地电影级视频生成（MiniMax H3 / Hybrid b30-49 / Pika 6 步）
-- 预置完整文生（T2V）、图生/首尾帧（FLF2V）、多图音视频全能参考（R2V，最多 **9 图 + 2 视频 + 3 音频**）工作流，涵盖 6 步极速版与 20/24 步精修版；
-- 附带传统 ComfyUI 左侧工作流模板 `01`～`08`；
-- 全套 **31 项本地模型** 下拉名自动统一标注 `[精度 · 体积]`（如 `[INT8 · 19.5G]`、`[FP8]`、`[NVFP4]`、`[FP16]`、`[BF16]`），一眼看清显存占用；8G 低显存机型的专属 `INT4/W4A8` 工作流自动本地隔离，不干扰高显存主机和 Colab。
+### 2. 本地电影级视频生成（精简 3 档 H3 + 云端 Omni 1.2）
+- ComfyTV 视频下拉列表已精简为 **4 项主力**（其余上游 20 步 H3 与未安装模型的 LTX 2.3 自动隐藏，需要时可在侧边栏随时取消隐藏）：
+  1. `Local Pika H3 Flex 6步 · 文/图/首尾帧 (T2V+FLF2V) [INT8 · 19.5G]`（**三合一**：不连图=文生，连 1 图=图生，连 2 图=首尾帧）；
+  2. `Local Hybrid b30-49 · Pika 6步 高画质全能参考 (R2V) [INT8 · 19.5G]`（最多 **9 图 + 2 视频 + 3 音频** 参考与原生口型）；
+  3. `Local Hybrid b30-49 · 24步精修 高画质全能参考 (R2V) [INT8 · 19.5G]`（无蒸馏最高画质精修兜底）；
+  4. `Google Enterprise · Gemini Omni 1.2 Flash 云端生视频 (3-15s/4K)`；
+- 同步提供传统 ComfyUI 左侧工作流模板；所有本地模型下拉名自动统一标注 `[精度 · 体积]`，8G 低显存机型的专属 `INT4/W4A8` 工作流自动本地隔离，不干扰高显存主机和 Colab。
 
 ### 3. 本地双引擎旗舰影视配音（`Qwen3-TTS 1.7B` + `IndexTTS-2.5`）
 - **Qwen3-TTS 1.7B `[BF16]`**：文字许愿凭空捏音色（Voice Design，**无需参考音频**）、3 秒跨语种零样本克隆（Base）、9 大官方精品音色 + 四川话/粤语/东北话等方言语气指令（CustomVoice）；
@@ -45,7 +48,7 @@
 
 ### 4. 谷歌企业云端 4K 生图与生视频（`ComfyUI-Google-Enterprise`）
 - **云端生图 / 多图融合**：支持 `gemini-nano-banana-2.1`、`gemini-3-pro-image`、`gemini-3.1-flash-lite-image`、`Imagen 4 / 3`，支持原生 `1K / 2K / 4K`、1～4 张参考图角色融合与最高 8 张并发攒图；
-- **云端音画视频**：支持 `Veo 3.1 / Veo 3.1 Fast / Veo 2` 与 `Gemini Omni 1.2 Flash`（`3～15s`、最高 `4K`、文生 / 首帧 / 首尾帧插值 / 额外参考图 / 伴音开关）。
+- **云端音画视频**：预置 `Gemini Omni 1.2 Flash`（`3～15s`、最高 `4K`、文生 / 首帧 / 首尾帧插值 / 额外参考图 / 伴音开关；节点底层仍保留 Veo 兼容）。
 
 ### 5. 本地多机 + Google Colab 全机型无缝协同
 - **本地多机**：`.gitignore` 白名单保护密钥、模型与数据库，双击脚本即可安全推拉同步；
@@ -61,7 +64,7 @@
 | :--- | :---: | :--- |
 | ComfyTV 画布 + 本地 MiniMax H3 视频 + 本地双 TTS 配音 | **不需要** | 纯本地 / Colab GPU 运行，零 API 费用 |
 | AI 提示词扩写 / 看图写镜 / 🎬 导演拆镜台 | **需要** | 调用 Gemini 4 / 3.x 文本与多模态模型 |
-| Nano Banana 2.1 / Imagen 4 / Veo 3.1 / Omni 1.2 云端节点 | **需要** | 调用 Google Cloud Vertex AI 或 Gemini API |
+| Nano Banana 2.1 / Imagen 4 / Gemini Omni 1.2 云端节点 | **需要** | 调用 Google Cloud Vertex AI 或 Gemini API |
 
 **支持以下 3 种凭证方式（任选其一即可）：**
 1. **Google Cloud Vertex AI 服务账号 JSON（最推荐·企业满血）**：从 GCP 导出的 `.json` 私钥文件，支持全部模型，自动读取 `project_id` 并按模型自动路由 `global` / `us-central1`；
@@ -82,7 +85,7 @@
   - 如使用云端节点/导演台，需安装新版 SDK：`python -m pip install -U "google-genai>=3.5.0" google-auth httpx`；
   - 普通拉取使用**无需安装 Node.js**（仓库已带预编译 `js/`）；只有需要自己改前端源码或在线开关源码补丁重编时才需要 Node.js LTS；
   - **本地视频权重**：MiniMax H3 / Hybrid b30-49 / Pika Flex LoRA 等模型需放入 `ComfyUI/models/` 对应子目录（Colab 可直接用【步骤 2】高速下载到云盘）；
-  - **本地配音权重（约 18 GB）**：IndexTTS-2.5（~7.9 GB）+ Qwen3-TTS 1.7B 全系列（~10.3 GB），本地双击 **`双击安装或修复TTS配音套件.bat`** 走阿里云 ModelScope 国内满速下载；Colab 首次开启自动通过机房带宽补齐到云盘。
+  - **本地配音权重（约 18 GB）**：IndexTTS-2.5（~7.9 GB）+ Qwen3-TTS 1.7B 全系列（~10.3 GB），本地打开 **`维护工具箱.bat`** 选 `[4]` 走阿里云 ModelScope 国内满速下载；Colab 首次开启自动通过机房带宽补齐到云盘。
 - **Google Colab**：
   - 只需 Google Drive 空间（存放 ComfyUI 与模型）+ Colab 运行时（跑重型 H3 视频推荐 L4 / A100 / G4；T4 或 CPU 也可正常进画布编排与调云端 API）。
 
@@ -132,9 +135,9 @@
 5. **用完关机**：先停止【步骤 3】，再点 **【步骤 4】** 保存画布数据库并立即释放 GPU 停计费。
 
 ### 2. 本地 Windows 安装 / 另一台电脑同步
-- **新机器覆盖安装**：将本仓库克隆至 ComfyUI 整合包根目录（使 `ComfyUI/custom_nodes/` 对齐），或直接运行 **`首次绑定GitHub_另一台电脑用一次即可.bat`**；
+- **新机器覆盖安装**：将本仓库克隆至 ComfyUI 整合包根目录（使 `ComfyUI/custom_nodes/` 对齐），或打开 **`维护工具箱.bat`** 选择 `[5]` 首次绑定 GitHub 仓库；
 - **配置谷歌密钥**：复制 `google_enterprise_config.example.json` 为 `google_enterprise_config.json` 并填入自己的凭证；
-- **首次装齐配音套件**：双击 **`双击安装或修复TTS配音套件.bat`**（锁死本机 PyTorch / CUDA 版本，国内 ModelScope 满速下载权重，已拷贝文件自动秒跳过）。
+- **首次装齐配音套件**：打开 **`维护工具箱.bat`** 选择 `[4]` 安装或修复双引擎 TTS 配音套件（锁死本机 PyTorch / CUDA 版本，国内 ModelScope 满速下载权重，已拷贝文件自动秒跳过）。
 
 ### 3. 日常一键脚本速查
 
@@ -142,10 +145,7 @@
 | :--- | :--- |
 | `双击上传同步到GitHub.bat` | 先合并远端（自动清理旧前端 chunk 并安全处理 `js/` 冲突），再提交推送本机改动（本地推完后，Colab 下次开机自动同步） |
 | `双击从GitHub拉取更新.bat` | 另一台电脑一键同步最新插件、补丁、工作流与模型精度命名 |
-| `双击更新ComfyTV原作者版本.bat` | 拉取原作者 `jtydhr88/ComfyTV` 最新纯净版并按开关自动重写补丁 |
-| `双击应用ComfyTV补丁开关.bat` | 离线按 `comfytv_patches/config.json` 重新写入或一键关闭补丁 |
-| `双击安装或修复TTS配音套件.bat` | 一键安装/修复 IndexTTS-2.5 + Qwen3-TTS 插件、依赖、17 项兼容补丁与模型权重 |
-| `双击升级ComfyUI本体.bat` | 关闭 ComfyUI 后安全升级官方最新正式稳定版核心与前端包（保护插件、模型与 CUDA PyTorch） |
+| `维护工具箱.bat` | 统一低频维护菜单：`[1]` 更新 ComfyTV 原作者版本、`[2]` 升级 ComfyUI 官方本体、`[3]` 离线重新应用补丁开关、`[4]` 安装/修复 TTS 配音套件、`[5]` 新电脑首次绑定 GitHub |
 
 > ⚠️ 请勿在 ComfyUI-Manager 里对 `ComfyTV`、`ComfyUI-Director-Studio`、`ComfyUI-Google-Enterprise` 点击「更新 / 重新安装」，以免覆盖本仓库的托管状态。
 

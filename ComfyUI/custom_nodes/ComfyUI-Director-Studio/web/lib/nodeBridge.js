@@ -9,7 +9,6 @@ const PREFERRED_IMAGE_WORKFLOWS = [
 const R2V_ENGINE_IDS = new Set([
   'h3-hybrid-pika-r2v',
   'h3-hybrid-full-r2v',
-  'h3-pika-r2v',
 ])
 
 export function isR2vEngine(engineId) {
@@ -24,7 +23,6 @@ export function videoWorkflowCandidates(engineId) {
   if (engineId === 'h3-hybrid-pika-r2v') {
     return [
       'Local Hybrid b30-49 · Pika 6步 高画质全能参考 (R2V)',
-      'Local Pika H3 Flex 6步 · 全能多图音视频参考 (R2V)',
       'Hybrid b30-49',
       'R2V',
     ]
@@ -32,29 +30,18 @@ export function videoWorkflowCandidates(engineId) {
   if (engineId === 'h3-hybrid-full-r2v') {
     return [
       'Local Hybrid b30-49 · 24步精修 高画质全能参考 (R2V)',
-      'Local MiniMax H3 · 20步精修 全能参考 (R2V)',
       '24步精修',
       'R2V',
     ]
   }
-  if (engineId === 'h3-pika-r2v') {
-    return [
-      'Local Pika H3 Flex 6步 · 全能多图音视频参考 (R2V)',
-      'Local Hybrid b30-49 · Pika 6步 高画质全能参考 (R2V)',
-      '全能多图音视频参考',
-      'R2V',
-    ]
-  }
   if (engineId === 'omni12') {
-    return ['Google Enterprise · Gemini Omni 1.2 Flash 云端生视频 (3-15s/4K)', 'Omni 1.2', 'Veo 3.1']
+    return ['Google Enterprise · Gemini Omni 1.2 Flash 云端生视频 (3-15s/4K)', 'Omni 1.2']
   }
-  if (engineId === 'veo31') {
-    return ['Google Enterprise · Veo 3.1 云端生视频/首尾帧', 'Veo 3.1']
-  }
-  if (engineId === 'h3-full') {
-    return ['Local MiniMax H3 · 20步精修 图生与首尾帧 (FLF2V)', '20步精修', 'FLF2V']
-  }
-  return ['Local Pika H3 Flex 6步 · 图生与首尾帧 (FLF2V)', 'FLF2V']
+  return [
+    'Local Pika H3 Flex 6步 · 文/图/首尾帧 (T2V+FLF2V)',
+    'Local Pika H3 Flex 6步',
+    'FLF2V',
+  ]
 }
 
 export function getSelectedNode(app) {
@@ -453,7 +440,7 @@ export async function buildBreakdownOnCanvas(app, data, opts) {
     ? 'h3-hybrid-pika-r2v'
     : videoEngine
   const wfCandidates = videoWorkflowCandidates(effectiveEngine)
-  const isCloudVideo = effectiveEngine === 'veo31' || effectiveEngine === 'omni12'
+  const isCloudVideo = effectiveEngine === 'omni12'
 
   const useCharCard = lockCharacter
     && Boolean(data.has_recurring_character)

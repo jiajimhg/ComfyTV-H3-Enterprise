@@ -1,8 +1,8 @@
 {
   "_comment": "Shipped preset for MiniMax H3 first/last-frame to video+audio (fl2va). The workflow is ComfyUI's bundled video_minimax_h3_i2v template plus a second outer LoadImage #200 wired into the subgraph's last_frame input (first frame is LoadImage #114). The inner MiniMaxH3ImageToVideo node is composite id 105:104; ResolutionSelector #115 width/height outputs are bound to computed:width/height (snap 32), duration_s feeds the inner PrimitiveFloat 105:111, seed the inner RandomNoise 105:15. With one image wired the run is plain i2v (the last-frame branch is pruned); with two it interpolates between them. mention_style=minimax_tags because the keyframes enter the model's presentation as <Picture 1> / <Picture 2>, so @image_N mentions in the prompt expand to those literal tags.",
-  "label": "Local Pika H3 Flex 6步 · 图生与首尾帧 (FLF2V) [INT8 · 19.5G]",
-  "order": 2,
-  "description": "Pika H3 Flex 6步极速图生/首尾帧生音视频。连 1 张图为图生视频(I2V)，连 2 张图为首尾帧过渡(FLF2V)，提示词可用 @image_1 / @image_2 指代。",
+  "label": "Local Pika H3 Flex 6步 · 文/图/首尾帧 (T2V+FLF2V) [INT8 · 19.5G]",
+  "order": 1,
+  "description": "Pika H3 Flex 6步极速合一工作流（lcm + INT8主权重）。不连图=文生视频(T2V)，连 1 张图=图生视频(I2V)，连 2 张图=首尾帧过渡(FLF2V)，提示词可用 @image_1 / @image_2 指代。",
   "result": {
     "type": "ui_save_url",
     "node": "92"
@@ -16,9 +16,7 @@
   "inputs": {
     "114": {
       "image": {
-        "from": "upstream_image:annotated[0]",
-        "required": true,
-        "error": "MiniMax H3 FLF2V needs at least a first-frame image — wire one into the stage's first image slot."
+        "from": "upstream_image:annotated[0]"
       }
     },
     "200": {
@@ -58,6 +56,15 @@
     }
   },
   "prune_when_missing": [
+    {
+      "when": "upstream_image:value[0]",
+      "drop_upstream_of": [
+        {
+          "node": "105:104",
+          "input": "first_frame"
+        }
+      ]
+    },
     {
       "when": "upstream_image:value[1]",
       "drop_upstream_of": [

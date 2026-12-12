@@ -11,29 +11,47 @@ from pathlib import Path
 _log = logging.getLogger(__name__)
 _PRESETS_DIR = Path(__file__).resolve().parent / "presets_workflows"
 
+# Retired Director-Studio presets that have been merged or streamlined away.
+# Removed once (tracked in `.director-studio-sync.json`) so other PCs & Colab stay clean automatically.
+_RETIRED_PRESET_WORKFLOWS: tuple[str, ...] = (
+    "video/local-pika-h3-flex-t2v.json",
+    "video/local-pika-h3-flex-r2v.json",
+    "video/google-enterprise-veo31.json",
+)
+
+# Unused upstream ComfyTV video presets hidden once by default (users can unhide anytime in ComfyTV sidebar).
+_AUTO_HIDE_UPSTREAM_VIDEO_WORKFLOWS: tuple[str, ...] = (
+    "video/local-minimax-h3-t2v.json",
+    "video/local-minimax-h3-flf2v.json",
+    "video/local-minimax-h3-r2v.json",
+    "video/local-ltx-2.3-t2v.json",
+    "video/local-ltx-2.3-i2v.json",
+    "video/local-ltx-2.3-flf2v.json",
+    "video/local-ltx-2.3-ia2v.json",
+)
+
 # Unified precision/bit-width labels synced across machines (excluding local-only 8G W4A8 presets).
 # Format: workflow_rel_path -> (known_legacy_default_labels, target_label)
 _PRECISION_LABEL_MIGRATIONS: dict[str, tuple[tuple[str, ...], str]] = {
     # Video - MiniMax H3 (INT8 19.5G)
-    "video/local-pika-h3-flex-t2v.json": (
-        ("Local Pika H3 Flex 6步 · 文生视频 (T2V)",),
-        "Local Pika H3 Flex 6步 · 文生视频 (T2V) [INT8 · 19.5G]",
-    ),
     "video/local-pika-h3-flex-flf2v.json": (
-        ("Local Pika H3 Flex 6步 · 图生与首尾帧 (FLF2V)",),
-        "Local Pika H3 Flex 6步 · 图生与首尾帧 (FLF2V) [INT8 · 19.5G]",
+        (
+            "Local Pika H3 Flex 6步 · 图生与首尾帧 (FLF2V)",
+            "Local Pika H3 Flex 6步 · 图生与首尾帧 (FLF2V) [INT8 · 19.5G]",
+        ),
+        "Local Pika H3 Flex 6步 · 文/图/首尾帧 (T2V+FLF2V) [INT8 · 19.5G]",
     ),
     "video/local-hybrid-b30-49-pika-r2v.json": (
         ("Local Hybrid b30-49 · Pika 6步 高画质全能参考 (R2V)",),
         "Local Hybrid b30-49 · Pika 6步 高画质全能参考 (R2V) [INT8 · 19.5G]",
     ),
-    "video/local-pika-h3-flex-r2v.json": (
-        ("Local Pika H3 Flex 6步 · 全能多图音视频参考 (R2V)",),
-        "Local Pika H3 Flex 6步 · 全能多图音视频参考 (R2V) [INT8 · 19.5G]",
-    ),
     "video/local-hybrid-b30-49-full-r2v.json": (
         ("Local Hybrid b30-49 · 24步精修 高画质全能参考 (R2V)",),
         "Local Hybrid b30-49 · 24步精修 高画质全能参考 (R2V) [INT8 · 19.5G]",
+    ),
+    "video/local-pika-h3-w4a8-flf2v.json": (
+        ("Local Pika H3 Flex 6步 · 图生与首尾帧 (FLF2V) [INT4/W4A8 · 11.7G]",),
+        "Local Pika H3 Flex 6步 · 文/图/首尾帧 (T2V+FLF2V) [INT4/W4A8 · 11.7G]",
     ),
     "video/local-minimax-h3-t2v.json": (
         ("Local MiniMax H3 · 20步精修 文生视频 (T2V)", "Local MiniMax H3 T2V"),
@@ -185,6 +203,30 @@ def sync_preset_workflows() -> dict[str, list[str]]:
             manifest[rel_key] = src_hash
             dirty = True
 
+    # Prune retired Director-Studio preset files once per machine/Colab drive so old duplicates vanish cleanly.
+    pruned: list[str] = []
+    for rel_key in _RETIRED_PRESET_WORKFLOWS:
+        flag_key = f"__retired_pruned__:{rel_key}"
+        if manifest.get(flag_key) == "1":
+            continue
+        preset_key = rel_key[:-5] + "_preset.json"
+        for k in (rel_key, preset_key):
+            p = dst_root / k
+            if p.is_file():
+                try:
+                    p.unlink()
+                    pruned.append(k)
+                except OSError:
+                    pass
+            manifest.pop(k, None)
+        manifest[flag_key] = "1"
+        dirty = True
+
+    migrated = _sync_precision_labels(dst_root)
+    db_sync = _sync_db_presets_and_visibility(dst_root, manifest, updated)
+    if db_sync.get("manifest_dirty"):
+        dirty = True
+
     if dirty:
         try:
             manifest_path.write_text(
@@ -194,18 +236,187 @@ def sync_preset_workflows() -> dict[str, list[str]]:
         except OSError as exc:
             _log.warning("[DirectorStudio] Failed to write sync manifest: %s", exc)
 
-    if copied or updated:
+    if copied or updated or pruned:
         _log.info(
-            "[DirectorStudio] Synced preset workflows to %s (copied=%d, updated=%d)",
+            "[DirectorStudio] Synced preset workflows to %s (copied=%d, updated=%d, pruned=%d)",
             dst_root,
             len(copied),
             len(updated),
+            len(pruned),
         )
 
-    migrated = _sync_precision_labels(dst_root)
-    if copied or updated or migrated.get("label_json_updated") or migrated.get("label_db_updated"):
+    if (
+        copied
+        or updated
+        or pruned
+        or migrated.get("label_json_updated")
+        or migrated.get("label_db_updated")
+        or db_sync.get("db_changed")
+    ):
         _refresh_loaded_comfytv_registry()
-    return {"copied": copied, "updated": updated, **migrated}
+    return {"copied": copied, "updated": updated, "pruned": pruned, **migrated, **db_sync}
+
+
+def _apply_preset_json_to_db_row(conn: sqlite3.Connection, row_id: int, preset: dict) -> bool:
+    """Sync order/description/prune_when_missing/input bindings from an updated shipped `_preset.json` into data.db."""
+    changed = False
+    cur = conn.execute(
+        'SELECT "order", description, prune_when_missing_json FROM comfytv_workflows WHERE id = ?',
+        (row_id,),
+    ).fetchone()
+    if cur is None:
+        return False
+    cur_order, cur_desc, cur_prune = cur
+
+    new_order = int(preset["order"]) if isinstance(preset.get("order"), (int, float)) else cur_order
+    new_desc = preset.get("description") if preset.get("description") is not None else cur_desc
+    new_prune = (
+        json.dumps(preset["prune_when_missing"])
+        if preset.get("prune_when_missing") is not None
+        else cur_prune
+    )
+
+    if (new_order, new_desc, new_prune) != (cur_order, cur_desc, cur_prune):
+        conn.execute(
+            'UPDATE comfytv_workflows SET "order" = ?, description = ?, prune_when_missing_json = ? WHERE id = ?',
+            (new_order, new_desc, new_prune, row_id),
+        )
+        changed = True
+
+    inputs_cfg = preset.get("inputs")
+    if isinstance(inputs_cfg, dict):
+        desired_rows: list[tuple] = []
+        for node_id, fields in inputs_cfg.items():
+            if not isinstance(fields, dict):
+                continue
+            for input_name, spec in fields.items():
+                if not isinstance(spec, dict) or not spec.get("from"):
+                    continue
+                default = spec.get("default")
+                if default is not None and not isinstance(default, str):
+                    default = json.dumps(default) if isinstance(default, (list, dict)) else str(default)
+                desired_rows.append((
+                    str(node_id),
+                    str(input_name),
+                    str(spec["from"]),
+                    default,
+                    spec.get("prefix"),
+                    spec.get("suffix"),
+                    1 if spec.get("required") else 0,
+                    spec.get("error"),
+                    spec.get("cast"),
+                ))
+        desired_rows.sort()
+        existing_rows = sorted(
+            conn.execute(
+                'SELECT node_id, input_name, "from", default_value, prefix, suffix, required, error_msg, "cast" '
+                "FROM comfytv_workflow_input_bindings WHERE workflow_id = ?",
+                (row_id,),
+            ).fetchall()
+        )
+        if existing_rows != desired_rows:
+            conn.execute("DELETE FROM comfytv_workflow_input_bindings WHERE workflow_id = ?", (row_id,))
+            conn.executemany(
+                'INSERT INTO comfytv_workflow_input_bindings '
+                '(workflow_id, node_id, input_name, "from", default_value, prefix, suffix, required, error_msg, "cast") '
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                [(row_id, *r) for r in desired_rows],
+            )
+            changed = True
+    return changed
+
+
+def _sync_db_presets_and_visibility(
+    dst_root: Path,
+    manifest: dict[str, str],
+    updated_files: list[str],
+) -> dict[str, int | bool]:
+    """Keep existing `data.db` rows aligned with streamlined video presets:
+    1. Delete DB rows for missing/retired workflows immediately;
+    2. Apply updated `_preset.json` (order / optional first_frame / prune rules) to existing rows;
+    3. Auto-hide unused upstream video presets once (preserving manual unhide afterward).
+    """
+    db_path = dst_root.parent / "data.db"
+    if not db_path.is_file():
+        return {"db_changed": 0, "manifest_dirty": False}
+
+    db_changed = 0
+    manifest_dirty = False
+    conn = None
+    try:
+        conn = sqlite3.connect(str(db_path), timeout=5.0)
+        has_tbl = conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='comfytv_workflows'"
+        ).fetchone()
+        if not has_tbl:
+            return {"db_changed": 0, "manifest_dirty": False}
+
+        rows = conn.execute("SELECT id, file_path, is_hidden FROM comfytv_workflows").fetchall()
+        updated_set = set(updated_files)
+
+        # Managed video presets whose order/bindings/prune rules should always match disk `_preset.json`
+        always_align_rel = {
+            "video/local-pika-h3-flex-flf2v.json",
+            "video/local-hybrid-b30-49-pika-r2v.json",
+            "video/local-hybrid-b30-49-full-r2v.json",
+            "video/google-enterprise-omni12.json",
+            "video/local-pika-h3-w4a8-flf2v.json",
+            "video/local-hybrid-b25-49-w4a8-pika-r2v.json",
+        }
+        for u in updated_set:
+            if u.endswith("_preset.json"):
+                always_align_rel.add(u[:-12] + ".json")
+
+        for rid, fp, is_hidden in rows:
+            if not fp:
+                continue
+            norm_fp = str(fp).replace("\\", "/").lower()
+
+            # 1. Remove DB rows for retired presets whose files are gone
+            if any(norm_fp.endswith("/" + rel.lower()) for rel in (*_RETIRED_PRESET_WORKFLOWS, "video/local-pika-h3-w4a8-t2v.json")):
+                if not Path(fp).is_file():
+                    conn.execute("DELETE FROM comfytv_workflow_input_bindings WHERE workflow_id = ?", (rid,))
+                    conn.execute("DELETE FROM comfytv_workflows WHERE id = ?", (rid,))
+                    db_changed += 1
+                    continue
+
+            # 2. Auto-hide unused upstream video workflows once
+            for rel in _AUTO_HIDE_UPSTREAM_VIDEO_WORKFLOWS:
+                if norm_fp.endswith("/" + rel.lower()):
+                    h_key = f"__auto_hidden__:{rel}"
+                    if manifest.get(h_key) != "1":
+                        if not is_hidden:
+                            conn.execute("UPDATE comfytv_workflows SET is_hidden = 1 WHERE id = ?", (rid,))
+                            db_changed += 1
+                        manifest[h_key] = "1"
+                        manifest_dirty = True
+                    break
+
+            # 3. Sync updated shipped preset bindings / order / prune rules into existing DB rows
+            for rel in always_align_rel:
+                if norm_fp.endswith("/" + rel.lower()):
+                    pr_path = dst_root / (rel[:-5] + "_preset.json")
+                    if pr_path.is_file():
+                        try:
+                            pr_obj = json.loads(pr_path.read_text(encoding="utf-8"))
+                            if isinstance(pr_obj, dict) and _apply_preset_json_to_db_row(conn, rid, pr_obj):
+                                db_changed += 1
+                        except Exception:
+                            pass
+                    break
+
+        if db_changed:
+            conn.commit()
+            _log.info("[DirectorStudio] Synced streamlined video presets & visibility in data.db (changes=%d)", db_changed)
+    except Exception as exc:
+        _log.warning("[DirectorStudio] Failed syncing streamlined presets into data.db: %s", exc)
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+    return {"db_changed": db_changed, "manifest_dirty": manifest_dirty}
 
 
 def _refresh_loaded_comfytv_registry() -> bool:

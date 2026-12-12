@@ -109,7 +109,7 @@ def net_git(*args: str) -> None:
 
 def ensure_repo() -> None:
     if not (ROOT / ".git").is_dir():
-        raise SyncError("当前目录还不是 Git 仓库，请先双击「首次绑定GitHub_另一台电脑用一次即可.bat」。")
+        raise SyncError("当前目录还不是 Git 仓库，请先打开「维护工具箱.bat」选择 [5] 首次绑定 GitHub 仓库。")
     git("config", "core.quotepath", "false", check=False)
     if not git("config", "user.name", check=False).stdout.strip():
         git("config", "user.name", DEFAULT_NAME)
@@ -468,7 +468,7 @@ def _resolve_vendor_commit() -> str:
             return sha
     except SyncError:
         pass
-    raise SyncError(f"仓库里还没有 {VENDOR_BRANCH} 分支，请先运行「双击更新ComfyTV原作者版本.bat」。")
+    raise SyncError(f"仓库里还没有 {VENDOR_BRANCH} 分支，请先打开「维护工具箱.bat」选择 [1] 更新 ComfyTV 原作者版本。")
 
 
 def cmd_upstream_init(base_sha: str) -> None:
@@ -517,7 +517,7 @@ def cmd_upstream(push: bool = True, force: bool = False) -> None:
     up = _fetch_upstream("main")
     ver = _upstream_version(up)
     if up == prev_up and not force:
-        print(f"✅ 本机已处于原作者最新版 v{ver}（{up[:10]}）。如需仅重打补丁开关，请双击「双击应用ComfyTV补丁开关.bat」。")
+        print(f"✅ 本机已处于原作者最新版 v{ver}（{up[:10]}）。如需仅重打补丁开关，请打开「维护工具箱.bat」选择 [3] 离线重新应用补丁开关。")
         return
 
     tree = _vendor_tree(up)
@@ -893,6 +893,90 @@ def cmd_comfyui() -> None:
     print("=" * 60)
 
 
+def cmd_bind() -> None:
+    """首次将当前 ComfyUI_H3 目录绑定至 GitHub 公开仓库（另一台新电脑用一次即可）。"""
+    repo_url = "https://github.com/jiajimhg/ComfyTV-H3-Enterprise.git"
+    print("=" * 60)
+    print("  正在将当前目录绑定至 GitHub 仓库：")
+    print(f"  {repo_url}")
+    print("  [本机密钥 google_enterprise_config.json、模型与个人数据完全保留]")
+    print("=" * 60)
+    print()
+
+    if not (ROOT / ".git").is_dir():
+        git("init", "-b", BRANCH)
+    git("remote", "remove", "origin", check=False)
+    git("remote", "add", "origin", repo_url)
+
+    print("[1/2] 正在从 GitHub 下载最新插件与前端包...")
+    net_git("fetch", "origin", BRANCH, "--progress")
+
+    print()
+    print("[2/2] 正在同步插件与脚本文件...")
+    git("checkout", "-f", "-B", BRANCH, f"origin/{BRANCH}")
+    try:
+        net_git("fetch", "origin", f"+{VENDOR_BRANCH}:refs/remotes/origin/{VENDOR_BRANCH}")
+        origin_vendor = git("rev-parse", "--verify", "-q", f"origin/{VENDOR_BRANCH}", check=False).stdout.strip()
+        if origin_vendor:
+            git("branch", "-f", VENDOR_BRANCH, origin_vendor, check=False)
+    except SyncError:
+        pass
+
+    print()
+    print("=" * 60)
+    print("  [成功] 绑定并同步完成！以后每次只需双击「双击从GitHub拉取更新.bat」即可！")
+    print("=" * 60)
+
+
+def cmd_menu() -> None:
+    """交互式维护工具箱菜单（由 维护工具箱.bat 调用）。"""
+    actions = {
+        "1": ("更新 ComfyTV 原作者版本（拉取纯净原版 + 按开关重写补丁并推送）", lambda: cmd_upstream(push=True, force=False)),
+        "2": ("升级 ComfyUI 官方本体与前端包（请先关闭 ComfyUI 窗口）", cmd_comfyui),
+        "3": ("离线重新应用 ComfyTV 补丁开关（按 comfytv_patches/config.json）", cmd_apply_patches),
+        "4": (
+            "安装或修复双引擎 TTS 配音套件（IndexTTS-2.5 + Qwen3-TTS）",
+            lambda: subprocess.run([sys.executable, str(ROOT / "setup_tts_suite.py")], cwd=str(ROOT)),
+        ),
+        "5": ("首次绑定 GitHub 仓库（另一台新电脑只需运行一次）", cmd_bind),
+    }
+
+    while True:
+        print()
+        print("=" * 66)
+        print("  ComfyTV-H3-Enterprise 维护工具箱")
+        print("=" * 66)
+        for k, (desc, _) in actions.items():
+            print(f"  [{k}] {desc}")
+        print("  [0] 退出")
+        print("=" * 66)
+        try:
+            choice = input("请输入数字编号并按回车 [0-5]: ").lstrip("\ufeff").strip()
+        except EOFError:
+            return
+        if choice == "0" or choice.lower() in ("q", "exit"):
+            return
+        if choice not in actions:
+            print("[提示] 无效输入，请输入 0 到 5 之间的数字。")
+            continue
+        desc, fn = actions[choice]
+        print()
+        print(f">>> 执行 [{choice}] {desc}")
+        print()
+        try:
+            fn()
+        except SyncError as exc:
+            print()
+            print("[错误]", exc)
+        except Exception as exc:
+            print()
+            print("[错误]", exc)
+        try:
+            input("\n按回车键返回维护工具箱菜单...")
+        except EOFError:
+            return
+
+
 def main() -> int:
     mode = (sys.argv[1] if len(sys.argv) > 1 else "").lower()
     try:
@@ -908,8 +992,12 @@ def main() -> int:
             cmd_upstream_init(sys.argv[2])
         elif mode == "comfyui":
             cmd_comfyui()
+        elif mode == "bind":
+            cmd_bind()
+        elif mode == "menu":
+            cmd_menu()
         else:
-            print("用法：python git_sync.py pull|push|upstream|apply-patches|comfyui")
+            print("用法：python git_sync.py pull|push|upstream|apply-patches|comfyui|bind|menu")
             return 2
         return 0
     except SyncError as exc:

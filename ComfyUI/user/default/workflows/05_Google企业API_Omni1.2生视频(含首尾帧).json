@@ -1,19 +1,19 @@
 {
-  "id": "a34a5ea0-f015-4225-ad20-9088157b2e62",
+  "id": "7766effd-4b9e-44fa-af6c-55bda35938f8",
   "revision": 0,
   "last_node_id": 100,
-  "last_link_id": 10,
+  "last_link_id": 5,
   "nodes": [
     {
-      "id": 11,
-      "type": "LoadImage",
+      "id": 2,
+      "type": "GoogleEnterpriseConfig",
       "pos": [
-        -420,
-        80
+        -500,
+        120
       ],
       "size": [
-        260,
-        314
+        360,
+        230
       ],
       "flags": {},
       "order": 0,
@@ -21,55 +21,21 @@
       "inputs": [],
       "outputs": [
         {
-          "name": "IMAGE",
-          "type": "IMAGE",
+          "name": "config_override",
+          "type": "GOOGLE_ENT_CONFIG",
           "links": [
             1
           ]
-        },
-        {
-          "name": "MASK",
-          "type": "MASK",
-          "links": null
         }
       ],
       "widgets_values": [
-        "example.png",
-        "image"
-      ]
-    },
-    {
-      "id": 12,
-      "type": "LoadImage",
-      "pos": [
-        -420,
-        430
-      ],
-      "size": [
-        260,
-        314
-      ],
-      "flags": {},
-      "order": 1,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "IMAGE",
-          "type": "IMAGE",
-          "links": [
-            2
-          ]
-        },
-        {
-          "name": "MASK",
-          "type": "MASK",
-          "links": null
-        }
-      ],
-      "widgets_values": [
-        "example.png",
-        "image"
+        "auto",
+        "",
+        "",
+        "global",
+        "",
+        "auto",
+        ""
       ]
     },
     {
@@ -84,18 +50,18 @@
         380
       ],
       "flags": {},
-      "order": 2,
+      "order": 1,
       "mode": 0,
       "inputs": [
         {
           "name": "first_frame",
           "type": "IMAGE",
-          "link": 1
+          "link": null
         },
         {
           "name": "last_frame",
           "type": "IMAGE",
-          "link": 2
+          "link": null
         },
         {
           "name": "ref_image_1",
@@ -105,6 +71,11 @@
         {
           "name": "config_override",
           "type": "GOOGLE_ENT_CONFIG",
+          "link": 1
+        },
+        {
+          "name": "ref_image_2",
+          "type": "IMAGE",
           "link": null
         }
       ],
@@ -113,14 +84,14 @@
           "name": "video",
           "type": "VIDEO",
           "links": [
-            3
+            2
           ]
         }
       ],
       "widgets_values": [
-        "veo-3.1-generate-001",
-        "电影级实拍运镜，镜头平稳缓慢推进，光影自然流动，真实立体声环境音",
-        "auto_from_wh",
+        "gemini-omni-1.2-flash",
+        "电影级实拍画面，海浪拍打礁石飞溅起晶莹水花，晨曦金光穿透薄雾，真实立体声海浪与海鸥鸣叫",
+        "16:9",
         6,
         "1080p",
         true,
@@ -141,13 +112,13 @@
         380
       ],
       "flags": {},
-      "order": 3,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
           "name": "video",
           "type": "VIDEO",
-          "link": 3
+          "link": 2
         }
       ],
       "outputs": [
@@ -158,7 +129,7 @@
         }
       ],
       "widgets_values": [
-        "video/Google_Veo31",
+        "video/Google_Omni12",
         "auto",
         "auto",
         "auto"
@@ -168,22 +139,14 @@
   "links": [
     [
       1,
-      11,
+      2,
       0,
       1,
-      0,
-      "IMAGE"
+      3,
+      "GOOGLE_ENT_CONFIG"
     ],
     [
       2,
-      12,
-      0,
-      1,
-      1,
-      "IMAGE"
-    ],
-    [
-      3,
       1,
       0,
       92,

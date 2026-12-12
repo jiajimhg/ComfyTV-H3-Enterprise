@@ -477,11 +477,21 @@ def _deploy_enterprise_bundle_tar(bundle_tar: str, run_comfy_dir: str, drive_com
         if os.path.isfile(src_tts_setup):
             shutil.move(src_tts_setup, os.path.join(runtime_parent, "setup_tts_suite.py"))
 
-        # 将预置原生工作流同步到云盘 user/default/workflows（按哈希仅写入有变动文件，减少 Drive 写入）
+        # 将预置原生工作流同步到云盘 user/default/workflows（按哈希仅写入有变动文件，并清理已退役旧模板）
         src_wfs = os.path.join(unpack_tmp, "default_workflows")
         if os.path.isdir(src_wfs):
             drive_wf_dir = os.path.join(drive_comfy_dir, "user", "default", "workflows")
             os.makedirs(drive_wf_dir, exist_ok=True)
+            for retired_wf in (
+                "03_Pika_H3_6步_多图音视频全能参考(Ref2VA).json",
+                "05_Google企业API_Veo3.1与Omni生视频(含首尾帧).json",
+            ):
+                rp = os.path.join(drive_wf_dir, retired_wf)
+                if os.path.isfile(rp):
+                    try:
+                        os.remove(rp)
+                    except OSError:
+                        pass
             for fn in os.listdir(src_wfs):
                 if not fn.endswith(".json"):
                     continue

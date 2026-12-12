@@ -10,10 +10,7 @@
 !colab_bootstrap.py
 !ComfyTV.ipynb
 !setup_tts_suite.py
-!双击安装或修复TTS配音套件.bat
-!双击更新ComfyTV原作者版本.bat
-!双击应用ComfyTV补丁开关.bat
-!双击升级ComfyUI本体.bat
+!维护工具箱.bat
 !comfytv_patches/
 !comfytv_patches/**
 !README.md
@@ -21,7 +18,6 @@
 !google_enterprise_config.example.json
 !双击上传同步到GitHub.bat
 !双击从GitHub拉取更新.bat
-!首次绑定GitHub_另一台电脑用一次即可.bat
 
 # 2. 允许放行的目录层级（Git 白名单需要先放行父级目录，再递归拦截无关子目录）
 !ComfyUI/

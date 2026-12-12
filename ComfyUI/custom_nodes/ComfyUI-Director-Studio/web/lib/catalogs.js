@@ -8,12 +8,9 @@ export const GEMINI_TEXT_MODELS = [
 ]
 
 export const VIDEO_ENGINES = [
-  { id: 'h3-pika', label: '⚡ 本地 Pika H3 Flex 6步 · 768P 极速音画 (FLF2V)', supportsAudioRef: false },
+  { id: 'h3-pika', label: '⚡ 本地 Pika H3 Flex 6步 · 文/图/首尾帧 (T2V+FLF2V)', supportsAudioRef: false },
   { id: 'h3-hybrid-pika-r2v', label: '🧬 本地 Hybrid b30-49 · Pika 6步 全能参考 (R2V · 支持声纹口型)', supportsAudioRef: true },
   { id: 'h3-hybrid-full-r2v', label: '🎬 本地 Hybrid b30-49 · 24步精修 全能参考 (R2V · 支持声纹口型)', supportsAudioRef: true },
-  { id: 'h3-pika-r2v', label: '🧩 本地 Pika H3 Flex 6步 · 多图音视频参考 (R2V · 支持声纹口型)', supportsAudioRef: true },
-  { id: 'h3-full', label: '🎞️ 本地 MiniMax H3 · 768P 20步精修 (FLF2V)', supportsAudioRef: false },
-  { id: 'veo31', label: '☁️ Google Enterprise · Veo 3.1 云端生视频 (原生4K)', supportsAudioRef: false },
   { id: 'omni12', label: '🌐 Google Enterprise · Gemini Omni 1.2 Flash (3-15s/4K)', supportsAudioRef: false },
 ]
 
@@ -297,9 +294,9 @@ overall_soundscape: 跨镜头自然延续的环境空间声底，叠加第二镜
 non_diegetic_music: 简约深邃的电影钢琴与弦乐氛围配乐。`,
   },
   {
-    id: 'veo31-cinematic',
-    label: '☁️ Veo 3.1 云端电影实拍音画模板',
-    template: '好莱坞电影摄影机实拍画面，自然承接起始帧人物形象与空间光影：{subject}。采用丝滑稳定的电影级推轨运镜，真实细腻的物理运动惯性、衣摆发丝随风动态与冷暖体积光流转；同步生成清晰立体的现场环境声效与真实动作拟音（Foley），全画幅无黑边无文字水印。',
+    id: 'omni12-cinematic',
+    label: '🌐 Omni 1.2 云端电影实拍音画模板',
+    template: 'Use this image as the starting frame. In a single continuous shot: 好莱坞电影摄影机实拍画面，自然承接起始帧人物形象与空间光影：{subject}。采用丝滑稳定的电影级推轨运镜，真实细腻的物理运动惯性、衣摆发丝随风动态与冷暖体积光流转；同步生成清晰立体的现场环境声效与真实动作拟音（Foley），全画幅无黑边无文字水印。',
   },
 ]
 

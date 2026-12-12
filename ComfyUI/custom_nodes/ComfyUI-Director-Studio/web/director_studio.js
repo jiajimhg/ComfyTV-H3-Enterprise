@@ -496,7 +496,7 @@ class DirectorStudioApp {
       inner.append(
         this.buildAudioVideoQuickLinkCard(node, 'video'),
         ...VIDEO_ENHANCE_CATEGORIES.map((cat) => this.buildTagCategory(cat)),
-        this.buildTemplateSection('🎬 H3 / Veo 视频工业模板（点击套用）', VIDEO_TEMPLATES),
+        this.buildTemplateSection('🎬 H3 / Omni 视频工业模板（点击套用）', VIDEO_TEMPLATES),
       )
     } else {
       inner.append(
@@ -1187,7 +1187,7 @@ class DirectorStudioApp {
       this.patchStatus = data
       this.patchMsg = {
         type: 'info',
-        text: '已保存补丁开关到 comfytv_patches/config.json。请双击根目录「双击应用ComfyTV补丁开关.bat」或「双击更新ComfyTV原作者版本.bat」立即按新开关重写并生效。',
+        text: '已保存补丁开关到 comfytv_patches/config.json。请打开根目录「维护工具箱.bat」选择 [3] 离线重新应用补丁开关（或 [1] 更新原作者版本）立即生效。',
       }
     } catch (err) {
       this.patchMsg = { type: 'err', text: err?.message || String(err) }
@@ -1287,7 +1287,7 @@ class DirectorStudioApp {
           st?.comfytv_version ? h('span', { className: 'ds-status-tag ds-status-tag--on' }, `ComfyTV v${st.comfytv_version}`) : null,
         ),
         h('div', { style: 'font-size: 11px; color: var(--ds-text-muted); line-height: 1.5;' },
-          '以下两个开关保存在根目录 comfytv_patches/config.json。每次双击「更新ComfyTV原作者版本.bat」都会先拉取纯净原版，再按此处开关自动写入；若全关则自动还原为 100% 纯净原版。',
+          '以下两个开关保存在根目录 comfytv_patches/config.json。通过「维护工具箱.bat」选 [1] 更新原作者版本或 [3] 重新应用补丁开关都会先还原纯净原版，再按此处开关自动写入；若全关则自动还原为 100% 纯净原版。',
         ),
         makeToggle(
           '补丁 ①：单卡内置追加攒图 / 攒片池',
