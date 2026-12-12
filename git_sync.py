@@ -612,6 +612,9 @@ PROTECTED_PIP_PKGS = {
     "triton",
     "triton-windows",
 }
+# ComfyUI v0.48+ 自带的 comfyui-frontend-package>=1.61 将 io.Autogrow.Input 移出 NodeSlots，
+# 会导致 ComfyTV v1.18.x 左侧 `+` 插槽消失与顶栏漂浮框。锁定前端包为 1.59.15（后端仍可放心升级到 v0.48+）。
+COMFYTV_SAFE_FRONTEND_VERSION: str | None = "1.59.15"
 
 
 def _is_port_open(host: str, port: int) -> bool:
@@ -651,6 +654,9 @@ def _parse_safe_comfy_requirements(req_file: Path) -> list[str]:
             continue
         base = re.split(r"[<>=!~\[\s;]", line, maxsplit=1)[0].strip().lower().replace("_", "-")
         if not base or base in PROTECTED_PIP_PKGS:
+            continue
+        if base == "comfyui-frontend-package" and COMFYTV_SAFE_FRONTEND_VERSION:
+            safe.append(f"comfyui-frontend-package=={COMFYTV_SAFE_FRONTEND_VERSION}")
             continue
         safe.append(line)
     return safe

@@ -51,6 +51,12 @@ ENTERPRISE_REPO_URL = "https://github.com/jiajimhg/ComfyTV-H3-Enterprise.git"
 ENTERPRISE_BRANCH = "main"
 COMFYUI_REPO_URL = "https://github.com/comfyanonymous/ComfyUI.git"
 
+# ComfyUI v0.48+ 后端自带的 comfyui-frontend-package>=1.61 将 io.Autogrow.Input 从 NodeSlots 移进了 WidgetGrid，
+# 会导致 ComfyTV v1.18.x 左侧 `+` 插槽消失、顶栏漂浮 ComfyTV 徽章、四角缩放句柄错位。
+# 仅锁定前端包为 1.59.15（后端仍完整保留 ComfyUI v0.48+ 的 MiniMax-H3 降显存、comfy-aimdo 0.6.2 与 PromptRun）。
+# 未来 ComfyTV 原作者正式适配 1.61+ 后，改为 None 即可自动解除。
+COMFYTV_SAFE_FRONTEND_VERSION: str | None = "1.59.15"
+
 # 跨 cell 重载共享的进程级状态（确保重跑步骤 3 或执行步骤 4 时能准确停止旧守护线程并复用同步锁）
 _STATE: dict[str, Any] = sys.__dict__.setdefault(
     "_comfytv_colab_state",
@@ -1729,6 +1735,27 @@ runpy.run_path(main_py, run_name="__main__")
 # ---------------------------------------------------------------------------
 # 7. Step 1 / Step 3 / Step 4 统一入口
 # ---------------------------------------------------------------------------
+def _ensure_comfytv_safe_frontend(install_comfytv: bool) -> None:
+    if not install_comfytv or not COMFYTV_SAFE_FRONTEND_VERSION:
+        return
+    try:
+        import importlib.metadata as im
+
+        cur_fe = im.version("comfyui-frontend-package")
+    except Exception:
+        cur_fe = ""
+    if cur_fe == COMFYTV_SAFE_FRONTEND_VERSION:
+        return
+    print(
+        f"🛡️ [ComfyTV 界面兼容锁定] 正在将前端包校准为 comfyui-frontend-package=={COMFYTV_SAFE_FRONTEND_VERSION}"
+        f"（当前 {cur_fe or '未安装'}；保留 ComfyUI v0.48+ 后端降显存与加速，避免 1.61+ 左插槽消失与漂浮框）..."
+    )
+    pkg = f"comfyui-frontend-package=={COMFYTV_SAFE_FRONTEND_VERSION}"
+    ret = subprocess.run(["uv", "pip", "install", "--system", "-q", pkg])
+    if ret.returncode != 0:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", pkg], check=True)
+
+
 def run_step1(
     drive_folder_name: str = "ComfyUI_Ultra",
     install_comfytv: bool = True,
@@ -1799,6 +1826,7 @@ def run_step1(
         ret = subprocess.run(["uv", "pip", "install", "--system", "-q", *req_args])
         if ret.returncode != 0:
             subprocess.run([sys.executable, "-m", "pip", "install", "-q", *req_args], check=True)
+        _ensure_comfytv_safe_frontend(install_comfytv)
         subprocess.run(["uv", "pip", "install", "--system", "-q", "-U", "google-genai>=3.5.0", "google-auth", "httpx", "requests"], check=False)
 
         if restore_custom_node_deps:
@@ -2240,22 +2268,26 @@ def run_step3(config: dict[str, Any]) -> None:
         ret = subprocess.run(["uv", "pip", "install", "--system", "-q", *core_reqs])
         if ret.returncode != 0:
             subprocess.run([sys.executable, "-m", "pip", "install", "-q", *core_reqs], check=True)
+        _ensure_comfytv_safe_frontend(install_comfytv)
     else:
-        try:
-            import importlib.metadata as im
+        if install_comfytv and COMFYTV_SAFE_FRONTEND_VERSION:
+            _ensure_comfytv_safe_frontend(True)
+        else:
+            try:
+                import importlib.metadata as im
 
-            cur_fe = im.version("comfyui-frontend-package")
-            req_fe_m = re.search(
-                r"comfyui-frontend-package==([0-9.]+)",
-                open(f"{run_comfy_dir}/requirements.txt", encoding="utf-8", errors="ignore").read(),
-            )
-            if req_fe_m and cur_fe != req_fe_m.group(1):
-                print(f"🔄 正在对齐前端包版本: {cur_fe} -> {req_fe_m.group(1)}...")
-                r_align = subprocess.run(["uv", "pip", "install", "--system", "-q", "-r", f"{run_comfy_dir}/requirements.txt"])
-                if r_align.returncode != 0:
-                    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", f"{run_comfy_dir}/requirements.txt"], check=True)
-        except Exception:
-            pass
+                cur_fe = im.version("comfyui-frontend-package")
+                req_fe_m = re.search(
+                    r"comfyui-frontend-package==([0-9.]+)",
+                    open(f"{run_comfy_dir}/requirements.txt", encoding="utf-8", errors="ignore").read(),
+                )
+                if req_fe_m and cur_fe != req_fe_m.group(1):
+                    print(f"🔄 正在对齐前端包版本: {cur_fe} -> {req_fe_m.group(1)}...")
+                    r_align = subprocess.run(["uv", "pip", "install", "--system", "-q", "-r", f"{run_comfy_dir}/requirements.txt"])
+                    if r_align.returncode != 0:
+                        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", f"{run_comfy_dir}/requirements.txt"], check=True)
+            except Exception:
+                pass
 
     if install_indextts and auto_dl_indextts and has_cuda:
         _ensure_indextts25_models_on_drive(comfy_dir)
