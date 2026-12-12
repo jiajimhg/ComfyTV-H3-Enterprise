@@ -5,6 +5,7 @@ import json
 import logging
 import shutil
 import sqlite3
+import sys
 from pathlib import Path
 
 _log = logging.getLogger(__name__)
@@ -202,7 +203,46 @@ def sync_preset_workflows() -> dict[str, list[str]]:
         )
 
     migrated = _sync_precision_labels(dst_root)
+    if copied or updated or migrated.get("label_json_updated") or migrated.get("label_db_updated"):
+        _refresh_loaded_comfytv_registry()
     return {"copied": copied, "updated": updated, **migrated}
+
+
+def _refresh_loaded_comfytv_registry() -> bool:
+    """If ComfyTV was imported before Director Studio, re-seed & refresh its in-memory runner registry.
+
+    Prevents custom_nodes os.listdir() order from hiding newly synced workflows or updated labels
+    until a second ComfyUI restart.
+    """
+    try:
+        comfytv_runners_init = (
+            Path(__file__).resolve().parent.parent / "ComfyTV" / "runners" / "__init__.py"
+        ).resolve()
+        for mod in list(sys.modules.values()):
+            mfile = getattr(mod, "__file__", None)
+            if not mfile:
+                continue
+            try:
+                if Path(mfile).resolve() != comfytv_runners_init:
+                    continue
+            except OSError:
+                continue
+            seed_fn = getattr(mod, "seed_workflows", None)
+            if callable(seed_fn):
+                res = seed_fn()
+                _log.info(
+                    "[DirectorStudio] Refreshed already-loaded ComfyTV workflow registry (total=%s)",
+                    res.get("total") if isinstance(res, dict) else "?",
+                )
+                return True
+            refresh_fn = getattr(mod, "refresh_registry", None)
+            if callable(refresh_fn):
+                refresh_fn()
+                _log.info("[DirectorStudio] Refreshed already-loaded ComfyTV runner registry")
+                return True
+    except Exception as exc:
+        _log.debug("[DirectorStudio] ComfyTV registry refresh skipped: %s", exc)
+    return False
 
 
 def _sync_precision_labels(dst_root: Path) -> dict[str, int]:

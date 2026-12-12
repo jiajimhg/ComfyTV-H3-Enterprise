@@ -68133,7 +68133,7 @@ class ArrayStream {
 }
 let sparkPromise = null;
 function loadSpark() {
-  return sparkPromise ?? (sparkPromise = import("./spark.module-pClEmU3I.mjs"));
+  return sparkPromise ?? (sparkPromise = import("./spark.module-BkIrBeJf.mjs"));
 }
 const MESH_MODEL_EXTENSIONS = [".glb", ".gltf", ".fbx", ".obj", ".stl", ".dae"];
 const SPLAT_MODEL_EXTENSIONS = [".spz", ".splat", ".ksplat"];
@@ -95714,7 +95714,7 @@ const _sfc_main$4E = /* @__PURE__ */ defineComponent({
       }
     });
     const AgentPanelRoot = /* @__PURE__ */ defineAsyncComponent({
-      loader: () => import("./AgentPanelRoot-8R2_SsJg.mjs"),
+      loader: () => import("./AgentPanelRoot-D_jS_vYL.mjs"),
       errorComponent: AgentPanelLoadError,
       onError: (error2, _retry, fail) => {
         reportError(error2, { errorType: "agent_panel_load_failure" });
@@ -100639,7 +100639,7 @@ const useStageStore = /* @__PURE__ */ defineStore("comfytv-stage", () => {
       });
     }
   }
-  function clearImageBatchPool(node, state2) {
+  function clearImageBatchPool(node, state2, persist = true) {
     var _a2;
     state2.pool = null;
     state2.pickedIndex = 1;
@@ -100655,7 +100655,7 @@ const useStageStore = /* @__PURE__ */ defineStore("comfytv-stage", () => {
     state2.outputs[0] = null;
     state2.outputs[1] = null;
     notifyConsumers(state2);
-    if (state2.outputId != null && state2.outputId > 0) {
+    if (persist && state2.outputId != null && state2.outputId > 0) {
       const oid = state2.outputId;
       void Promise.resolve().then(() => _patch_append_pool).then((m) => m.postBatchPool(oid, JSON.stringify({ images: [] }), 1)).catch(() => {
       });
@@ -100686,7 +100686,7 @@ const useStageStore = /* @__PURE__ */ defineStore("comfytv-stage", () => {
       });
     }
   }
-  function clearVideoStagePool(node, state2) {
+  function clearVideoStagePool(node, state2, persist = true) {
     state2.pool = null;
     state2.pickedIndex = 1;
     if (node) {
@@ -100698,7 +100698,7 @@ const useStageStore = /* @__PURE__ */ defineStore("comfytv-stage", () => {
     state2.output = null;
     state2.outputs[0] = null;
     notifyConsumers(state2);
-    if (state2.outputId != null && state2.outputId > 0) {
+    if (persist && state2.outputId != null && state2.outputId > 0) {
       const oid = state2.outputId;
       void Promise.resolve().then(() => _patch_append_pool).then((m) => m.postBatchPool(oid, JSON.stringify({ images: [] }), 1)).catch(() => {
       });
@@ -185586,7 +185586,7 @@ function groundHeight(f2, x, z2) {
 const SPLAT_FORMATS = ["ply", "splat", "spz", "ksplat"];
 const useSplat = create(() => ({ loading: false, failed: false, ground: "idle" }));
 const MAX_CENTERS = 3e5;
-const spark = () => import("./spark.module-pClEmU3I.mjs");
+const spark = () => import("./spark.module-BkIrBeJf.mjs");
 class SplatSpace {
   constructor(scene2, root, renderer2, changed2) {
     __publicField(this, "group", new Group());
@@ -192233,7 +192233,7 @@ const _sfc_main$30 = /* @__PURE__ */ defineComponent({
 const _sfc_main$2$ = /* @__PURE__ */ defineComponent({
   __name: "Host",
   setup(__props) {
-    const Editor3 = /* @__PURE__ */ defineAsyncComponent(() => import("./Editor-Dx_Bzv1d.mjs"));
+    const Editor3 = /* @__PURE__ */ defineAsyncComponent(() => import("./Editor-KkTKsk1o.mjs"));
     const nodeId = useDirector((s2) => s2.nodeId);
     const close2 = () => useDirector.getState().close();
     return (_ctx, _cache2) => {
@@ -251919,7 +251919,7 @@ function bindOutputRestore(opts) {
       const savedOid = Number(props.comfytv_pool_oid);
       const latestId = Number(latest.id);
       if (savedPool === "__cleared__" && savedOid === latestId) {
-        store2.clearImageBatchPool(node, state2);
+        store2.clearImageBatchPool(node, state2, false);
         return;
       }
       if (typeof savedPool === "string" && savedPool.trim().startsWith("{")) {
@@ -251929,7 +251929,7 @@ function bindOutputRestore(opts) {
       if (restored) {
         const poolJson = toImagePoolJson(restored);
         if (imagePoolCount(poolJson) === 0) {
-          store2.clearImageBatchPool(node, state2);
+          store2.clearImageBatchPool(node, state2, false);
           return;
         }
         state2.pool = poolJson;
@@ -251944,7 +251944,7 @@ function bindOutputRestore(opts) {
       const latestId = Number(latest.id);
       const dbPool = pj && typeof pj === "object" && Array.isArray(pj.images) ? JSON.stringify(pj) : typeof pj === "string" && pj.trim().startsWith("{") ? pj : null;
       if (savedPool === "__cleared__" && savedOid === latestId || dbPool !== null && imagePoolCount(dbPool) === 0 && (!savedPool || savedOid === latestId)) {
-        store2.clearVideoStagePool(node, state2);
+        store2.clearVideoStagePool(node, state2, false);
         return;
       }
       const basePool = dbPool && imagePoolCount(dbPool) > 0 ? dbPool : restored ? toImagePoolJson(restored) : "";
@@ -251976,12 +251976,15 @@ function bindOutputRestore(opts) {
     }
     if (kind === "image-batch" && restored) {
       const widget = (_b2 = node.widgets) == null ? void 0 : _b2.find((wi) => wi.name === "selected_index");
+      const batchJson = toImagePoolJson(restored);
+      const poolCount = imagePoolCount(batchJson);
       const fromDb = Number(latest.picked_index);
       const fromWidget = Number(widget == null ? void 0 : widget.value);
-      const idx = Number.isFinite(fromDb) && fromDb >= 1 ? Math.floor(fromDb) : Number.isFinite(fromWidget) && fromWidget >= 1 ? Math.floor(fromWidget) : 1;
+      const rawIdx = Number.isFinite(fromDb) && fromDb >= 1 ? Math.floor(fromDb) : Number.isFinite(fromWidget) && fromWidget >= 1 ? Math.floor(fromWidget) : 1;
+      const idx = poolCount > 0 ? Math.max(1, Math.min(poolCount, rawIdx)) : 1;
       state2.pickedIndex = idx;
       if (widget && widget.value !== idx) widget.value = idx;
-      const picked = computePickedFromBatch(toImagePoolJson(restored), idx);
+      const picked = computePickedFromBatch(batchJson, idx);
       store2.setOutputSlot(state2, 1, picked ?? null);
     }
   }
@@ -254377,9 +254380,9 @@ async function dispatchCommand(app2, cmd) {
     case "director_edit":
       return handleDirectorEdit(app2, cmd);
     case "director_apply":
-      return (await import("./host-Ch-12ymz.mjs")).applyDirector(cmd);
+      return (await import("./host-C1zS1Asc.mjs")).applyDirector(cmd);
     case "director_code":
-      return (await import("./plugin-uOuSncl7.mjs")).directorCode(cmd);
+      return (await import("./plugin-Bd5WxAsw.mjs")).directorCode(cmd);
     case "connect_stages":
       return handleConnectStages(app2, cmd);
     case "run_stage":
@@ -266284,4 +266287,4 @@ export {
   DoubleSide as y,
   DropdownMenuContent_default as z
 };
-//# sourceMappingURL=main-D_y-F3GV.mjs.map
+//# sourceMappingURL=main-CquoQXnh.mjs.map

@@ -426,7 +426,7 @@ export const useStageStore = defineStore('comfytv-stage', () => {
     }
   }
 
-  function clearImageBatchPool(node: any, state: StageState) {
+  function clearImageBatchPool(node: any, state: StageState, persist = true) {
     state.pool = null
     state.pickedIndex = 1
     const idxW = node?.widgets?.find((x: any) => x.name === 'selected_index')
@@ -441,7 +441,7 @@ export const useStageStore = defineStore('comfytv-stage', () => {
     state.outputs[0] = null
     state.outputs[1] = null
     notifyConsumers(state)
-    if (state.outputId != null && state.outputId > 0) {
+    if (persist && state.outputId != null && state.outputId > 0) {
       const oid = state.outputId
       void import('@/v2/_patch_append_pool').then(m => m.postBatchPool(oid, JSON.stringify({ images: [] }), 1)).catch(() => {})
     }
@@ -469,7 +469,7 @@ export const useStageStore = defineStore('comfytv-stage', () => {
     }
   }
 
-  function clearVideoStagePool(node: any, state: StageState) {
+  function clearVideoStagePool(node: any, state: StageState, persist = true) {
     state.pool = null
     state.pickedIndex = 1
     if (node) {
@@ -481,7 +481,7 @@ export const useStageStore = defineStore('comfytv-stage', () => {
     state.output = null
     state.outputs[0] = null
     notifyConsumers(state)
-    if (state.outputId != null && state.outputId > 0) {
+    if (persist && state.outputId != null && state.outputId > 0) {
       const oid = state.outputId
       void import('@/v2/_patch_append_pool').then(m => m.postBatchPool(oid, JSON.stringify({ images: [] }), 1)).catch(() => {})
     }

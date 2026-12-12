@@ -67,14 +67,14 @@ export function bindOutputRestore(opts: {
       const savedPool = props.comfytv_image_pool
       const savedOid = Number(props.comfytv_pool_oid)
       const latestId = Number(latest.id)
-      if (savedPool === '__cleared__' && savedOid === latestId) { store.clearImageBatchPool(node, state); return }
+      if (savedPool === '__cleared__' && savedOid === latestId) { store.clearImageBatchPool(node, state, false); return }
       if (typeof savedPool === 'string' && savedPool.trim().startsWith('{')) {
         if (savedOid === latestId) restored = savedPool
         else if (restored && props.comfytv_append_results !== false) restored = mergeImagePool(savedPool, toImagePoolJson(restored))
       }
       if (restored) {
         const poolJson = toImagePoolJson(restored)
-        if (imagePoolCount(poolJson) === 0) { store.clearImageBatchPool(node, state); return }
+        if (imagePoolCount(poolJson) === 0) { store.clearImageBatchPool(node, state, false); return }
         state.pool = poolJson
         ;(node.properties ??= {}).comfytv_image_pool = poolJson
         if (Number.isFinite(latestId) && latestId > 0) node.properties.comfytv_pool_oid = latestId
@@ -89,7 +89,7 @@ export function bindOutputRestore(opts: {
         ? JSON.stringify(pj)
         : (typeof pj === 'string' && pj.trim().startsWith('{') ? pj : null)
       if ((savedPool === '__cleared__' && savedOid === latestId) || (dbPool !== null && imagePoolCount(dbPool) === 0 && (!savedPool || savedOid === latestId))) {
-        store.clearVideoStagePool(node, state); return
+        store.clearVideoStagePool(node, state, false); return
       }
       const basePool = dbPool && imagePoolCount(dbPool) > 0 ? dbPool : (restored ? toImagePoolJson(restored) : '')
       let poolJson = basePool
@@ -120,14 +120,17 @@ export function bindOutputRestore(opts: {
     }
     if (kind === 'image-batch' && restored) {
       const widget = node.widgets?.find((wi: any) => wi.name === 'selected_index')
+      const batchJson = toImagePoolJson(restored)
+      const poolCount = imagePoolCount(batchJson)
       const fromDb = Number(latest.picked_index)
       const fromWidget = Number(widget?.value)
-      const idx = Number.isFinite(fromDb) && fromDb >= 1 ? Math.floor(fromDb)
+      const rawIdx = Number.isFinite(fromDb) && fromDb >= 1 ? Math.floor(fromDb)
                 : Number.isFinite(fromWidget) && fromWidget >= 1 ? Math.floor(fromWidget)
                 : 1
+      const idx = poolCount > 0 ? Math.max(1, Math.min(poolCount, rawIdx)) : 1
       state.pickedIndex = idx
       if (widget && widget.value !== idx) widget.value = idx
-      const picked = computePickedFromBatch(toImagePoolJson(restored), idx)
+      const picked = computePickedFromBatch(batchJson, idx)
       store.setOutputSlot(state, 1, picked ?? null)
     }
   }

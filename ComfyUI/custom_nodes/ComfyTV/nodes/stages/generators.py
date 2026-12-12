@@ -230,7 +230,7 @@ class VideoStage(io.ComfyNode):
     @classmethod
     async def execute(cls, force_run_token=0, project_id="", parent_output_id=0,workflow="", resolution="",
                 aspect_ratio="", duration_s=VIDEO_DURATION_DEFAULT_S,
-                generate_audio=False, main_prompt="",
+                generate_audio=True, main_prompt="",
                 texts=None, images=None, videos=None, audio=None, custom_params="{}"):
 
         text_vals = _autogrow_values(texts)

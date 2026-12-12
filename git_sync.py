@@ -156,6 +156,10 @@ def build_frontend() -> None:
     if not (tv_dir / "node_modules").is_dir():
         if subprocess.run([npm, "install"], cwd=tv_dir).returncode != 0:
             raise SyncError("npm install 失败，请查看上方报错。")
+    # 清理旧的带 hash 编译产物，防止每次重编后旧 .mjs 残留在 js/assets/ 并被提交进仓库
+    assets_dir = tv_dir / "js" / "assets"
+    if assets_dir.is_dir():
+        _rmtree_force(assets_dir)
     if subprocess.run([npm, "run", "build"], cwd=tv_dir).returncode != 0:
         raise SyncError("前端编译失败，已中止。请修复上方 TypeScript 报错后重试。")
     print("✅ 前端 js/ 已重新编译。")
@@ -183,9 +187,20 @@ def rebase_onto_remote() -> bool:
                 "两台电脑改了同一份源码的同一处，需要人工决定保留哪边，已撤回本次合并（本机改动完好无损）：\n   "
                 + "\n   ".join(non_js)
             )
-        # 编译产物冲突：rebase 中 --ours 是远端（上游）版本
-        git("checkout", "--ours", "--", *conflicted, check=False)
-        git("add", "--", *conflicted)
+        # 编译产物冲突：rebase 中 HEAD (--ours) 是远端上游版本；正确处理新增/修改与删除冲突
+        to_checkout: list[str] = []
+        to_remove: list[str] = []
+        for path in conflicted:
+            in_ours = git("cat-file", "-e", f"HEAD:{path}", check=False).returncode == 0
+            if in_ours:
+                to_checkout.append(path)
+            else:
+                to_remove.append(path)
+        if to_checkout:
+            git("checkout", "--ours", "--", *to_checkout, check=False)
+            git("add", "--", *to_checkout)
+        if to_remove:
+            git("rm", "-f", "-q", "--ignore-unmatch", "--", *to_remove, check=False)
         took_remote_js = True
         proc = git("rebase", "--continue", check=False)
         combined = (proc.stdout or "") + (proc.stderr or "")

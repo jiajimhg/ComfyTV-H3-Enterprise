@@ -151,14 +151,39 @@ def _clone_if_missing(folder_name: str, repo_url: str, marker_rel: str) -> None:
     raise RuntimeError(f"无法从 GitHub 克隆 {folder_name}，请开启本地代理 (10808/7890) 或直接从另一台电脑拷贝 ComfyUI/custom_nodes/{folder_name} 文件夹。")
 
 
-def _apply_verified_overlays() -> None:
+def tts_overlay_sha256() -> str:
+    import hashlib
+
+    return hashlib.sha256(OVERLAY_B85_LZMA.encode("ascii")).hexdigest()
+
+
+def apply_tts_overlays(
+    custom_nodes_dir: Path | str | None = None,
+    only_plugins: set[str] | tuple[str, ...] | None = None,
+) -> int:
+    """Apply verified Python 3.13 / transformers 5.x / ComfyTV bridge overlays to TTS custom nodes.
+
+    Safe to call from both local setup_tts_suite.py and Colab colab_bootstrap.py.
+    """
+    target_root = Path(custom_nodes_dir) if custom_nodes_dir is not None else CUSTOM_NODES_DIR
+    allowed = set(only_plugins) if only_plugins is not None else None
     raw = lzma.decompress(base64.b85decode(OVERLAY_B85_LZMA.encode("ascii")))
     files: dict[str, str] = json.loads(raw.decode("utf-8"))
+    written = 0
     for rel, content in files.items():
-        dst = CUSTOM_NODES_DIR / rel
+        top = rel.split("/", 1)[0]
+        if allowed is not None and top not in allowed:
+            continue
+        dst = target_root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(content, encoding="utf-8", newline="\n")
-    print(f"  [已加固] 已写入全部 {len(files)} 个 Python 3.13 / transformers 5.x / 显存加速与 ComfyTV 桥接补丁。")
+        written += 1
+    return written
+
+
+def _apply_verified_overlays() -> None:
+    count = apply_tts_overlays(CUSTOM_NODES_DIR)
+    print(f"  [已加固] 已写入全部 {count} 个 Python 3.13 / transformers 5.x / 显存加速与 ComfyTV 桥接补丁。")
 
 
 def _install_python_deps_safely() -> None:
@@ -355,6 +380,14 @@ def _refresh_comfytv_speech_db() -> None:
 
 
 def main() -> int:
+    if "--overlays-only" in sys.argv:
+        target = CUSTOM_NODES_DIR
+        for i, arg in enumerate(sys.argv):
+            if arg == "--custom-nodes" and i + 1 < len(sys.argv):
+                target = Path(sys.argv[i + 1])
+        n = apply_tts_overlays(target)
+        print(f"  [已加固] 已写入 {n} 个 TTS 兼容与 ComfyTV 桥接补丁到 {target}")
+        return 0
     print("=" * 72)
     print("  🎙️ ComfyTV × IndexTTS-2.5 + Qwen3-TTS 双引擎配音套件 一键部署/修复器")
     print("=" * 72)

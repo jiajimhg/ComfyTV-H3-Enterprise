@@ -44,10 +44,14 @@ _log = logging.getLogger(__name__)
 
 
 def _default_root_config_path() -> Path:
+    env_path = os.environ.get("GOOGLE_ENTERPRISE_CONFIG_PATH", "").strip()
+    if env_path:
+        return Path(env_path)
     here = Path(__file__).resolve()
     candidates = [
         here.parents[3] / "google_enterprise_config.json" if len(here.parents) > 3 else None,
         here.parents[2] / "google_enterprise_config.json" if len(here.parents) > 2 else None,
+        Path("/content/google_enterprise_config.json"),
         Path(r"F:\ComfyUI_H3\google_enterprise_config.json"),
         Path(r"C:\ComfyUI_H3\google_enterprise_config.json"),
     ]

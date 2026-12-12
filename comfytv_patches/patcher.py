@@ -224,7 +224,7 @@ PATCH_APPEND_POOL = PatchSpec(
                 "      void import('@/v2/_patch_append_pool').then(m => m.postBatchPool(oid, poolJson, clampedIdx)).catch(() => {})\n"
                 "    }\n"
                 "  }\n\n"
-                "  function clearImageBatchPool(node: any, state: StageState) {\n"
+                "  function clearImageBatchPool(node: any, state: StageState, persist = true) {\n"
                 "    state.pool = null\n"
                 "    state.pickedIndex = 1\n"
                 "    const idxW = node?.widgets?.find((x: any) => x.name === 'selected_index')\n"
@@ -239,7 +239,7 @@ PATCH_APPEND_POOL = PatchSpec(
                 "    state.outputs[0] = null\n"
                 "    state.outputs[1] = null\n"
                 "    notifyConsumers(state)\n"
-                "    if (state.outputId != null && state.outputId > 0) {\n"
+                "    if (persist && state.outputId != null && state.outputId > 0) {\n"
                 "      const oid = state.outputId\n"
                 "      void import('@/v2/_patch_append_pool').then(m => m.postBatchPool(oid, JSON.stringify({ images: [] }), 1)).catch(() => {})\n"
                 "    }\n"
@@ -265,7 +265,7 @@ PATCH_APPEND_POOL = PatchSpec(
                 "      void import('@/v2/_patch_append_pool').then(m => m.postBatchPool(oid, poolJson, clampedIdx)).catch(() => {})\n"
                 "    }\n"
                 "  }\n\n"
-                "  function clearVideoStagePool(node: any, state: StageState) {\n"
+                "  function clearVideoStagePool(node: any, state: StageState, persist = true) {\n"
                 "    state.pool = null\n"
                 "    state.pickedIndex = 1\n"
                 "    if (node) {\n"
@@ -277,7 +277,7 @@ PATCH_APPEND_POOL = PatchSpec(
                 "    state.output = null\n"
                 "    state.outputs[0] = null\n"
                 "    notifyConsumers(state)\n"
-                "    if (state.outputId != null && state.outputId > 0) {\n"
+                "    if (persist && state.outputId != null && state.outputId > 0) {\n"
                 "      const oid = state.outputId\n"
                 "      void import('@/v2/_patch_append_pool').then(m => m.postBatchPool(oid, JSON.stringify({ images: [] }), 1)).catch(() => {})\n"
                 "    }\n"
@@ -391,14 +391,14 @@ PATCH_APPEND_POOL = PatchSpec(
                 "      const savedPool = props.comfytv_image_pool\n"
                 "      const savedOid = Number(props.comfytv_pool_oid)\n"
                 "      const latestId = Number(latest.id)\n"
-                "      if (savedPool === '__cleared__' && savedOid === latestId) { store.clearImageBatchPool(node, state); return }\n"
+                "      if (savedPool === '__cleared__' && savedOid === latestId) { store.clearImageBatchPool(node, state, false); return }\n"
                 "      if (typeof savedPool === 'string' && savedPool.trim().startsWith('{')) {\n"
                 "        if (savedOid === latestId) restored = savedPool\n"
                 "        else if (restored && props.comfytv_append_results !== false) restored = mergeImagePool(savedPool, toImagePoolJson(restored))\n"
                 "      }\n"
                 "      if (restored) {\n"
                 "        const poolJson = toImagePoolJson(restored)\n"
-                "        if (imagePoolCount(poolJson) === 0) { store.clearImageBatchPool(node, state); return }\n"
+                "        if (imagePoolCount(poolJson) === 0) { store.clearImageBatchPool(node, state, false); return }\n"
                 "        state.pool = poolJson\n"
                 "        ;(node.properties ??= {}).comfytv_image_pool = poolJson\n"
                 "        if (Number.isFinite(latestId) && latestId > 0) node.properties.comfytv_pool_oid = latestId\n"
@@ -413,7 +413,7 @@ PATCH_APPEND_POOL = PatchSpec(
                 "        ? JSON.stringify(pj)\n"
                 "        : (typeof pj === 'string' && pj.trim().startsWith('{') ? pj : null)\n"
                 "      if ((savedPool === '__cleared__' && savedOid === latestId) || (dbPool !== null && imagePoolCount(dbPool) === 0 && (!savedPool || savedOid === latestId))) {\n"
-                "        store.clearVideoStagePool(node, state); return\n"
+                "        store.clearVideoStagePool(node, state, false); return\n"
                 "      }\n"
                 "      const basePool = dbPool && imagePoolCount(dbPool) > 0 ? dbPool : (restored ? toImagePoolJson(restored) : '')\n"
                 "      let poolJson = basePool\n"
@@ -436,6 +436,42 @@ PATCH_APPEND_POOL = PatchSpec(
                 "      }\n"
                 "    }\n"
                 "    if (restored && restored !== state.output) {"
+            ),
+        ),
+        AnchorEdit(
+            rel_path="src/composables/stages/stageRestore.ts",
+            desc="stageRestore clamp image-batch picked_index to pool bounds",
+            marker="const poolCount = imagePoolCount(batchJson)",
+            old=(
+                "    if (kind === 'image-batch' && restored) {\n"
+                "      const widget = node.widgets?.find((wi: any) => wi.name === 'selected_index')\n"
+                "      const fromDb = Number(latest.picked_index)\n"
+                "      const fromWidget = Number(widget?.value)\n"
+                "      const idx = Number.isFinite(fromDb) && fromDb >= 1 ? Math.floor(fromDb)\n"
+                "                : Number.isFinite(fromWidget) && fromWidget >= 1 ? Math.floor(fromWidget)\n"
+                "                : 1\n"
+                "      state.pickedIndex = idx\n"
+                "      if (widget && widget.value !== idx) widget.value = idx\n"
+                "      const picked = computePickedFromBatch(toImagePoolJson(restored), idx)\n"
+                "      store.setOutputSlot(state, 1, picked ?? null)\n"
+                "    }"
+            ),
+            new=(
+                "    if (kind === 'image-batch' && restored) {\n"
+                "      const widget = node.widgets?.find((wi: any) => wi.name === 'selected_index')\n"
+                "      const batchJson = toImagePoolJson(restored)\n"
+                "      const poolCount = imagePoolCount(batchJson)\n"
+                "      const fromDb = Number(latest.picked_index)\n"
+                "      const fromWidget = Number(widget?.value)\n"
+                "      const rawIdx = Number.isFinite(fromDb) && fromDb >= 1 ? Math.floor(fromDb)\n"
+                "                : Number.isFinite(fromWidget) && fromWidget >= 1 ? Math.floor(fromWidget)\n"
+                "                : 1\n"
+                "      const idx = poolCount > 0 ? Math.max(1, Math.min(poolCount, rawIdx)) : 1\n"
+                "      state.pickedIndex = idx\n"
+                "      if (widget && widget.value !== idx) widget.value = idx\n"
+                "      const picked = computePickedFromBatch(batchJson, idx)\n"
+                "      store.setOutputSlot(state, 1, picked ?? null)\n"
+                "    }"
             ),
         ),
         # 4. stageNodeActions.ts
@@ -840,6 +876,19 @@ PATCH_ADAPTIVE_768P = PatchSpec(
                 '                             display_mode=io.NumberDisplay.slider,\n'
                 '                             tooltip="Target clip duration in seconds. The wrapped workflow picks fps and frame count."),\n'
                 '                io.Boolean.Input("generate_audio", default=True,'
+            ),
+        ),
+        AnchorEdit(
+            rel_path="nodes/stages/generators.py",
+            desc="VideoStage.execute default generate_audio=True",
+            marker="generate_audio=True, main_prompt=\"\",",
+            old=(
+                '                aspect_ratio="", duration_s=VIDEO_DURATION_DEFAULT_S,\n'
+                '                generate_audio=False, main_prompt="",'
+            ),
+            new=(
+                '                aspect_ratio="", duration_s=VIDEO_DURATION_DEFAULT_S,\n'
+                '                generate_audio=True, main_prompt="",'
             ),
         ),
         # 3. _workflow_resolve.py: add 768P and delegate Auto AR resolution to _patch_adaptive_768p.py

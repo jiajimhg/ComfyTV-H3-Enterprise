@@ -5,7 +5,9 @@ import importlib.util
 import io
 import json
 import logging
+import os
 import re
+import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
@@ -97,6 +99,21 @@ def _get_ge_module() -> Any:
         return _ge_mod
     if not _GE_INIT_PATH.is_file():
         raise RuntimeError(f"未找到 ComfyUI-Google-Enterprise 插件目录：{_GE_INIT_PATH}")
+    # Reuse the module already loaded by ComfyUI so runtime caches (e.g. Vertex Interactions flags) are shared.
+    try:
+        target = _GE_INIT_PATH.resolve()
+        for mod in list(sys.modules.values()):
+            mfile = getattr(mod, "__file__", None)
+            if not mfile:
+                continue
+            try:
+                if Path(mfile).resolve() == target and hasattr(mod, "_load_merged_config") and hasattr(mod, "_build_client"):
+                    _ge_mod = mod
+                    return mod
+            except OSError:
+                continue
+    except OSError:
+        pass
     spec = importlib.util.spec_from_file_location("comfyui_google_enterprise_shared", str(_GE_INIT_PATH))
     if spec is None or spec.loader is None:
         raise RuntimeError("无法加载 ComfyUI-Google-Enterprise 配置模块")
