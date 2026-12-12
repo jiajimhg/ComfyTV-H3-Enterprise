@@ -4,8 +4,11 @@ import { effectScope, watch, type EffectScope } from 'vue'
 import { t } from '@/i18n'
 import { app, type ComfyNode } from '@/lib/comfyApp'
 import { useServerStore } from '@/stores/serverStore'
+import { useStageStore, type StageState } from '@/stores/stageStore'
 
 const RING_FADE_MS = 400
+const CARD_MIN_WIDTH = 210
+const CARD_MIN_HEIGHT = 200
 
 export const I = (d: string, sw = 1.7) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}">${d}</svg>`
@@ -30,7 +33,15 @@ function growNodeHeight(node: ComfyNode, delta: number) {
 export function stopNativeAutoGrow(node: ComfyNode) {
   // V2 slots float outside layout, so litegraph's natural size would only fight the card.
   // Both core auto-size paths read computeSize(), so pinning it here covers them all.
-  ;(node as any).computeSize = () => [node.size[0], node.size[1]]
+  const classic = () => !(window as any).LiteGraph?.vueNodesMode
+  ;(node as any).computeSize = () => [
+    CARD_MIN_WIDTH,
+    classic() && (app as any).canvas?.resizing_node === node ? CARD_MIN_HEIGHT : node.size[1],
+  ]
+  for (const w of (node.widgets ?? []) as any[]) {
+    const min = w.options?.getMinHeight
+    if (min) w.options.getMinHeight = () => (classic() ? CARD_MIN_HEIGHT : min())
+  }
 }
 
 // The card owns the node height: height = chrome + the flexible block's wanted height,
@@ -42,11 +53,11 @@ export function bindCardHeight(node: ComfyNode, opts: {
   card: HTMLElement
   flexible: HTMLElement
   min: number
+  state?: StageState
 }): () => void {
   const anyNode = node as any
-  const { card, flexible, min } = opts
+  const { card, flexible, min, state } = opts
   const laidOut = () => card.offsetHeight > 0
-  const measurable = () => laidOut() && flexible.offsetHeight > 0
   const chromeOf = () => card.offsetHeight - flexible.offsetHeight
 
   let chrome = -1
@@ -56,6 +67,9 @@ export function bindCardHeight(node: ComfyNode, opts: {
   // whenever the DOM and node.size are known to agree, and work in DOM space throughout.
   let offset = 0
   let live = false
+  let dragged = false
+  let lastCard = -1
+  let fitPending = false
 
   // Panels hydrate asynchronously after mount — islands, and a media strip that waits on the
   // server. Absorbing that into the preview is what flexbox would do and keeps a saved node at
@@ -63,12 +77,12 @@ export function bindCardHeight(node: ComfyNode, opts: {
   const sample = () => {
     chrome = chromeOf()
     offset = card.offsetHeight - node.size[1]
-    wanted = Math.max(min, flexible.offsetHeight)
+    wanted = flexible.offsetHeight
     applied = node.size[1]
   }
 
   const goLive = () => {
-    if (live || !measurable()) return
+    if (live || !laidOut()) return
     live = true
     sample()
   }
@@ -84,8 +98,20 @@ export function bindCardHeight(node: ComfyNode, opts: {
     ;(app as any).graph?.setDirtyCanvas?.(true, true)
   }
 
+  const fitMedia = (e: Event) => {
+    const m = e.target as HTMLImageElement & HTMLVideoElement
+    const w = m.naturalWidth || m.videoWidth
+    const h = m.naturalHeight || m.videoHeight
+    if (!fitPending || dragged || !w || !h || m.closest('.v2-strip')) return
+    fitPending = false
+    wanted = Math.max(wanted, Math.round(flexible.clientWidth * h / w))
+    apply()
+  }
+
   card.dataset.v2Height = '1'
   card.addEventListener('pointerdown', goLive, { capture: true })
+  flexible.addEventListener('load', fitMedia, { capture: true })
+  flexible.addEventListener('loadedmetadata', fitMedia, { capture: true })
   const prevConn = anyNode.onConnectionsChange
   anyNode.onConnectionsChange = function (...args: unknown[]) {
     if (!anyNode.__comfytvRelinking) goLive()
@@ -95,13 +121,29 @@ export function bindCardHeight(node: ComfyNode, opts: {
   opts.scope.run(() => {
     const onResize = () => {
       if (!laidOut()) return
-      if (!live) { chrome = chromeOf(); return }
+      if (!live) {
+        if (chromeOf() === chrome && lastCard >= 0 && card.offsetHeight !== lastCard) dragged = true
+        chrome = chromeOf()
+        lastCard = card.offsetHeight
+        return
+      }
       // chrome moved: we drive the node. chrome steady but the card moved: the user did.
       if (chromeOf() !== chrome) apply()
-      else if (measurable() && Math.abs(node.size[1] - applied) >= 1) sample()
+      else if (Math.abs(node.size[1] - applied) >= 1) { dragged = true; sample() }
     }
     useResizeObserver(card, onResize)
     useResizeObserver(flexible, onResize)
+    if (state) {
+      useStageStore().$onAction(({ name, args, after }) => {
+        if (name !== 'applyExecutedPayload' || args[0] !== state || dragged) return
+        after(() => {
+          goLive()
+          wanted = Math.max(min, wanted)
+          apply()
+          fitPending = true
+        })
+      })
+    }
   })
   return apply
 }

@@ -1,5 +1,4 @@
 import asyncio
-import json
 import logging
 import time
 from pathlib import Path
@@ -8,6 +7,7 @@ from typing import Any, Optional
 import aiohttp
 
 from . import eagle_lib
+from .eagle_annotation import annotation_for_url, format_annotation
 
 logger = logging.getLogger(__name__)
 
@@ -106,8 +106,12 @@ async def probe(*, fresh: bool = False) -> dict:
 
     if status["api_version"] == "v2":
         try:
-            status["ai_ready"] = bool(await _request(
-                "GET", "/api/v2/aiSearch/isReady", timeout=PROBE_TIMEOUT_S))
+            ready = await _request("GET", "/api/v2/aiSearch/isReady",
+                                   timeout=PROBE_TIMEOUT_S)
+            sync = await _request("GET", "/api/v2/aiSearch/getSyncStatus",
+                                  timeout=PROBE_TIMEOUT_S)
+            synced = ((sync or {}).get("sync") or {}).get("totalSyncedItems")
+            status["ai_ready"] = ready is True and isinstance(synced, int) and synced > 0
         except Exception:
             status["ai_ready"] = False
 
@@ -228,7 +232,7 @@ async def ai_search(status: dict, *, text: str = "",
                              json_body={"itemId": item_id, "limit": limit})
     else:
         raw = await _request("POST", "/api/v2/aiSearch/searchByText",
-                             json_body={"text": text, "limit": limit})
+                             json_body={"query": text, "limit": limit})
     entries = raw.get("data") if isinstance(raw, dict) else raw
     out: list[dict] = []
     for entry in entries or []:
@@ -290,49 +294,6 @@ async def find_or_create_folder(name: str) -> Optional[str]:
     if folder_id:
         _folder_cache[cache_key] = folder_id
     return folder_id or None
-
-
-ANNOTATION_MAX_CHARS = 4000
-
-
-def format_annotation(*, stage_class: str = "", project_name: str = "",
-                      params: Any = None, created_at: str = "") -> str:
-    lines = []
-    header = " · ".join(x for x in ("ComfyTV", stage_class, created_at) if x)
-    if header:
-        lines.append(header)
-    if project_name:
-        lines.append(f"project: {project_name}")
-    if isinstance(params, dict):
-        for key, value in params.items():
-            if value is None or value == "":
-                continue
-            if isinstance(value, (dict, list)):
-                value = json.dumps(value, ensure_ascii=False, default=str)
-            lines.append(f"{key}: {value}")
-    text = "\n".join(lines)
-    return text[:ANNOTATION_MAX_CHARS]
-
-
-def annotation_for_url(payload_url: str) -> str:
-    from .. import storage
-    try:
-        row = storage.find_output_by_payload_url(payload_url)
-    except Exception:
-        return ""
-    if not row:
-        return ""
-    project = None
-    try:
-        project = storage.get_project(row.get("project_id") or "")
-    except Exception:
-        pass
-    return format_annotation(
-        stage_class=row.get("stage_class") or "",
-        project_name=(project or {}).get("name") or "",
-        params=row.get("params_json"),
-        created_at=(row.get("created_at") or "")[:19],
-    )
 
 
 async def send_now(file_path: Path, *, name: str = "",

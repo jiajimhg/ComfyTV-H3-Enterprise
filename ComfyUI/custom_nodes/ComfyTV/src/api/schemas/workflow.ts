@@ -170,6 +170,7 @@ export const WorkflowConfigSchema = z.object({
   gui_nodes: z.array(GuiNodeSchema).optional(),
   result_type: z.string().nullable().optional(),
   result_node: z.string().nullable().optional(),
+  auto_result: z.object({ type: z.string(), node: z.string() }).nullable().optional(),
   meta: z.record(z.string(), z.unknown()).optional(),
 }).passthrough()
 export type WorkflowConfig = z.infer<typeof WorkflowConfigSchema>
@@ -184,6 +185,8 @@ const WorkflowUsageEntrySchema = z.object({
   required_slots: z.record(z.string(), z.array(z.number())).optional(),
   max_inputs: z.record(z.string(), z.number().nullable()),
   uses_computed: z.record(z.string(), z.boolean()).optional(),
+  missing_nodes: z.array(z.string()).optional(),
+  node_pack: z.string().nullable().optional(),
 })
 export const WorkflowInfoSchema = z.record(
   z.string(),

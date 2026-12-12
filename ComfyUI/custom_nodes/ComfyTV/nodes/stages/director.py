@@ -1,4 +1,5 @@
 import logging
+import time
 
 from ._common import *  # noqa: F401, F403
 
@@ -46,7 +47,7 @@ def _clip_refs(clip: dict) -> dict:
 
 
 def _clip_transition(clip: dict) -> tuple[str, float]:
-    from ...runners.media_filter import XFADE_TRANSITIONS
+    from ...runners.video_transition import XFADE_TRANSITIONS
     tr = str(clip.get('transition') or 'cut')
     if tr not in XFADE_TRANSITIONS:
         tr = 'cut'
@@ -143,7 +144,7 @@ def _clip_images(refs: dict, chained_frame: str, chain_mode: str) -> list:
 
 def _assemble_with_transitions(urls: list, boundaries: list, progress=None) -> str:
     from ...runners.media import concat_videos
-    from ...runners.media_filter import xfade_videos
+    from ...runners.video_transition import xfade_videos
 
     if len(urls) == 1:
         return urls[0]
@@ -273,6 +274,7 @@ class DirectorStage(io.ComfyNode):
                       timeline_data="", custom_params="{}"):
         import comfy.model_management as mm
 
+        started = time.perf_counter()
         plan = _parse_director_timeline(timeline_data)
         settings = plan['settings']
         clips = [c for c in plan['clips'] if c.get('enabled', True)]
@@ -340,4 +342,5 @@ class DirectorStage(io.ComfyNode):
             params={'director_clips': [r['hash'] for r in clip_results]},
             parent_output_id=parent_output_id,
             extra_ui={"director_clips": [json.dumps(clip_results)]},
+            duration_ms=int((time.perf_counter() - started) * 1000),
         )

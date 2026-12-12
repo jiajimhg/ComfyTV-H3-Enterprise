@@ -1,5 +1,5 @@
 <template>
-  <ComfyTVPopover v-model:open="open" side="top" width="368px">
+  <ComfyTVPopover v-model:open="open" side="top" width="292px">
     <template #trigger>
       <button type="button" class="v2-genopt__chip" :aria-expanded="open" @pointerdown.stop>
         <span v-if="ratio" class="v2-genopt__icon"><span :style="ratioBoxStyle(ratio)" /></span>
@@ -25,11 +25,11 @@
         <div class="v2-genopt__grid">
           <button
             v-for="r in ratioOptions" :key="r" type="button"
-            :class="['v2-genopt__cell', String(r).toLowerCase() === 'auto' && 'v2-genopt__cell--auto', r === ratio && 'v2-genopt__opt--on']"
+            :class="['v2-genopt__cell', r === ratio && 'v2-genopt__opt--on']"
             @click="pick('aspect_ratio', r)"
           >
             <span class="v2-genopt__icon v2-genopt__icon--cell"><span :style="ratioBoxStyle(r)" /></span>
-            <span>{{ ratioCellLabel(r) }}</span>
+            <span>{{ r }}</span>
           </button>
         </div>
       </template>
@@ -69,23 +69,12 @@ const open = ref(false)
 const batchOptions = Array.from({ length: 8 }, (_, i) => String(i + 1))
 
 const chipLabel = computed(() => [
-  props.ratio ? ratioDisplay(props.ratio) : null,
+  props.ratio,
   props.resolution,
   props.batch != null ? t('v2.batchCount', { n: props.batch }) : null,
 ].filter(Boolean).join(' · '))
 
-function ratioDisplay(r: string): string {
-  return String(r).toLowerCase() === 'auto' ? '自适应' : r
-}
-
-function ratioCellLabel(r: string): string {
-  return String(r).toLowerCase() === 'auto' ? '自适应（跟随参考图 / 默认 16:9）' : r
-}
-
 function ratioBoxStyle(r: string): Record<string, string> {
-  if (String(r).toLowerCase() === 'auto') {
-    return { width: '12px', height: '10px', borderStyle: 'dashed' }
-  }
   const [a, b] = String(r).split(':').map(Number)
   if (!a || !b) return { width: '11px', height: '11px' }
   const long = 12
@@ -177,13 +166,6 @@ function pick(name: string, value: string) {
   color: var(--v2-text-mid, #b9b9c0);
   font: 500 11px/1 system-ui, sans-serif;
   cursor: pointer;
-}
-.v2-genopt__cell--auto {
-  grid-column: 1 / -1;
-  flex-direction: row;
-  justify-content: center;
-  gap: 7px;
-  padding: 8px 10px;
 }
 .v2-genopt__opt--on,
 .v2-genopt__cell.v2-genopt__opt--on {

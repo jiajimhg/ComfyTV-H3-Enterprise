@@ -43,10 +43,11 @@ interface UseImageCropOptions {
   containerEl: Ref<HTMLDivElement | null>
   sourceImageUrl: Ref<string | null>
   modelValue: Ref<Bounds>
+  lockedRatio: Ref<number | null>
 }
 
 export function useImageCrop(options: UseImageCropOptions) {
-  const { imageEl, containerEl, sourceImageUrl, modelValue } = options
+  const { imageEl, containerEl, sourceImageUrl, modelValue, lockedRatio } = options
 
   const imageUrl = computed(() => sourceImageUrl.value)
   const isLoading = ref(false)
@@ -92,8 +93,6 @@ export function useImageCrop(options: UseImageCropOptions) {
   const resizeStartCropWidth = ref(0)
   const resizeStartCropHeight = ref(0)
 
-  const lockedRatio = ref<number | null>(null)
-
   const selectedRatio = computed({
     get: () => {
       if (lockedRatio.value == null) return 'custom'
@@ -105,8 +104,9 @@ export function useImageCrop(options: UseImageCropOptions) {
         lockedRatio.value = null
         return
       }
-      lockedRatio.value = ASPECT_RATIOS[key as keyof typeof ASPECT_RATIOS] ?? null
-      applyLockedRatio()
+      const ratio = ASPECT_RATIOS[key as keyof typeof ASPECT_RATIOS] ?? null
+      lockedRatio.value = ratio
+      if (ratio != null) applyLockedRatio(ratio)
     },
   })
 
@@ -120,9 +120,7 @@ export function useImageCrop(options: UseImageCropOptions) {
     },
   })
 
-  function applyLockedRatio() {
-    if (lockedRatio.value == null) return
-    const ratio = lockedRatio.value
+  function applyLockedRatio(ratio: number) {
     const w = cropWidth.value
     let newHeight = Math.round(w / ratio)
     if (cropY.value + newHeight > naturalHeight.value) {
@@ -236,15 +234,25 @@ export function useImageCrop(options: UseImageCropOptions) {
     return allResizeHandles.value.filter(h => h.isCorner)
   })
 
-  function defaultBounds(): Bounds {
-    const w = Math.max(MIN_CROP_SIZE, Math.round(naturalWidth.value * 0.7))
-    const h = Math.max(MIN_CROP_SIZE, Math.round(naturalHeight.value * 0.7))
+  function fitBounds(b: Bounds): Bounds {
+    const natW = naturalWidth.value
+    const natH = naturalHeight.value
+    const w0 = b.width
+    const h0 = lockedRatio.value == null ? b.height : w0 / lockedRatio.value
+    const s = Math.min(1, natW / w0, natH / h0)
+    const width = Math.max(MIN_CROP_SIZE, Math.round(w0 * s))
+    const height = Math.max(MIN_CROP_SIZE, Math.round(h0 * s))
     return {
-      x: Math.max(0, Math.floor((naturalWidth.value - w) / 2)),
-      y: Math.max(0, Math.floor((naturalHeight.value - h) / 2)),
-      width: w,
-      height: h,
+      x: Math.max(0, Math.min(natW - width, Math.round(b.x))),
+      y: Math.max(0, Math.min(natH - height, Math.round(b.y))),
+      width,
+      height,
     }
+  }
+
+  function defaultBounds(): Bounds {
+    const b = fitBounds({ x: 0, y: 0, width: naturalWidth.value * 0.7, height: naturalHeight.value * 0.7 })
+    return { ...b, x: Math.floor((naturalWidth.value - b.width) / 2), y: Math.floor((naturalHeight.value - b.height) / 2) }
   }
 
   function handleImageLoad() {
@@ -255,9 +263,8 @@ export function useImageCrop(options: UseImageCropOptions) {
     const noValidBounds = modelValue.value.width <= 0 || modelValue.value.height <= 0
     const switchedImage =
       lastInitializedUrl.value !== null && lastInitializedUrl.value !== imageUrl.value
-    if (noValidBounds || switchedImage) {
-      modelValue.value = defaultBounds()
-    }
+    if (noValidBounds) modelValue.value = defaultBounds()
+    else if (switchedImage) modelValue.value = fitBounds(modelValue.value)
     lastInitializedUrl.value = imageUrl.value
   }
 

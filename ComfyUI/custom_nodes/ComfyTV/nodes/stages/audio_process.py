@@ -1,5 +1,6 @@
 from ._common import *  # noqa: F401, F403
-from ...runners.media_filter import filter_audio, has_filter, analyze_audio
+from ...runners.audio_filter import filter_audio, analyze_audio
+from ...runners.media_filter import has_filter
 
 import re
 
@@ -178,8 +179,6 @@ class AudioEQStage(io.ComfyNode):
             elif btype == 'highshelf' and has_filter('treble'):
                 if g:
                     specs.append(('treble', f'g={g}:f={f}'))
-        if not specs:
-            raise RuntimeError("Audio EQ: no active bands — add a band or set a gain.")
         fx_spec = build_fx_spec("ComfyTV.AudioEQStage", "Audio EQ",
                                 "audio", specs)
         if not src:

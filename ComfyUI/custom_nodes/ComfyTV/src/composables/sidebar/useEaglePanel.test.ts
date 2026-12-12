@@ -25,7 +25,8 @@ vi.mock('@/lib/comfyApp', () => ({
   app: { extensionManager: { toast: { add: (...a: unknown[]) => toastAdd(...a) } } },
 }))
 
-import { useEaglePanel } from './useEaglePanel'
+import { ApiError } from '@/api'
+import { eagleItemTooltip, useEaglePanel } from './useEaglePanel'
 
 const STATUS_API = {
   enabled: true, mode: 'api', online: true, version: '4.0.0',
@@ -127,6 +128,37 @@ describe('useEaglePanel', () => {
     expect(toastAdd).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }))
   })
 
+  it('flush reloads the list after sending', async () => {
+    const p = useEaglePanel(() => true)
+    await flushAll()
+    const calls = fetchEagleItems.mock.calls.length
+    await p.flush()
+    expect(fetchEagleItems.mock.calls.length).toBe(calls + 1)
+  })
+
+  it('polls while items are pending and reloads once they are sent', async () => {
+    vi.useFakeTimers()
+    try {
+      fetchEagleStatus.mockResolvedValue({ ...STATUS_API, mode: 'disk', pending: 1 })
+      const p = useEaglePanel(() => true)
+      await flushAll()
+      expect(p.pendingCount.value).toBe(1)
+      const calls = fetchEagleItems.mock.calls.length
+
+      fetchEagleStatus.mockResolvedValue({ ...STATUS_API, pending: 0 })
+      await vi.advanceTimersByTimeAsync(4000)
+      await flushAll()
+      expect(p.pendingCount.value).toBe(0)
+      expect(fetchEagleItems.mock.calls.length).toBe(calls + 1)
+
+      const statusCalls = fetchEagleStatus.mock.calls.length
+      await vi.advanceTimersByTimeAsync(8000)
+      expect(fetchEagleStatus.mock.calls.length).toBe(statusCalls)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('uses the reported total for exhaustion', async () => {
     fetchEagleItems.mockResolvedValue({ items: [item('A')], mode: 'api', total: 1 })
     const p = useEaglePanel(() => true)
@@ -181,11 +213,31 @@ describe('useEaglePanel', () => {
     expect(p.similarTo.value).toBeNull()
   })
 
+  it('shows a translated hint when AI search is unavailable', async () => {
+    fetchEagleStatus.mockResolvedValue({ ...STATUS_API, ai_ready: true })
+    const p = useEaglePanel(() => true)
+    await flushAll()
+    fetchEagleItems.mockRejectedValue(new ApiError('/comfytv/eagle/items', 409, '{}'))
+    p.keyword.value = 'boat'
+    p.aiMode.value = true
+    await flushAll()
+    expect(p.error.value).toBe('eagle.ai.unavailable')
+  })
+
   it('surfaces list errors', async () => {
     fetchEagleItems.mockRejectedValue(new Error('nope'))
     const p = useEaglePanel(() => true)
     await flushAll()
     expect(p.error.value).toContain('nope')
     expect(p.items.value).toEqual([])
+  })
+})
+
+describe('eagleItemTooltip', () => {
+  it('shows dimensions for images but not for audio', () => {
+    const img = { ...item('A', 'shot'), width: 640, height: 480 }
+    expect(eagleItemTooltip(img)).toBe('shot\n640×480')
+    const audio = { ...item('B', 'theme'), ext: 'mp3', width: 280, height: 140 }
+    expect(eagleItemTooltip(audio)).toBe('theme')
   })
 })

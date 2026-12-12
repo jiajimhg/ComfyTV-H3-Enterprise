@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from ComfyTV.api.stages import _compute_input_usage, workflow_info_payload
@@ -54,3 +55,22 @@ def test_custom_without_text_consumes_none(reset_db, tmp_path, monkeypatch):
     ])
     assert usage["uses"]["text"] is False
     assert usage["max_inputs"]["text"] == 0
+
+
+def test_reports_missing_nodes_and_the_pack_to_install(reset_db, tmp_path, monkeypatch, comfy_nodes):
+    wdir = tmp_path / "workflows"
+    make_workflow(wdir, "lama", "erase", preset={"meta": {"requires": "comfyui-inpaint-nodes"}})
+    (wdir / "erase" / "lama.json").write_text(json.dumps({"nodes": [
+        {"id": 1, "type": "LoadImage"},
+        {"id": 2, "type": "INPAINT_InpaintWithModel"},
+        {"id": 3, "type": "MutedPackNode", "mode": 2},
+        {"id": 4, "type": "Note"},
+    ], "links": []}))
+    monkeypatch.setattr(wdb.seed, "_WORKFLOWS_DIR", Path(wdir))
+    wdb.seed_workflows_from_disk(("erase",))
+    comfy_nodes.NODE_CLASS_MAPPINGS["LoadImage"] = object
+    usage = workflow_info_payload()["erase"]["lama"]
+    assert usage["missing_nodes"] == ["INPAINT_InpaintWithModel"]
+    assert usage["node_pack"] == "comfyui-inpaint-nodes"
+    comfy_nodes.NODE_CLASS_MAPPINGS["INPAINT_InpaintWithModel"] = object
+    assert workflow_info_payload()["erase"]["lama"]["missing_nodes"] == []

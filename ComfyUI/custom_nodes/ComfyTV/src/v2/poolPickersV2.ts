@@ -35,6 +35,7 @@ const PICKER_CSS = `
   border: 1px solid var(--v2-slab-border);
   color: var(--v2-text-muted);
   font: 500 11px/1 system-ui, sans-serif;
+  white-space: nowrap;
 }
 .v2-picker-footer__spacer { flex: 1; }
 .v2-picker-footer__clear {
@@ -393,7 +394,6 @@ function makePoolPicker(previewKind: 'image' | 'video' | 'audio') {
     bindNodeDrag(node, preview)
     bindShellChrome(node, {
       scope, card, socketAnchor: preview, state: stageState, media: { source: 'pool' }, lod: true,
-      manageHeight: previewKind === 'audio' ? undefined : { min: 92 },
     })
 
     const prevRemoved = anyNode.onRemoved

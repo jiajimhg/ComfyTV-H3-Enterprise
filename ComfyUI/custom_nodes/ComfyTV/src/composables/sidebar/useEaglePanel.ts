@@ -1,7 +1,8 @@
 import { computed, ref, watch } from 'vue'
-import { watchDebounced } from '@vueuse/core'
+import { useIntervalFn, watchDebounced } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
 
+import { ApiError } from '@/api'
 import {
   eagleFileUrl,
   fetchEagleFolders,
@@ -14,8 +15,10 @@ import {
 import type { EagleFolder, EagleItem, EagleStatus } from '@/api/schemas'
 import { openLightbox } from '@/composables/useLightbox'
 import { app } from '@/lib/comfyApp'
+import { mediaTypeOfExt } from '@/utils/mediaFileTypes'
 
 const PAGE_SIZE = 100
+const PENDING_POLL_MS = 4000
 
 function toast(severity: string, summary: string, detail = ''): void {
   ;(app as any)?.extensionManager?.toast?.add?.({ severity, summary, detail, life: 5000 })
@@ -23,6 +26,13 @@ function toast(severity: string, summary: string, detail = ''): void {
 
 function message(e: unknown): string {
   return e instanceof Error ? e.message : String(e)
+}
+
+export function eagleItemTooltip(item: EagleItem): string {
+  const dims = item.width && item.height && mediaTypeOfExt(item.ext) !== 'audio'
+    ? `${item.width}×${item.height}` : ''
+  const score = item.score != null ? `score ${(item.score * 100).toFixed(0)}%` : ''
+  return [item.name, dims, item.tags.join(', '), score].filter(Boolean).join('\n')
 }
 
 export function useEaglePanel(isActive: () => boolean | undefined) {
@@ -99,7 +109,9 @@ export function useEaglePanel(isActive: () => boolean | undefined) {
       }
     } catch (e) {
       items.value = []
-      error.value = message(e)
+      const aiFailed = (similarTo.value || aiActive.value)
+        && e instanceof ApiError && e.status === 409
+      error.value = aiFailed ? t('eagle.ai.unavailable') : message(e)
     } finally {
       loading.value = false
     }
@@ -177,6 +189,7 @@ export function useEaglePanel(isActive: () => boolean | undefined) {
       if (res.sent > 0) toast('success', t('eagle.flush.done', { n: res.sent }))
       if (res.failed > 0) toast('error', t('eagle.flush.failed', { n: res.failed }))
       await refreshStatus(true)
+      if (res.sent > 0) await reload()
     } catch (e) {
       toast('error', t('eagle.flush.failed', { n: '?' }), message(e))
     } finally {
@@ -195,6 +208,12 @@ export function useEaglePanel(isActive: () => boolean | undefined) {
   watch(isActive, (active) => {
     if (active) void refresh()
   }, { immediate: true })
+  useIntervalFn(() => {
+    if (isActive() && pendingCount.value > 0 && !flushing.value) void refreshStatus()
+  }, PENDING_POLL_MS)
+  watch(pendingCount, (now, before) => {
+    if (now < before && !flushing.value && isActive()) void reload()
+  })
 
   return {
     status,

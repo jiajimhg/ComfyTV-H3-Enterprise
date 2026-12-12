@@ -8,8 +8,8 @@ import StageCard from '@/components/stages/StageCard.vue'
 import {
   RICH_STAGE_CARDS,
   FLEX_FILL_STAGES,
-  RICH_STAGE_MIN_HEIGHTS,
-  RICH_STAGE_MIN_WIDTHS,
+  RICH_STAGE_DEFAULT_HEIGHTS,
+  RICH_STAGE_DEFAULT_WIDTHS,
   STAGE_CARD_PROPS,
 } from '@/composables/stages/stageRegistry'
 import ProjectCard from '@/components/stages/ProjectCard.vue'
@@ -25,8 +25,6 @@ import {
 import { useStageStore, type StageKind, type StageVariant } from '@/stores/stageStore'
 import { useProjectStore } from '@/stores/projectStore'
 import { useEntryStore } from '@/stores/entryStore'
-import { useDialogStore } from '@/stores/dialogStore'
-import EntryManagerPanel from '@/components/dialog/EntryManagerPanel.vue'
 import { useExecutionStore } from '@/stores/executionStore'
 import { useSelectionStore } from '@/stores/selectionStore'
 import { installAssetCanvasDrop } from '@/composables/sidebar/assetCanvasDrop'
@@ -49,6 +47,7 @@ import { installMcpCommandBus } from '@/composables/stages/useMcpCommandBus'
 import { installAppModeHint } from '@/composables/appModeHint'
 import { guardGhostPlacement } from '@/composables/ghostPlacementInert'
 import { installWorkflowRegistrySync } from '@/composables/stages/workflowRegistrySync'
+import { syncSelectionToolbar } from '@/v2/shellChrome'
 import '@/v2/imageBatchShell'
 import '@/v2/poolPickersV2'
 import '@/v2/cropV2'
@@ -99,7 +98,8 @@ let mountKeySeq = 0
   guardGhostPlacement(app, host)
 })()
 
-const GENERIC_STAGE_MIN_HEIGHT = 380
+const STAGE_MIN_HEIGHT = 80
+const GENERIC_STAGE_CARD_HEIGHT = 380
 const SEEDED_HEIGHT_STAGES = new Set(['ComfyTV.LayerEditorStage'])
 const TEXT_PREVIEW_WIDGET_NAME = '$$node-text-preview'
 const TEXT_PREVIEW_MAX_HEIGHT = 120
@@ -126,12 +126,9 @@ function installTextPreviewCap(node: ComfyNode) {
 function mountStage(node: ComfyNode, kind: StageKind, variant: StageVariant = 'generator') {
   const container = document.createElement('div')
   container.className = 'comfytv-root'
-  const richMinHeight = RICH_STAGE_MIN_HEIGHTS[node.comfyClass]
-  const floor = richMinHeight ?? 80
-  const lgMinHeight = richMinHeight ?? GENERIC_STAGE_MIN_HEIGHT
   Object.assign(container.style, {
     width: '100%', height: '100%',
-    minHeight: `${floor}px`,
+    minHeight: `${STAGE_MIN_HEIGHT}px`,
     overflow: 'auto',
     background: 'var(--comfy-input-bg, #1e1e1e)',
     color: 'var(--input-text, #e0e0e0)',
@@ -145,12 +142,12 @@ function mountStage(node: ComfyNode, kind: StageKind, variant: StageVariant = 'g
   }
   if (SEEDED_HEIGHT_STAGES.has(node.comfyClass)) {
     Object.assign(container.style, {
-      flex: 'none', height: `${floor}px`, resize: 'vertical', overflow: 'hidden',
+      flex: 'none', height: `${RICH_STAGE_DEFAULT_HEIGHTS[node.comfyClass] ?? STAGE_MIN_HEIGHT}px`, resize: 'vertical', overflow: 'hidden',
     })
   }
 
   node.addDOMWidget('comfytv_stage', 'stage', container, {
-    getMinHeight: () => lgMinHeight,
+    getMinHeight: () => STAGE_MIN_HEIGHT,
     hideOnZoom: false,
     serialize: false,
   })
@@ -226,33 +223,6 @@ const extension: ComfyExtension = {
 
   topbarBadges: [execTopbarBadge, collabTopbarBadge],
 
-  actionBarButtons: [{
-    icon: 'icon-[lucide--at-sign]',
-    label: 'ComfyTV',
-    tooltip: i18n.global.t('menu.entriesButtonTooltip'),
-    onClick: () => {
-      useDialogStore().show({
-        title: i18n.global.t('menu.entriesTitle'),
-        component: EntryManagerPanel,
-        width: '900px',
-      })
-    },
-  }],
-
-  commands: [
-    {
-      id: 'ComfyTV.openEntryManager',
-      label: i18n.global.t('menu.openEntryManager'),
-      function: () => {
-        useDialogStore().show({
-          title: i18n.global.t('menu.entriesTitle'),
-          component: EntryManagerPanel,
-          width: '480px',
-        })
-      },
-    },
-  ],
-
   setup() {
     checkThemeTokens()
     const selection = useSelectionStore()
@@ -292,10 +262,12 @@ const extension: ComfyExtension = {
     try {
       a.api?.addEventListener?.('comfytv-toast', (event: any) => {
         const d = event?.detail ?? event ?? {}
+        const key = d.key ? `serverToast.${d.key}` : ''
+        const translated = key && i18n.global.te(`${key}.summary`)
         a.extensionManager?.toast?.add?.({
           severity: d.severity || 'warn',
-          summary:  d.summary  || 'ComfyTV',
-          detail:   d.detail   || '',
+          summary:  translated ? i18n.global.t(`${key}.summary`, d.params ?? {}) : d.summary || 'ComfyTV',
+          detail:   translated ? i18n.global.t(`${key}.detail`, d.params ?? {}) : d.detail || '',
           life:     d.life     || 8000,
         })
       })
@@ -313,6 +285,7 @@ const extension: ComfyExtension = {
           }
         }
         selection.refreshFromCanvas()
+        syncSelectionToolbar()
       }
     }
     hookSelection()
@@ -419,11 +392,16 @@ const extension: ComfyExtension = {
 
     mountStage(node, entry.kind, (entry.variant ?? 'generator') as StageVariant)
 
-    const richMin = RICH_STAGE_MIN_HEIGHTS[node.comfyClass]
-    const minH = richMin ?? 140
-    const minW = RICH_STAGE_MIN_WIDTHS[node.comfyClass] ?? 320
-    const [w, h] = node.size
-    node.setSize([Math.max(w, minW), Math.max(h, minH)])
+    const props = ((node as any).properties ??= {})
+    if (!props.comfytv_sized) {
+      const [w, h] = node.size
+      const cardH = RICH_STAGE_DEFAULT_HEIGHTS[node.comfyClass] ?? GENERIC_STAGE_CARD_HEIGHT
+      node.setSize([
+        Math.max(w, RICH_STAGE_DEFAULT_WIDTHS[node.comfyClass] ?? 320),
+        Math.max(h, node.computeSize()[1] - STAGE_MIN_HEIGHT + cardH),
+      ])
+      props.comfytv_sized = true
+    }
   },
 }
 

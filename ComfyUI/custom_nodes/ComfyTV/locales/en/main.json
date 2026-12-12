@@ -26,8 +26,8 @@
     },
     "panelCollapse": "Collapse the panel — keeps a one-line summary and Run",
     "panelExpand": "Expand the panel",
-    "imageStageTitle": "Image · ImageStage",
-    "pickerTitle": "Pick · Image Picker",
+    "imageStageTitle": "Image Stage · Generate",
+    "pickerTitle": "Image Picker · Pick",
     "cropTitle": "Crop · Edit",
     "ed": {
       "rotate": "Rotate · Edit",
@@ -43,7 +43,6 @@
     "pickerHint": "Connect an upstream batch, click to pick",
     "pickerGridView": "Grid view",
     "pickerSingleView": "Single view",
-    "cropHint": "Connect an upstream image to start cropping",
     "batchCount": "{n}",
     "batchPos": "{i}/{n}",
     "refsCount": "{n} refs",
@@ -286,7 +285,8 @@
       "grid": "Grid split",
       "panorama": "Panorama",
       "crop": "Crop",
-      "download": "Download"
+      "download": "Download",
+      "queueSelected": "Execute to selected output nodes"
     }
   },
   "workflow": {
@@ -304,12 +304,14 @@
     "preparingWorkflow": "Preparing workflow…",
     "noWorkflowShort": "No workflow installed — use Upload / Link",
     "noWorkflowInstalled": "No {kind} workflow is installed — import one with the card's Upload / Link buttons, or under ComfyTV → Stages in the sidebar.",
+    "missingNodes": "{label} needs nodes that are not installed: {nodes}. Install {pack}, then restart ComfyUI.",
+    "missingNodesAnyPack": "{label} needs nodes that are not installed: {nodes}. Install the custom node pack that provides them, then restart ComfyUI.",
     "promptNotBound": "\"{label}\" has no input bound to Stage prompt, so the card's prompt is ignored. In ComfyTV → Workflow, bind your prompt node's text to \"Stage prompt\".",
     "outputDurationHint": "Generation time",
     "section": {
       "context": "Context",
       "pool": "Pool",
-      "output": "Output ({type})",
+      "output": "Output",
       "actions": "Actions"
     },
     "pool": {
@@ -374,7 +376,12 @@
     "refMissing": "Reference no longer available",
     "refMissingDetail": "{list}: the asset was removed from the library or its file is gone. Remove it from the reference strip and add it again, then Run.",
     "droppedFromQueue": "Removed from the queue before it ran — the queue was cleared or the prompt was deleted.",
-    "workerDied": "Backend stopped without sending a result. The prompt worker likely died (CUDA OOM during cleanup is the usual cause). Restart ComfyUI to recover."
+    "workerDied": "Backend stopped without sending a result. The prompt worker likely died (CUDA OOM during cleanup is the usual cause). Restart ComfyUI to recover.",
+    "missingModel": "{node} needs the model file \"{file}\", which is missing. Put it in the models/{folder} folder of ComfyUI, then Run again.",
+    "missingModelAnyFolder": "{node} needs the model file \"{file}\", which is missing. Put it in the matching folder under models in ComfyUI, then Run again.",
+    "invalidInput": "{node} does not accept one of its values:",
+    "nodeFailed": "{node} failed:",
+    "workflowFailed": "The workflow failed. The ComfyUI console has the details."
   },
   "eagle": {
     "title": "Eagle Library",
@@ -385,6 +392,7 @@
     "loadMore": "Load more",
     "disabledHint": "Eagle integration is disabled. Turn on “Enable Eagle integration” in Settings and pin the ComfyTV .library path.",
     "pendingBanner": "{n} item(s) queued for Eagle (waiting for the pinned library to open)",
+    "pendingBannerOnline": "{n} item(s) queued for Eagle, sending now",
     "flushNow": "Send now",
     "flushing": "Sending…",
     "mode": {
@@ -402,7 +410,8 @@
     },
     "ai": {
       "label": "AI",
-      "tooltip": "AI semantic search (needs Eagle's AI Search plugin): search by meaning, not by name"
+      "tooltip": "AI semantic search (needs Eagle's AI Search plugin): search by meaning, not by name",
+      "unavailable": "AI search is unavailable: install Eagle's AI Search plugin and let it finish indexing this library."
     },
     "similar": {
       "action": "Find similar",
@@ -457,7 +466,7 @@
     "reset": "Reset to default",
     "on": "On",
     "off": "Off",
-    "status": { "checking": "Checking…", "online": "Connected", "offline": "Offline" },
+    "status": { "checking": "Checking…", "online": "Connected", "offline": "Offline", "idle": "Not connected" },
     "blender": {
       "section": "Blender bridge"
     },
@@ -569,8 +578,8 @@
       },
       "bot-hermes-ssh-host": {
         "label": "Hermes SSH host",
-        "desc": "Run Hermes on another machine over SSH (a host alias or user@host; key login only). ComfyTV opens a reverse tunnel so Hermes can reach this canvas. Blank = run the local hermes command.",
-        "placeholder": "spark"
+        "desc": "Run Hermes on another machine over SSH (a host alias or user{'@'}host; key login only). ComfyTV opens a reverse tunnel so Hermes can reach this canvas. Blank = run the local hermes command.",
+        "placeholder": "user{'@'}192.168.1.20"
       },
       "bot-hermes-profile": {
         "label": "Hermes profile",
@@ -1096,7 +1105,7 @@
     "video": {
       "extend": {
         "label": "Extend",
-        "tooltip": "Extract this clip's last frame and spawn a new VideoStage using it as the I2V start frame — write a prompt for the continuation"
+        "tooltip": "Extract this clip's last frame and spawn a new Video Stage using it as the I2V start frame — write a prompt for the continuation"
       },
       "change": {
         "label": "Edit Video",
@@ -1112,7 +1121,7 @@
     "text": {
       "refine": {
         "label": "Refine",
-        "tooltip": "Continue rewriting in a new TextStage"
+        "tooltip": "Continue rewriting in a new Text Stage"
       }
     },
     "panorama": {
@@ -1203,7 +1212,21 @@
     "remove": "Delete",
     "removeTitle": "Delete skill",
     "removeConfirm": "Delete skill \"{name}\" from disk? This cannot be undone.",
-    "source": { "builtin": "built-in", "user": "user" }
+    "source": { "builtin": "built-in", "user": "user" },
+    "builtin": {
+      "brainstorm": {
+        "title": "Brainstorm",
+        "description": "Settle the idea, script, characters and storyboard direction on the canvas, one decision at a time, before generating"
+      },
+      "h3-cinematic-director": {
+        "title": "H3 Cinematic Director",
+        "description": "Turn approved scripts and storyboards into director-level shots and MiniMax H3 prompts, with continuity checks"
+      },
+      "video-editor": {
+        "title": "Video Editor",
+        "description": "Edit footage by conversation: rough cuts, dead-air removal, pacing, assembly, speed, grades and subtitles"
+      }
+    }
   },
   "presets": {
     "imageVariant": {
@@ -1558,6 +1581,50 @@
       "fx-chain": {
         "label": "FX Chain",
         "tooltip": "Chain multiple FX specs into one render pass"
+      },
+      "cdl": {
+        "label": "CDL Grade",
+        "tooltip": "ASC CDL slope / offset / power grade"
+      },
+      "histogram-eq": {
+        "label": "Histogram Equalize",
+        "tooltip": "Spread the tones across the full range"
+      },
+      "video-360": {
+        "label": "360 Projection",
+        "tooltip": "Reproject 360° video between equirect, cubemap and flat views"
+      },
+      "shape-mask": {
+        "label": "Shape Mask",
+        "tooltip": "Mask the video with a rectangle or ellipse"
+      },
+      "lens-distort": {
+        "label": "Lens Distort",
+        "tooltip": "Add or remove barrel and pincushion distortion"
+      },
+      "chroma-ab": {
+        "label": "Chromatic Aberration",
+        "tooltip": "Shift the color channels apart at the edges"
+      },
+      "lens-flare": {
+        "label": "Lens Flare",
+        "tooltip": "Add a lens flare"
+      },
+      "particles": {
+        "label": "Particles",
+        "tooltip": "Overlay snow, rain, sparks and other particles"
+      },
+      "z-defocus": {
+        "label": "Z Defocus",
+        "tooltip": "Depth-based bokeh blur"
+      },
+      "face-blur": {
+        "label": "Face Blur",
+        "tooltip": "Find faces and blur or pixelate them"
+      },
+      "spot-remover": {
+        "label": "Spot Remover",
+        "tooltip": "Paint out small blemishes and specks"
       }
     },
     "audioChange": {
@@ -1633,6 +1700,14 @@
     "strokePrimary": "Stroke: primary",
     "strokeNone": "Stroke: none",
     "sizeCustom": "Custom",
+    "sizePresetA4": "A4 portrait",
+    "sizePresetA3": "A3 portrait",
+    "sizePresetSquare": "Square",
+    "sizePresetPortrait": "Portrait 9:16",
+    "sizePresetWide": "Widescreen 16:9",
+    "sizePresetPoster": "Poster 2:3",
+    "systemFont": "System default",
+    "newText": "New text",
     "previewFailed": "Preview failed: {detail}",
     "alignEdgeLeft": "⇤",
     "alignEdgeHCenter": "⇹",
@@ -1681,7 +1756,8 @@
     "reverseNote": "Reverse is applied on Run — preview plays forward",
     "processing": "Processing…",
     "done": "Speed applied — ready for downstream",
-    "adjustThenRun": "Pick a speed (preview plays at it), then Run"
+    "adjustThenRun": "Pick a speed (preview plays at it), then Run",
+    "keepPitch": "Keep pitch"
   },
   "videoRotate": {
     "rotateLeft": "Rotate 90° counter-clockwise",
@@ -2180,8 +2256,6 @@
   },
   "entries": {
     "title": "Entries",
-    "movedNotice": "Entry management has moved to the ComfyTV left sidebar — open the \"Entries\" tab there.",
-    "movedNoticeDeprecation": "This dialog will be removed in the next release.",
     "import": "Import",
     "importTooltip": "Import entries from a JSON backup — rows identical to an existing entry are skipped, everything else is added as new",
     "export": "Export",
@@ -2196,6 +2270,18 @@
     "deleteTitle": "Delete {'@'}{label}",
     "confirmDelete": "Delete {'@'}{label}? Existing {'@'}{label} tokens will fall back to literal text.",
     "labelError": "Start with a letter / underscore (Chinese is fine), then letters / digits / _ / -",
+    "kinds": {
+      "fragment": "Fragments",
+      "prompt": "Prompts"
+    },
+    "kindOne": {
+      "fragment": "fragment",
+      "prompt": "prompt"
+    },
+    "contentPlaceholder": {
+      "fragment": "Content this {'@'}-token expands to",
+      "prompt": "Prompt text; may reference slots as {'@'}image_N / {'@'}video_N / {'@'}audio_N. Inserted expanded, not as a tag."
+    },
     "emptyKind": "No {kind} yet. Click + Add below.",
     "labelPlaceholder": "label",
     "save": "Save",
@@ -2345,11 +2431,14 @@
     "emptyCanvas": "No stages on the shared canvas yet."
   },
   "menu": {
-    "openEntryManager": "ComfyTV — open entry manager",
-    "entriesTitle": "ComfyTV Entries",
-    "entriesButtonTooltip": "ComfyTV — entries (fragments / characters / …)",
     "configSidebarTooltip": "ComfyTV — workflow config & asset library",
     "botSidebarTooltip": "ComfyTV Bot - chat with an agent that drives the canvas"
+  },
+  "serverToast": {
+    "panoramaNot21": {
+      "summary": "Panorama is not 2:1",
+      "detail": "The panorama came back {w}×{h}, not the 2:1 frame the sphere viewer needs. It was letterboxed to {W}×{H}; the black band marks the part of the sphere the workflow did not cover."
+    }
   },
   "valuePreview": {
     "moreShots": "+ {n} more",
@@ -2718,6 +2807,7 @@
     "title": "FX Chain",
     "empty": "Chain FX nodes along the video wire into this node",
     "noPreview": "no live preview",
+    "unknown": "Unknown effect",
     "delivery": "Delivery",
     "dColorspace": "Colorspace",
     "dSize": "Resolution (short side)",
@@ -2850,6 +2940,7 @@
     "background": "Background",
     "text": "Text",
     "fontLbl": "Font",
+    "fontYaHei": "YaHei",
     "fontSize": "Size",
     "colorLbl": "Color",
     "strokeLbl": "Stroke",
@@ -2863,6 +2954,19 @@
     "fade": "Fade (s)",
     "subsPlaceholder": "Paste SRT / WebVTT cues here…",
     "cues": "cues",
+    "addCue": "+ Add cue",
+    "srtSource": "SRT source",
+    "anchorBottom": "Bottom",
+    "anchorTop": "Top",
+    "typewriter": "Typewriter",
+    "twOff": "Off",
+    "twChars": "Chars",
+    "twWords": "Words",
+    "twLines": "Lines",
+    "typeStep": "Step",
+    "timeTokens": "Tokens",
+    "blackpoint": "Black point",
+    "whitepoint": "White point",
     "trackPoint": "Track point",
     "pattern": "Pattern",
     "searchR": "Search",
@@ -2882,7 +2986,244 @@
     "needsRetimeMap": "Map mode needs a grayscale retime image",
     "expressionHint": "Vars: t, frame, duration, fps. Fns: noise, fbm, turbulence, smoothstep, remap, mix, hash, random, sin/cos…",
     "stab360Hint": "Two-pass: analyzes equirect yaw/pitch motion, smooths the camera path, then re-renders.",
-    "stmapGenHint": "16-bit STMap for the undistort → comp → redistort workflow. Feed it into the STMap node."
+    "stmapGenHint": "16-bit STMap for the undistort → comp → redistort workflow. Feed it into the STMap node.",
+    "retimeFps": "Retime FPS",
+    "slowmo": "Slow-mo",
+    "miMci": "mci",
+    "miBlend": "blend",
+    "miDup": "dup",
+    "edgeMirror": "mirror",
+    "edgeBlank": "blank",
+    "edgeOriginal": "original",
+    "edgeClamp": "clamp",
+    "smoothingFrames": "Smoothing (frames)"
+  },
+  "cardText": {
+    "seed": "Seed",
+    "keysPerSec": "Keys / s",
+    "annotate": {
+      "box": "Box",
+      "grid": "Grid",
+      "fillBorders": "Fill borders",
+      "scroll": "Scroll",
+      "thickness": "Thickness",
+      "border": "Border (px)",
+      "horizontal": "Horizontal",
+      "vertical": "Vertical"
+    },
+    "card3d": {
+      "rotateX": "Rotate X",
+      "rotateY": "Rotate Y",
+      "rotateZ": "Rotate Z",
+      "moveX": "Move X",
+      "moveY": "Move Y",
+      "distance": "Distance",
+      "fov": "FOV",
+      "cardScale": "Card Scale"
+    },
+    "timeRemap": {
+      "speedRamp": "Speed ramp",
+      "frameHold": "Frame hold",
+      "holdFrame": "Hold frame",
+      "increment": "Increment",
+      "holdHint": "0 = freeze on the frame · N = advance every N frames",
+      "speed": "Speed ×",
+      "smoothFps": "Smooth fps",
+      "smoothHint": "0 = off · >0 = optical-flow pre-interpolation (slow)",
+      "addSpeedKeys": "Add speed keyframes on the timeline"
+    },
+    "glitch": {
+      "frequency": "Frequency",
+      "blockHeight": "Block Height",
+      "shift": "Shift",
+      "colorDamage": "Color Damage"
+    },
+    "scopes": {
+      "waveform": "Waveform",
+      "parade": "Parade",
+      "vector": "Vector",
+      "histogram": "Histogram",
+      "cie": "CIE"
+    },
+    "transition": {
+      "fade": "fade",
+      "dissolve": "dissolve",
+      "fadeblack": "fadeblack",
+      "fadewhite": "fadewhite",
+      "fadegrays": "fadegrays",
+      "fadefast": "fadefast",
+      "fadeslow": "fadeslow",
+      "wipeleft": "wipeleft",
+      "wiperight": "wiperight",
+      "wipeup": "wipeup",
+      "wipedown": "wipedown",
+      "wipetl": "wipetl",
+      "wipetr": "wipetr",
+      "wipebl": "wipebl",
+      "wipebr": "wipebr",
+      "slideleft": "slideleft",
+      "slideright": "slideright",
+      "slideup": "slideup",
+      "slidedown": "slidedown",
+      "smoothleft": "smoothleft",
+      "smoothright": "smoothright",
+      "smoothup": "smoothup",
+      "smoothdown": "smoothdown",
+      "circlecrop": "circlecrop",
+      "rectcrop": "rectcrop",
+      "circleopen": "circleopen",
+      "circleclose": "circleclose",
+      "vertopen": "vertopen",
+      "vertclose": "vertclose",
+      "horzopen": "horzopen",
+      "horzclose": "horzclose",
+      "diagtl": "diagtl",
+      "diagtr": "diagtr",
+      "diagbl": "diagbl",
+      "diagbr": "diagbr",
+      "hlslice": "hlslice",
+      "hrslice": "hrslice",
+      "vuslice": "vuslice",
+      "vdslice": "vdslice",
+      "coverleft": "coverleft",
+      "coverright": "coverright",
+      "coverup": "coverup",
+      "coverdown": "coverdown",
+      "revealleft": "revealleft",
+      "revealright": "revealright",
+      "revealup": "revealup",
+      "revealdown": "revealdown",
+      "hlwind": "hlwind",
+      "hrwind": "hrwind",
+      "vuwind": "vuwind",
+      "vdwind": "vdwind",
+      "squeezeh": "squeezeh",
+      "squeezev": "squeezev",
+      "zoomin": "zoomin",
+      "distance": "distance",
+      "pixelize": "pixelize",
+      "radial": "radial",
+      "hblur": "hblur"
+    },
+    "scoreToMidi": {
+      "profile": {
+        "keyboard": "keyboard",
+        "strings": "strings",
+        "winds": "winds",
+        "voice": "voice"
+      },
+      "easing": {
+        "normal": "normal",
+        "ease_in": "ease in",
+        "ease_out": "ease out",
+        "ease_in_out": "ease in out",
+        "exponential": "exponential"
+      }
+    },
+    "chordAccomp": {
+      "pattern": {
+        "block": "block",
+        "pad": "pad",
+        "broken": "broken",
+        "alberti": "alberti",
+        "strum": "strum"
+      },
+      "voicing": {
+        "close": "close",
+        "drop_2": "drop 2",
+        "three_note": "three note",
+        "four_note": "four note",
+        "root_only": "root only"
+      }
+    },
+    "score": {
+      "untitled": "Untitled Score"
+    },
+    "audioDuck": {
+      "voiceGain": "Voice Gain"
+    },
+    "audioReactive": {
+      "band": {
+        "bass": "bass",
+        "mid": "mid",
+        "high": "high",
+        "full": "full",
+        "custom": "custom"
+      },
+      "freqLow": "Freq low",
+      "freqHigh": "Freq high",
+      "minValue": "Min value",
+      "maxValue": "Max value",
+      "gain": "Gain",
+      "hint": "Outputs keyframes — wire into Transform's track input."
+    },
+    "target": {
+      "v": "v",
+      "scale": "scale",
+      "opacity": "opacity",
+      "x": "x",
+      "y": "y",
+      "rotation": "rotation"
+    },
+    "audioDenoise": {
+      "fft": "FFT",
+      "nlm": "NLM",
+      "trimSilence": "Trim Silence"
+    },
+    "audioLoudness": {
+      "dynamic": "Dynamic"
+    },
+    "audioEq": {
+      "add": {
+        "peak": "+Peak",
+        "highpass": "+HPF",
+        "lowpass": "+LPF",
+        "lowshelf": "+LoShelf",
+        "highshelf": "+HiShelf"
+      },
+      "type": {
+        "peak": "peak",
+        "highpass": "highpass",
+        "lowpass": "lowpass",
+        "lowshelf": "lowshelf",
+        "highshelf": "highshelf"
+      }
+    },
+    "stems": {
+      "vocals": "vocals",
+      "accompaniment": "accompaniment",
+      "drums": "drums",
+      "bass": "bass",
+      "other": "other"
+    },
+    "blender": {
+      "activeCamera": "(scene's active camera)",
+      "shadingTitle": "clay: Workbench driving render for AI stages · full: the scene's own engine (F12)",
+      "clay": "clay",
+      "full": "full",
+      "samples": "{n} samples",
+      "frames": "frames {start}–{end} {'@'} {fps}fps",
+      "setInBlender": "set in Blender",
+      "offline": "Blender offline — launch blender-for-comfytv.bat",
+      "waiting": "waiting for the Blender bridge",
+      "liveScene": "live scene",
+      "addModel": "+ model",
+      "addModelAria": "Add model from assets",
+      "addModelTitle": "Add a model from the asset library to the scene",
+      "viewFull": "View in full size",
+      "exitFull": "Exit full size (Esc)",
+      "model": "model",
+      "importing": "importing {name}…",
+      "added": "{name} added to the ComfyTV collection",
+      "importFailed": "import failed — is Blender still running?",
+      "connecting": "connecting",
+      "connected": "connected",
+      "reconnecting": "disconnected — reconnecting",
+      "noWebCodecs": "no WebCodecs — JPEG only",
+      "decodeError": "decode error: {msg}",
+      "configureFailed": "configure failed: {msg}",
+      "decodeFailed": "decode failed: {msg}"
+    }
   },
   "afx": {
     "custom": "Custom",
@@ -3085,7 +3426,8 @@
     "notMidi": "Wired input is not a MIDI payload",
     "solo": "Solo (mute everything else)",
     "muteChannel": "Mute channel",
-    "unmuteChannel": "Unmute channel"
+    "unmuteChannel": "Unmute channel",
+    "scoreParseFailed": "This text is not valid MusicXML, so the score cannot be shown."
   },
   "pictorActions": {
     "capture": "Capture",
@@ -3098,6 +3440,62 @@
   },
   "bot": {
     "title": "ComfyTV Bot",
+    "tools": {
+      "ToolSearch": "Find tools",
+      "ask_user": "Ask you",
+      "remember": "Remember a preference",
+      "get_canvas": "Read the canvas",
+      "canvas_command": "Canvas command",
+      "canvas_focus": "Focus the canvas",
+      "arrange_canvas": "Arrange the canvas",
+      "graph_get": "Read the workflow graph",
+      "graph_edit": "Edit the workflow graph",
+      "graph_run": "Run the workflow",
+      "director_get": "Read the director stage",
+      "director_edit": "Edit the director stage",
+      "director_apply": "Build the scene",
+      "director_code": "Write director effects",
+      "scene_get": "Read the 3D scene",
+      "scene_edit": "Edit the 3D scene",
+      "scene_capture": "Capture the 3D scene",
+      "scene_record": "Record the 3D scene",
+      "server_info": "Check ComfyTV",
+      "projects": "Projects",
+      "stage_catalog": "Look up stage types",
+      "list_workflows": "List workflows",
+      "jobs": "Remote jobs",
+      "exec_errors": "Read run errors",
+      "servers": "List servers",
+      "resources": "Resources",
+      "layer_get": "Read layers",
+      "layer_edit": "Edit layers",
+      "layer_capture": "Capture layers",
+      "outputs": "Read results",
+      "assets": "Browse assets",
+      "asset_edit": "Edit assets",
+      "entries": "Entries",
+      "pick_output": "Pick a result",
+      "media_probe": "Inspect media",
+      "media_frame": "Grab a frame",
+      "media_waveform": "Read the waveform",
+      "media_timeline": "Read the timeline",
+      "view_image": "Look at an image",
+      "fx_preview": "Preview effects",
+      "node_info": "Look up nodes",
+      "run_stage": "Run a stage",
+      "wait_stage": "Wait for the result",
+      "add_stage": "Add a stage",
+      "set_stage": "Change a stage",
+      "connect_stages": "Connect stages",
+      "remove_stage": "Remove a stage",
+      "cancel_stage": "Stop a stage",
+      "get_stage": "Read a stage",
+      "stage_params": "Stage parameters",
+      "workflow_get": "Read a workflow",
+      "workflow_edit": "Edit a workflow",
+      "workflow_create": "Create a workflow",
+      "skill": "Read a skill"
+    },
     "newChat": "New chat",
     "backToList": "All chats",
     "untitled": "New chat",

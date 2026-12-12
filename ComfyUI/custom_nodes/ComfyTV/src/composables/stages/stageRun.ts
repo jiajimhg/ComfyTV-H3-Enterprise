@@ -4,6 +4,7 @@ import { outputHasLinks, spawnConsumingNode } from '@/composables/stages/spawnFo
 import { ensureStageUid } from '@/composables/stages/stageIdentity'
 import { buildRunPrompt } from '@/composables/stages/stagePromptBuild'
 import { useRemotePreflight } from '@/composables/stages/useRemotePreflight'
+import { missingNodesMessage } from '@/composables/stages/useWorkflowValidator'
 import { cancelPrompt, promptInQueue } from '@/composables/stages/queueControl'
 import { getStageMeta } from '@/composables/stages/stageMeta'
 import { t } from '@/i18n'
@@ -19,6 +20,7 @@ import {
 } from '@/stores/stageStore'
 import { registerJobOwner } from '@/utils/jobOwner'
 import { extractRunError } from '@/utils/runError'
+import { codedErrorText } from '@/utils/stageErrorText'
 
 type Store = ReturnType<typeof useStageStore>
 
@@ -54,6 +56,11 @@ export function createStageRun(opts: {
       const i = preRunHooks.indexOf(fn)
       if (i >= 0) preRunHooks.splice(i, 1)
     }
+  }
+
+  const attachPicker = (cls: string) => {
+    const picker = spawnConsumingNode(node, cls, 'batch')
+    if (picker && picker.size[0] < node.size[0]) picker.setSize([node.size[0], picker.size[1]])
   }
 
   const onRunRequest = async () => {
@@ -98,7 +105,7 @@ export function createStageRun(opts: {
       && !outputHasLinks(node, 0)
       && !outputHasLinks(node, 1)
     ) {
-      spawnConsumingNode(node, 'ComfyTV.ImagePickerStage', 'batch')
+      attachPicker('ComfyTV.ImagePickerStage')
     }
 
     if (
@@ -106,7 +113,7 @@ export function createStageRun(opts: {
       && node.comfyClass === 'ComfyTV.ImageEditStage'
       && !outputHasLinks(node, 0)
     ) {
-      spawnConsumingNode(node, 'ComfyTV.ImagePickerStage', 'batch')
+      attachPicker('ComfyTV.ImagePickerStage')
     }
 
     if (
@@ -114,7 +121,7 @@ export function createStageRun(opts: {
       && node.comfyClass === 'ComfyTV.VideoStage'
       && !outputHasLinks(node, 0)
     ) {
-      spawnConsumingNode(node, 'ComfyTV.VideoPickerStage', 'batch')
+      attachPicker('ComfyTV.VideoPickerStage')
     }
 
     state.running = true
@@ -151,6 +158,13 @@ export function createStageRun(opts: {
         })
         runningJobId = resp.job_id
         executionStore.registerRemoteJob(targetId, resp.job_id)
+        return
+      }
+
+      const missing = wfWidget && await missingNodesMessage(
+        getStageMeta(node.comfyClass)?.workflow_kind ?? kind, String(wfWidget.value ?? ''))
+      if (missing) {
+        store.applyExecutionError(state, { message: missing, type: 'missing_nodes' })
         return
       }
 
@@ -220,11 +234,11 @@ export function createStageRun(opts: {
     if (!d) return
     const rawType = d.exception_type ? String(d.exception_type) : undefined
     const rawMsg = String(d.exception_message || d.message || 'execution failed')
-    const err = {
-      message: rawMsg,
-      type: rawType,
-      traceback: Array.isArray(d.traceback) ? d.traceback.join('') : (d.traceback || undefined),
-    }
+    const traceback = Array.isArray(d.traceback) ? d.traceback.join('') : (d.traceback || undefined)
+    const coded = d.comfytv_error ? codedErrorText(d.comfytv_error) : null
+    const err = coded
+      ? { message: coded, type: rawType, traceback: [rawMsg.trim(), traceback].filter(Boolean).join('\n') }
+      : { message: rawMsg, type: rawType, traceback }
     store.applyExecutionError(state, err)
     runningPromptId = null
     clearWatchdog()
@@ -285,10 +299,11 @@ export function createStageRun(opts: {
         type: 'Cancelled',
       })
     } else if (d.status === 'error') {
-      store.applyExecutionError(state, {
-        message: String(d.error || t('servers.job.failed')),
-        type: 'RemoteError',
-      })
+      const raw = String(d.error || t('servers.job.failed'))
+      const coded = d.code ? codedErrorText(d) : null
+      store.applyExecutionError(state, coded
+        ? { message: coded, type: 'RemoteError', traceback: raw }
+        : { message: raw, type: 'RemoteError' })
     }
   }
 
@@ -298,7 +313,7 @@ export function createStageRun(opts: {
   }
 
   const nodeRunHandlers = {
-    getNodeId: () => String(node.id),
+    getNodeId: () => (node.graph?.rootGraph === (app as any).rootGraph ? String(node.id) : ''),
     onProgress,
     onProgressText,
     onError: onExecError,

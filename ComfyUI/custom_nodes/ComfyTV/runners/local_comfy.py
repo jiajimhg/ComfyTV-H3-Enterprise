@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime
 
 from .base import Runner, RunnerContext
+from .exec_errors import CodedError
 from ._workflow_resolve import (  # noqa: F401
     _Resolver,
     _SHORT_SIDE_BY_TIER,
@@ -24,6 +25,7 @@ from ._workflow_mutate import (  # noqa: F401
     _split_runner_id,
 )
 from ._nested_exec import (  # noqa: F401
+    _batch_files,
     _extract_result,
     _filter_subprompt_preview,
     _run_subprompt,
@@ -73,6 +75,22 @@ def prepare_workflow(runner_id: str, kinds, ctx: RunnerContext) -> tuple[dict, d
     return workflow, result_meta
 
 
+def _require_installed_nodes(runner_id: str, workflow: dict) -> None:
+    import nodes as comfy_nodes
+    from . import workflow_db
+    missing = sorted({n.get("class_type") for n in workflow.values()} - comfy_nodes.NODE_CLASS_MAPPINGS.keys())
+    if missing:
+        kind, label = _split_runner_id(runner_id)
+        meta = (workflow_db.get_workflow_for_invoke(kind, label) or {}).get("meta") or {}
+        pack = meta.get("requires") or ""
+        raise CodedError(
+            f"{label} needs nodes that are not installed: {', '.join(missing)}. "
+            f"Install {pack or 'the custom node pack that provides them'}, then restart ComfyUI.",
+            "missing_nodes",
+            {"label": label, "nodes": ", ".join(missing), "pack": pack},
+        )
+
+
 def _custom_multi_result(config: dict) -> dict:
     from .custom_io import normalize_custom_io, result_meta_for
     custom_io = (config.get("meta") or {}).get("custom_io")
@@ -92,6 +110,7 @@ class LocalComfyUIRunner(Runner):
 
     async def invoke(self, ctx: RunnerContext):
         workflow, result_meta = prepare_workflow(self.id, self.kinds, ctx)
+        _require_installed_nodes(self.id, workflow)
         result_node = result_meta.get("node")
 
         sub_prompt_id = str(uuid.uuid4())
@@ -99,6 +118,6 @@ class LocalComfyUIRunner(Runner):
                   self.id, sub_prompt_id[:8], len(workflow))
 
         execute_outputs = _execute_node_ids(workflow, result_meta)
-        executor = await _run_subprompt(workflow, sub_prompt_id,
-                                        execute_outputs=execute_outputs)
-        return await _extract_result(executor, result_meta)
+        run, caches = await _run_subprompt(workflow, sub_prompt_id,
+                                           execute_outputs=execute_outputs)
+        return await _extract_result(run, caches, result_meta)
