@@ -87,7 +87,7 @@
               : 'ctv:border-border-default',
           ]"
           :style="tileSlotColor(inp) ? { borderColor: tileSlotColor(inp)! } : undefined"
-          :title="`${formatSlot(inp.slot)} — ${sourceLabel(inp.source)}`"
+          :title="`${slotNameOf(node, inp.slot)} — ${sourceLabel(inp.source)}`"
         >
           <ValuePreview
             compact
@@ -97,7 +97,7 @@
           />
           <span class="ctv:absolute ctv:bottom-0 ctv:inset-x-0 ctv:py-0.5 ctv:px-1 ctv:text-3xs ctv:font-semibold ctv:tracking-wide
                        ctv:text-white/90 ctv:overflow-hidden ctv:whitespace-nowrap ctv:text-ellipsis ctv:pointer-events-none
-                       ctv:bg-linear-to-b ctv:from-transparent ctv:to-black/75">{{ formatSlot(inp.slot) }}</span>
+                       ctv:bg-linear-to-b ctv:from-transparent ctv:to-black/75">{{ slotNameOf(node, inp.slot) }}</span>
           <button
             :class="['ctv-tile-disconnect ctv:absolute ctv:top-0.5 ctv:right-0.5 ctv:hidden', tileDisconnectBtn]"
             :title="$t('stage.disconnect')"
@@ -106,6 +106,14 @@
         </div>
       </div>
     </section>
+
+    <div
+      v-if="showSlotWarnings"
+      class="slot-warnings ctv:flex ctv:flex-col ctv:gap-0.5 ctv:py-1 ctv:px-1.5 ctv:rounded ctv:text-2xs
+             ctv:bg-warning-background/10 ctv:border ctv:border-warning-background/40 ctv:text-warning-background"
+    >
+      <div v-for="(w, i) in state.slotWarnings" :key="i"><i class="pi pi-exclamation-triangle" /> {{ w }}</div>
+    </div>
 
     <div v-if="state.error"
          :class="[
@@ -180,7 +188,7 @@
       <div v-if="isTextOutput" class="ctv:flex ctv:items-center ctv:gap-1">
         <button :class="contextToggle" :aria-expanded="!textOutputCollapsed" @click="textOutputCollapsed = !textOutputCollapsed">
           <i :class="['pi', textOutputCollapsed ? 'pi-chevron-right' : 'pi-chevron-down', 'ctv:w-2.5 ctv:text-2xs ctv:text-muted-foreground']" />
-          <span :class="sectionLabel" class="ctv:mb-0">{{ $t('stage.section.output', { type: state.outputType }) }}</span>
+          <span :class="sectionLabel" class="ctv:mb-0">{{ $t('stage.section.output') }}</span>
           <span class="ctv:text-3xs ctv:text-muted-foreground ctv:font-mono ctv:normal-case ctv:tracking-normal ctv:truncate ctv:max-w-44">{{ textOutputSummary }}</span>
         </button>
         <div v-if="state.output" class="ctv:ml-auto ctv:flex ctv:shrink-0 ctv:items-center ctv:gap-1">
@@ -204,7 +212,7 @@
       <div v-else-if="isVideoOutput" class="ctv:flex ctv:items-center ctv:gap-1">
         <button :class="contextToggle" :aria-expanded="!videoOutputCollapsed" @click="videoOutputCollapsed = !videoOutputCollapsed">
           <i :class="['pi', videoOutputCollapsed ? 'pi-chevron-right' : 'pi-chevron-down', 'ctv:w-2.5 ctv:text-2xs ctv:text-muted-foreground']" />
-          <span :class="sectionLabel" class="ctv:mb-0">{{ $t('stage.section.output', { type: state.outputType }) }}</span>
+          <span :class="sectionLabel" class="ctv:mb-0">{{ $t('stage.section.output') }}</span>
           <span
             v-if="videoOutputCollapsed && durationLabel"
             class="ctv:text-3xs ctv:text-muted-foreground ctv:font-mono ctv:normal-case ctv:tracking-normal"
@@ -212,7 +220,7 @@
         </button>
       </div>
       <div v-else class="ctv:flex ctv:items-center ctv:gap-1.5">
-        <span :class="sectionLabel" class="ctv:mb-0">{{ $t('stage.section.output', { type: state.outputType }) }}</span>
+        <span :class="sectionLabel" class="ctv:mb-0">{{ $t('stage.section.output') }}</span>
         <span class="ctv:flex-1"></span>
         <button
           v-if="outputBatchPinnable"
@@ -289,7 +297,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 
 import ImageReferences from './ImageReferences.vue'
 import MainPromptInput from './MainPromptInput.vue'
@@ -303,21 +311,24 @@ import { slotColor } from '@/composables/stages/imageSlotMentions'
 import { nodeAcceptsMedia, positionOfLink, readMediaTable } from '@/composables/stages/mediaOrder'
 import { useActionsCollapsed, useContextCollapsed, useTextOutputCollapsed, useVideoOutputCollapsed } from '@/composables/stages/useContextCollapsed'
 import { useTextOutputActions } from '@/composables/stages/useTextOutputActions'
-import { formatSlot, progressFallbackOf, useStageCard } from '@/composables/stages/useStageCard'
+import { progressFallbackOf, slotNameOf, useStageCard } from '@/composables/stages/useStageCard'
 import { useStageLoaderDrop } from '@/composables/stages/useStageLoaderDrop'
 import { useStageServerSelect } from '@/composables/stages/useStageServerSelect'
+import { useStagePoolPin } from '@/composables/stages/useStagePoolPin'
 import {
   actionLabelKey,
   actionTooltipKey,
   presetLabelKey,
   presetTooltipKey,
 } from '@/composables/stages/actionLabels'
-import { app, type LGraphNode } from '@/lib/comfyApp'
-import { batchImageUrls, isPoolPickerKind, toImagePoolJson, useStageStore, type InputSource, type StageState, type ImagePickContext } from '@/stores/stageStore'
-import { usePinnedBatchStore } from '@/stores/pinnedBatchStore'
-import { useProjectStore } from '@/stores/projectStore'
-import { ensureStageUid } from '@/composables/stages/stageIdentity'
-import { bindWidgetCallback, getWidget, writeWidget } from '@/utils/widget'
+import type { LGraphNode } from '@/lib/comfyApp'
+import { isV2Enabled } from '@/v2/flagV2'
+import { V2_SHELLS } from '@/v2/registry'
+import { isPoolPickerKind, useStageStore, type InputSource, type StageState, type ImagePickContext } from '@/stores/stageStore'
+import {
+  actionBtnClass, clearBtn, clearConfirmBtn, contextToggle, presetBtnClass, runBtnClass as runBtnClassFor,
+  sectionLabel, textOutputBtn, tileDisconnectBtn,
+} from './stageCardClasses'
 
 const props = defineProps<{
   state: StageState
@@ -351,54 +362,19 @@ const {
   upstreamBatchUrls,
   confirmingClear,
   onClearPool,
-} = useStageCard(() => props.state, props.onAction)
+} = useStageCard(() => props.state, props.onAction, (s) => slotNameOf(props.node, s))
 
 const isPicker = computed(() => isPoolPickerKind(props.state.kind))
 
-const hasAppendToggle = computed(() => isPicker.value && !!getWidget(props.node, 'append_results'))
-const poolAppendOn = ref(true)
-const syncPoolAppend = () => {
-  const w = getWidget(props.node, 'append_results')
-  poolAppendOn.value = !w || w.value !== false
-}
-onMounted(() => {
-  syncPoolAppend()
-  bindWidgetCallback(props.node, 'append_results', syncPoolAppend)
-})
-function togglePoolAppend() {
-  writeWidget(props.node, 'append_results', !poolAppendOn.value)
-  syncPoolAppend()
-}
+const showSlotWarnings = computed(() =>
+  !!props.state.slotWarnings?.length
+  && !(isV2Enabled() && props.node && V2_SHELLS[props.node.comfyClass ?? '']))
+
+const {
+  hasAppendToggle, poolAppendOn, togglePoolAppend, outputBatchPinnable, poolPinnable, pinBatch,
+} = useStagePoolPin(() => props.node, () => props.state, isPicker, poolCount, poolContent)
 
 const acceptsContextMedia = computed(() => nodeAcceptsMedia(props.node, 'image'))
-
-const pinnedBatchStore = usePinnedBatchStore()
-const projectStoreForPin = useProjectStore()
-
-const outputBatchPinnable = computed(() =>
-  props.state.outputType === 'COMFYTV_IMAGES'
-  && batchImageUrls(toImagePoolJson(props.state.output)).length > 0)
-
-const poolPinnable = computed(() =>
-  poolCount.value > 0 && batchImageUrls(toImagePoolJson(poolContent.value)).length > 0)
-
-function pinBatch(content: string | null | undefined) {
-  const node: any = props.node
-  const json = toImagePoolJson(content)
-  const label = String(node?.title || node?.comfyClass || 'Stage').replace(/^ComfyTV\./, '')
-  const entry = pinnedBatchStore.pin(projectStoreForPin.currentProjectId || '', {
-    label: `${label} #${node?.id ?? '?'}`,
-    sourceUid: node ? ensureStageUid(node) : null,
-    batchJson: json,
-  })
-  ;(app as any)?.extensionManager?.toast?.add?.({
-    severity: entry ? 'success' : 'warn',
-    summary: entry
-      ? t('imageRefs.pinnedToast', { n: entry.urls.length })
-      : t('imageRefs.pinEmpty'),
-    life: 3000,
-  })
-}
 
 const contextCollapsed = useContextCollapsed(() => (props.node as any)?.id ?? null)
 const textOutputCollapsed = useTextOutputCollapsed(() => (props.node as any)?.id ?? null)
@@ -428,8 +404,6 @@ const {
   downloadText: downloadTextOutput,
   saveTextAsset: saveTextOutputAsset,
 } = useTextOutputActions(() => String(props.state.output ?? ''))
-const textOutputBtn = 'ctv:flex ctv:items-center ctv:justify-center ctv:size-5 ctv:p-0 ctv:rounded-sm ctv:text-xs ctv:cursor-pointer'
-  + ' ctv:bg-secondary-background ctv:border ctv:border-border-subtle ctv:text-muted-foreground ctv:hover:text-base-foreground ctv:hover:border-primary-background'
 const actionsCollapsed = useActionsCollapsed(() => (props.node as any)?.id ?? null)
 
 const {
@@ -505,44 +479,7 @@ const cardClass = computed(() => {
   return `${base} ctv:rounded ctv:outline ctv:outline-1 ctv:-outline-offset-1 ctv:outline-destructive-background/55`
 })
 
-const sectionLabel = 'ctv:text-2xs ctv:uppercase ctv:tracking-wide ctv:opacity-60 ctv:mb-[3px]'
-const contextToggle = 'ctv:flex ctv:items-center ctv:gap-1.5 ctv:w-full ctv:py-0 ctv:px-0 ctv:bg-transparent ctv:border-0 ctv:cursor-pointer ctv:text-left ctv:[font-family:inherit]'
-
-const COMFY_BTN_BASE = 'ctv:relative ctv:inline-flex ctv:items-center ctv:justify-center ctv:gap-2 ctv:cursor-pointer'
-  + ' ctv:touch-manipulation ctv:whitespace-nowrap ctv:appearance-none ctv:border-none ctv:transition-colors'
-  + ' ctv:disabled:pointer-events-none ctv:disabled:opacity-50'
-
-const COMFY_SIZE_LG = ' ctv:h-10 ctv:rounded-lg ctv:px-4 ctv:py-2 ctv:text-sm ctv:font-medium'
-const COMFY_SIZE_SM = ' ctv:h-6 ctv:rounded-sm ctv:px-2 ctv:py-1 ctv:text-xs ctv:font-medium'
-
-const tileDisconnectBtn = COMFY_BTN_BASE
-  + ' ctv:size-5 ctv:p-0 ctv:rounded-full'
-  + ' ctv:bg-transparent ctv:text-destructive-background ctv:hover:bg-destructive-background/10'
-
-const clearBtn = COMFY_BTN_BASE
-  + ' ctv:h-5 ctv:px-1.5 ctv:rounded-sm ctv:text-3xs ctv:font-semibold ctv:tracking-wide'
-  + ' ctv:bg-transparent ctv:text-muted-foreground ctv:hover:bg-destructive-background/10 ctv:hover:text-destructive-background'
-
-const clearConfirmBtn = COMFY_BTN_BASE
-  + ' ctv:h-5 ctv:px-1.5 ctv:rounded-sm ctv:text-3xs ctv:font-semibold ctv:tracking-wide'
-  + ' ctv:bg-destructive-background ctv:text-base-foreground ctv:hover:bg-destructive-background-hover'
-
-const runBtnClass = computed(() => {
-  const v = props.state.running
-    ? ' ctv:bg-destructive-background ctv:text-base-foreground ctv:hover:bg-destructive-background-hover'
-    : ' ctv:bg-primary-background ctv:text-base-foreground ctv:hover:bg-primary-background-hover'
-  return COMFY_BTN_BASE + COMFY_SIZE_LG + v
-})
-
-function actionBtnClass(open: boolean) {
-  const v = open
-    ? ' ctv:bg-primary-background ctv:text-base-foreground ctv:hover:bg-primary-background-hover'
-    : ' ctv:bg-secondary-background ctv:text-secondary-foreground ctv:hover:bg-secondary-background-hover'
-  return COMFY_BTN_BASE + COMFY_SIZE_SM + v
-}
-
-const presetBtnClass = COMFY_BTN_BASE + COMFY_SIZE_SM
-  + ' ctv:bg-secondary-background ctv:text-secondary-foreground ctv:hover:bg-secondary-background-hover'
+const runBtnClass = computed(() => runBtnClassFor(props.state.running))
 </script>
 
 <style scoped>

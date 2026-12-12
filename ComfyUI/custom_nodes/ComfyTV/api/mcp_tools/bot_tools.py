@@ -11,6 +11,26 @@ def _bot_turn_state():
     from ..bot import ACTIVE_TURNS
     return chat_id, ACTIVE_TURNS.get(chat_id)
 
+def _settle_ask(chat_id: str, state, block: dict, ask_id: str, outcome: dict) -> None:
+    from .. import agent_events
+    from ..bot_turns import _broadcast
+
+    block["status"] = outcome["status"]
+    if outcome.get("selected") is not None:
+        block["selected"] = outcome["selected"]
+    if outcome.get("other_text"):
+        block["other_text"] = outcome["other_text"]
+    storage.update_bot_message(state.message_id,
+                              content=json.dumps(state.blocks))
+    _broadcast("turn_ask_resolved", {
+        "chat_id": chat_id, "message_id": state.message_id,
+        "ask_id": ask_id, "status": outcome["status"],
+        "selected": outcome.get("selected"),
+        "other_text": outcome.get("other_text"),
+    })
+    agent_events.ask_resolved(chat_id, state.message_id, ask_id,
+                              outcome["status"], outcome.get("selected"))
+
 async def _await_ask(chat_id: str, state, spec: dict, *,
                      timeout: float | None = None,
                      keep_pending_on_timeout: bool = False) -> dict:
@@ -35,25 +55,12 @@ async def _await_ask(chat_id: str, state, spec: dict, *,
     except asyncio.TimeoutError:
         if keep_pending_on_timeout:
             bot_asks.abandon_ask(ask.id)
+            ask.future.add_done_callback(
+                lambda f: _settle_ask(chat_id, state, block, ask.id, f.result()))
             return {"status": "pending", "ask_id": ask.id}
         bot_asks.resolve_ask(ask.id, "expired")
         outcome = {"status": "expired"}
-
-    block["status"] = outcome["status"]
-    if outcome.get("selected") is not None:
-        block["selected"] = outcome["selected"]
-    if outcome.get("other_text"):
-        block["other_text"] = outcome["other_text"]
-    storage.update_bot_message(state.message_id,
-                              content=json.dumps(state.blocks))
-    _broadcast("turn_ask_resolved", {
-        "chat_id": chat_id, "message_id": state.message_id,
-        "ask_id": ask.id, "status": outcome["status"],
-        "selected": outcome.get("selected"),
-        "other_text": outcome.get("other_text"),
-    })
-    agent_events.ask_resolved(chat_id, state.message_id, ask.id,
-                              outcome["status"], outcome.get("selected"))
+    _settle_ask(chat_id, state, block, ask.id, outcome)
     return outcome
 
 _PREFS_MAX = 20
@@ -95,7 +102,7 @@ async def _ask_user(args: dict) -> dict:
             "selected": outcome.get("selected") or [],
             "other_text": outcome.get("other_text") or ""}
 
-async def _maybe_ask_run_approval(action: str) -> dict | None:
+async def _maybe_ask_run_approval(action: str, name: str = "") -> dict | None:
     chat_id, state = _bot_turn_state()
     if not chat_id or state is None:
         return None
@@ -122,6 +129,7 @@ async def _maybe_ask_run_approval(action: str) -> dict | None:
             "max_selections": 1,
             "allow_other": False,
             "kind": bot_asks.RUN_APPROVAL_KIND,
+            "workflow_name": name,
         }, timeout=bot_asks.RUN_APPROVAL_WAIT_S, keep_pending_on_timeout=True)
     selected = outcome.get("selected") or []
     if outcome["status"] == "answered" and "always" in selected:

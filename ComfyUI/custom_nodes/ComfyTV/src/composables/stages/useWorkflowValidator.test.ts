@@ -116,6 +116,16 @@ describe('validateNode', () => {
     expect(w.image?.status).toBe('required_but_missing')
   })
 
+  it('does not ask a material card for an image, since it only estimates from a wired one', async () => {
+    const { validateNode } = await loadModuleWithInfo(info)
+    const node = makeNode({
+      comfyClass: 'ComfyTV.MaterialStage',
+      widgets: [{ name: 'workflow', value: 'SD1.5 I2I' }],
+      inputs: [{ name: 'image', type: 'COMFYTV_IMAGE', link: null }],
+    })
+    expect(await validateNode(node, 'material')).toEqual({})
+  })
+
   it('does not flag when image is wired and required', async () => {
     const { validateNode } = await loadModuleWithInfo(info)
     const node = makeNode({
@@ -254,6 +264,28 @@ describe('invalidateWorkflowInfo', () => {
     invalidateWorkflowInfo()
     await loadWorkflowInfo()
     expect(fetchApi).toHaveBeenCalledTimes(2)
+  })
+})
+
+
+describe('missingNodesMessage', () => {
+  it('names the missing nodes and the pack to install, in the user language', async () => {
+    const usage = info.image['Z-Image Turbo']
+    const { missingNodesMessage } = await loadModuleWithInfo({
+      erase: {
+        LaMa: { ...usage, missing_nodes: ['INPAINT_InpaintWithModel'], node_pack: 'comfyui-inpaint-nodes' },
+        Plain: { ...usage, missing_nodes: ['FooNode'], node_pack: null },
+        Ready: { ...usage, missing_nodes: [] },
+      },
+    })
+    const { i18n } = await import('@/i18n')
+    i18n.global.locale.value = 'zh'
+    expect(await missingNodesMessage('erase', 'LaMa')).toBe(
+      '「LaMa」需要的节点没有安装：INPAINT_InpaintWithModel。请安装 comfyui-inpaint-nodes，然后重启 ComfyUI。')
+    expect(await missingNodesMessage('erase', 'Plain')).toContain('提供这些节点的自定义节点包')
+    expect(await missingNodesMessage('erase', 'Ready')).toBeNull()
+    expect(await missingNodesMessage('image', 'LaMa')).toBeNull()
+    i18n.global.locale.value = 'en'
   })
 })
 

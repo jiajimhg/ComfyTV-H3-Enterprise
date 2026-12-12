@@ -43,7 +43,7 @@ import ComfyTVMountHost from '@/components/ComfyTVMountHost.vue'
 import { mounts } from '@/composables/stages/widgetMounts'
 import { i18n } from '@/i18n'
 import { app } from '@/lib/comfyApp'
-import type { StageKind, StageVariant } from '@/stores/stageStore'
+import { useStageStore, type StageKind, type StageVariant } from '@/stores/stageStore'
 import CustomParamsV2 from '@/v2/CustomParamsV2.vue'
 import { V2_SHELLS } from '@/v2/registry'
 import { hasOutputToolbar } from '@/v2/outputToolbar'
@@ -342,10 +342,17 @@ describe('V2 shell smoke', () => {
     const anyApp = app as any
     anyApp.api.apiURL = (p: string) => p
     anyApp.extensionManager = { toast: { add: () => {} } }
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(private cb: () => void) {}
+      observe(el: Element) { el.addEventListener('resize', () => this.cb()) }
+      unobserve() {}
+      disconnect() {}
+    })
     anyApp.graph.getNodeById = () => undefined
   })
 
   afterEach(() => {
+    vi.unstubAllGlobals()
     mounts.splice(0, mounts.length)
     document.body.innerHTML = ''
   })
@@ -411,6 +418,8 @@ describe('V2 shell smoke', () => {
 
   it('neither litegraph auto-size path can resize a V2 card', () => {
     const node = makeNode('ComfyTV.VideoStage')
+    // a long title or many slot labels make the core width wider than the card
+    node.computeSize = () => [900, 999]
     expect(node.computeSize()[1]).toBe(999)
     V2_SHELLS['ComfyTV.VideoStage'](node as any, 'video', 'generator')
     const [w, h] = node.size
@@ -423,6 +432,29 @@ describe('V2 shell smoke', () => {
     const grown = node.computeSize()
     node.setSize([Math.max(w, grown[0]), Math.max(h, grown[1])])
     expect(node.size).toEqual([w, h])
+
+    // a fixed minimum width, so the card can still be dragged narrower
+    expect(node.computeSize()[0]).toBe(210)
+    node.onRemoved?.()
+  })
+
+  it('the classic canvas lets a resize drag shrink a V2 card to a small floor', () => {
+    const node = makeNode('ComfyTV.ImageStage')
+    V2_SHELLS['ComfyTV.ImageStage'](node as any, 'image', 'generator')
+    const shell = node.widgets.find((w: any) => w.name === 'v2_shell')
+    const anyApp = app as any
+    const prevCanvas = anyApp.canvas
+    vi.stubGlobal('LiteGraph', { vueNodesMode: true })
+    anyApp.canvas = { resizing_node: node }
+    expect(node.computeSize()[1]).toBe(node.size[1])
+    expect(shell.options.getMinHeight()).toBe(470)
+
+    vi.stubGlobal('LiteGraph', { vueNodesMode: false })
+    expect(node.computeSize()[1]).toBe(200)
+    expect(shell.options.getMinHeight()).toBe(200)
+    anyApp.canvas = { resizing_node: null }
+    expect(node.computeSize()[1]).toBe(node.size[1])
+    anyApp.canvas = prevCanvas
     node.onRemoved?.()
   })
 
@@ -497,6 +529,93 @@ describe('V2 shell smoke', () => {
     card.dispatchEvent(new Event('resize'))
     expect(node.size[1]).toBe(h0 + 300)
     node.onRemoved?.()
+  })
+
+  it('a result restores a squeezed preview to the card minimum once, then keeps a smaller drag', () => {
+    for (const squeezed of [28, 0]) {
+      const node = makeNode('ComfyTV.VideoStage')
+      const api = V2_SHELLS['ComfyTV.VideoStage'](node as any, 'video', 'generator')!
+      const card = node.widgets.find((w: any) => w.name === 'v2_shell').element as HTMLElement
+      const preview = card.querySelector('.v2-preview') as HTMLElement
+      const chrome = 220
+      let previewH = squeezed
+      Object.defineProperty(preview, 'offsetHeight', { get: () => previewH })
+      Object.defineProperty(card, 'offsetHeight', { get: () => previewH + chrome })
+      const store = useStageStore()
+      const h0 = node.size[1]
+
+      store.applyExecutedPayload(api.state, { output: ['/view?filename=a.mp4'] })
+      expect(node.size[1], `preview ${squeezed}`).toBe(h0 + 170 - squeezed)
+
+      previewH = 20
+      node.size[1] = h0 + 20 - squeezed
+      card.dispatchEvent(new Event('resize'))
+      store.applyExecutedPayload(api.state, { output: ['/view?filename=b.mp4'] })
+      expect(node.size[1], `preview ${squeezed}`).toBe(h0 + 20 - squeezed)
+      node.onRemoved?.()
+    }
+  })
+
+  it('a result grows the preview to the media aspect at the card width, unless dragged', () => {
+    for (const drag of [false, true]) {
+      const node = makeNode('ComfyTV.VideoStage')
+      const api = V2_SHELLS['ComfyTV.VideoStage'](node as any, 'video', 'generator')!
+      const card = node.widgets.find((w: any) => w.name === 'v2_shell').element as HTMLElement
+      const preview = card.querySelector('.v2-preview') as HTMLElement
+      const chrome = 220
+      let previewH = 160
+      Object.defineProperty(preview, 'offsetHeight', { get: () => previewH })
+      Object.defineProperty(preview, 'clientWidth', { get: () => 380 })
+      Object.defineProperty(card, 'offsetHeight', { get: () => previewH + chrome })
+      card.dispatchEvent(new Event('resize'))
+      card.dispatchEvent(new PointerEvent('pointerdown'))
+      const h0 = node.size[1]
+      if (drag) {
+        previewH = 120
+        node.size[1] = h0 - 40
+        card.dispatchEvent(new Event('resize'))
+      }
+      const before = node.size[1]
+
+      useStageStore().applyExecutedPayload(api.state, { output: ['/view?filename=a.mp4'] })
+      const media = document.createElement('img')
+      Object.defineProperty(media, 'naturalWidth', { get: () => 1024 })
+      Object.defineProperty(media, 'naturalHeight', { get: () => 1024 })
+      preview.appendChild(media)
+      media.dispatchEvent(new Event('load'))
+      expect(node.size[1], `drag ${drag}`).toBe(drag ? before : h0 + 380 - 160)
+      node.onRemoved?.()
+    }
+  })
+
+  it('a drag below the card minimum survives chrome changes and results', () => {
+    for (const live of [true, false]) {
+      const node = makeNode('ComfyTV.VideoStage')
+      const api = V2_SHELLS['ComfyTV.VideoStage'](node as any, 'video', 'generator')!
+      const card = node.widgets.find((w: any) => w.name === 'v2_shell').element as HTMLElement
+      const preview = card.querySelector('.v2-preview') as HTMLElement
+      let chrome = 220
+      let previewH = 300
+      Object.defineProperty(preview, 'offsetHeight', { get: () => previewH })
+      Object.defineProperty(card, 'offsetHeight', { get: () => previewH + chrome })
+      card.dispatchEvent(new Event('resize'))
+      if (live) card.dispatchEvent(new PointerEvent('pointerdown'))
+      const h0 = node.size[1]
+
+      previewH = 0
+      node.size[1] = h0 - 300
+      card.dispatchEvent(new Event('resize'))
+      expect(node.size[1], `live ${live}`).toBe(h0 - 300)
+
+      card.dispatchEvent(new PointerEvent('pointerdown'))
+      chrome += 30
+      card.dispatchEvent(new Event('resize'))
+      expect(node.size[1], `live ${live}`).toBe(h0 - 270)
+
+      useStageStore().applyExecutedPayload(api.state, { output: ['/view?filename=a.mp4'] })
+      expect(node.size[1], `live ${live}`).toBe(h0 - 270)
+      node.onRemoved?.()
+    }
   })
 
   it('a chrome change the shell never hears about still lands', () => {

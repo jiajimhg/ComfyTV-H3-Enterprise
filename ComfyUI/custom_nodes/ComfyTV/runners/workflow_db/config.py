@@ -6,6 +6,7 @@ from typing import Any, Optional
 from sqlalchemy import select
 
 from ... import db
+from .._workflow_mutate import _auto_detect_result
 from .._workflow_resolve import OUTPUT_BINDING_PREFIX
 from .bindings import drop_stale_api
 
@@ -30,7 +31,7 @@ def _bindings_to_inputs_dict(rows: list[db.WorkflowInputBinding]) -> dict:
     return out
 
 
-def build_preset(kind: str, label: str) -> Optional[dict]:
+def build_preset(kind: str, label: str) -> Optional[tuple[dict, str]]:
     db.init()
     with db.get_session() as s:
         row = s.execute(
@@ -79,7 +80,7 @@ def build_preset(kind: str, label: str) -> Optional[dict]:
                 pass
         if bindings:
             out["inputs"] = _bindings_to_inputs_dict(list(bindings))
-        return out
+        return out, row.file_path
 
 
 def get_workflow_for_invoke(kind: str, label: str) -> Optional[dict]:
@@ -356,6 +357,11 @@ def _extract_gui_view(file_path: str) -> dict:
     if not isinstance(doc, dict) or not isinstance(doc.get("nodes"), list):
         return {}
 
+    subgraph_names = {
+        str(sg.get("id")): sg.get("name")
+        for sg in (doc.get("definitions") or {}).get("subgraphs") or []
+        if isinstance(sg, dict)
+    }
     gui_nodes  = []
     gui_notes  = []
     for n in doc["nodes"]:
@@ -372,11 +378,16 @@ def _extract_gui_view(file_path: str) -> dict:
                 "text": text,
             })
             continue
-        is_output, out_type = _node_output_meta(ntype)
+        title = n.get("title")
+        if ntype in subgraph_names:
+            is_output, out_type = False, None
+            title = title or subgraph_names[ntype]
+        else:
+            is_output, out_type = _node_output_meta(ntype)
         gui_nodes.append({
             "id":        str(nid) if nid is not None else "",
             "type":      ntype,
-            "title":     n.get("title"),
+            "title":     title,
             "pos":       n.get("pos"),
             "color":     n.get("color"),
             "bgcolor":   n.get("bgcolor"),
@@ -427,6 +438,12 @@ def get_workflow_config(kind: str, label: str) -> Optional[dict]:
         gui_view = _extract_gui_view(row.file_path)
 
         exposed = _exposed_widgets(row.id, row.file_path, list(bindings), api_obj)
+        auto_result = None
+        if api_obj:
+            try:
+                auto_result = _auto_detect_result(api_obj, row.kind)
+            except RuntimeError:
+                pass
         return {
             "id":          row.id,
             "kind":        row.kind,
@@ -445,6 +462,7 @@ def get_workflow_config(kind: str, label: str) -> Optional[dict]:
             "description": row.description,
             "result_type": row.result_type,
             "result_node": row.result_node,
+            "auto_result": auto_result,
             "sizing":      json.loads(row.sizing_json) if row.sizing_json else {},
             "prune_when_missing":
                 json.loads(row.prune_when_missing_json)

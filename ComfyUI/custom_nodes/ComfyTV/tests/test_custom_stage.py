@@ -110,7 +110,7 @@ class TestSplit:
         assert by == {"text": "hello"} and pk == "text" and primary == "hello"
 
 
-class _FakeExecutor:
+class _FakeRun:
     def __init__(self, history_outputs):
         self.history_result = {"outputs": history_outputs}
 
@@ -118,12 +118,12 @@ class _FakeExecutor:
 @pytest.mark.asyncio
 async def test_extract_multi():
     from ComfyTV.runners import local_comfy as lc
-    ex = _FakeExecutor({
+    ex = _FakeRun({
         "92": {"images": [{"filename": "v.mp4", "subfolder": "", "type": "output"}]},
         "115": {"images": [{"filename": "i.png", "subfolder": "s", "type": "output"}]},
     })
     meta = cio.result_meta_for(cio.normalize_custom_io(RAW))
-    out = json.loads(await lc._extract_result(ex, meta))
+    out = json.loads(await lc._extract_result(ex, None, meta))
     assert "filename=v.mp4" in out["multi"]["video"]
     assert "filename=i.png" in out["multi"]["image"]
 
@@ -131,7 +131,7 @@ async def test_extract_multi():
 @pytest.mark.asyncio
 async def test_extract_multi_batch_only_reads_its_node():
     from ComfyTV.runners import local_comfy as lc
-    ex = _FakeExecutor({
+    ex = _FakeRun({
         "3": {"images": [{"filename": "a.png", "subfolder": "", "type": "output"}]},
         "4": {"images": [{"filename": "b.png", "subfolder": "", "type": "output"}]},
         "6": {"images": [{"filename": "c.mp4", "subfolder": "", "type": "output"}]},
@@ -139,7 +139,7 @@ async def test_extract_multi_batch_only_reads_its_node():
     meta = cio.result_meta_for(cio.normalize_custom_io({"outputs": [
         {"node": "3", "kind": "images"}, {"node": "4", "kind": "image"}, {"node": "6", "kind": "video"},
     ]}))
-    out = json.loads(await lc._extract_result(ex, meta))["multi"]
+    out = json.loads(await lc._extract_result(ex, None, meta))["multi"]
     batch = json.loads(out["images"])["images"]
     assert [b["image_url"] for b in batch] == [lc._view_url("a.png", "", "output")]
     assert "b.png" in out["image"] and "c.mp4" in out["video"]
@@ -237,6 +237,8 @@ def test_duplicate_workflow_copies_config(reset_db, tmp_path, monkeypatch):
     assert {(b["node_id"], b["input_name"]) for b in cfg["bindings"]} == \
         {(b["node_id"], b["input_name"]) for b in wdb.get_workflow_config("custom", "wf")["bindings"]}
     assert Path(cfg["file_path"]).exists() and Path(cfg["file_path"]).name != "wf.json"
+    assert wdb.get_workflow_state("custom", "wf 竖版")["has_api"] is True
+    assert wdb.get_workflow_config("custom", "wf 竖版")["has_api"] is True
 
     wdb.set_custom_io(cfg["id"], {"inputs": [], "outputs": RAW["outputs"][:1]})
     assert len(wdb.get_workflow_config("custom", "wf")["meta"]["custom_io"]["inputs"]) == 5

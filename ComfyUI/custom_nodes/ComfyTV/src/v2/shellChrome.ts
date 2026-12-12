@@ -13,6 +13,16 @@ import { bindLodPoster, registerCull } from '@/v2/lodV2'
 import { cancelMeasure, scheduleMeasure } from '@/v2/measureBatch'
 import { bindCardHeight, el, stopNativeAutoGrow } from '@/v2/shellCommon'
 
+export function syncSelectionToolbar(): void {
+  queueMicrotask(() => {
+    document.body.toggleAttribute(
+      'data-v2-toolbar',
+      (app as any).canvas?.selectedItems?.size === 1 &&
+        !!document.querySelector('.lg-node[data-v2-selected] .v2-toolbar:has(.v2-toolbar__btn)'),
+    )
+  })
+}
+
 export function bindShellChrome(node: ComfyNode, opts: {
   scope: EffectScope
   card: HTMLElement
@@ -30,7 +40,7 @@ export function bindShellChrome(node: ComfyNode, opts: {
   stopNativeAutoGrow(node)
   if (opts.manageHeight) {
     anyNode.__comfytvSyncHeight = bindCardHeight(node, {
-      scope, card, flexible: socketAnchor, min: opts.manageHeight.min,
+      scope, card, flexible: socketAnchor, min: opts.manageHeight.min, state: opts.state,
     })
   }
 
@@ -144,12 +154,7 @@ export function bindShellChrome(node: ComfyNode, opts: {
     const root = card.closest('[data-node-id]') as HTMLElement | null
     if (!root) return
     root.toggleAttribute('data-v2-selected', !!anyNode.selected)
-    queueMicrotask(() => {
-      document.body.toggleAttribute(
-        'data-v2-toolbar',
-        !!document.querySelector('.lg-node[data-v2-selected]'),
-      )
-    })
+    syncSelectionToolbar()
   }
   const prevSel = anyNode.onSelected
   anyNode.onSelected = function (...args: unknown[]) {

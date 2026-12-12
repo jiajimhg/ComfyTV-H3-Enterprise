@@ -194,7 +194,30 @@ def composer(s):
         EAGLE_MENU_ITEM
         + "              <DropdownMenuSeparator\n"
         '                v-if="canAttach && (canOpenAssets || canOpenEagle)"\n')
-    return s
+    s = replace_once(s, "import RunModePopover from './composer/RunModePopover.vue'\n",
+                     "import RunModePopover from './composer/RunModePopover.vue'\n"
+                     "import SkillSlashMenu from '../../../shell/SkillSlashMenu.vue'\n")
+    s = replace_once(
+        s,
+        "function onComposerKeydown(event: KeyboardEvent): void {\n"
+        "  if (handleMentionKeydown(event)) return\n",
+        "const skillMenuRef = useTemplateRef<InstanceType<typeof SkillSlashMenu>>('skillMenuRef')\n\n"
+        "function pickSkill(name: string): void {\n"
+        "  composer.setText(`/${name} `)\n"
+        "  editorRef.value?.focus()\n"
+        "}\n\n"
+        "function onComposerKeydown(event: KeyboardEvent): void {\n"
+        "  if (skillMenuRef.value?.onKeydown(event)) return\n"
+        "  if (handleMentionKeydown(event)) return\n")
+    return replace_once(
+        s,
+        '    <div\n      v-if="mentionVisible"\n',
+        '    <SkillSlashMenu\n'
+        '      ref="skillMenuRef"\n'
+        '      :draft="composer.draft.value"\n'
+        '      @pick="pickSkill"\n'
+        '    />\n'
+        '    <div\n      v-if="mentionVisible"\n')
 
 
 def transcript(s):
@@ -293,6 +316,59 @@ def message_feedback(s):
         "")
 
 
+def session_answer_ask(s):
+    s = replace_once(
+        s,
+        "    if (\n"
+        "      currentThreadId === null ||\n"
+        "      messageId === null ||\n"
+        "      answeringAskIds.value.has(askId)\n"
+        "    )\n"
+        "      return\n",
+        "    if (currentThreadId === null || answeringAskIds.value.has(askId)) return\n")
+    return replace_once(
+        s,
+        "      if (error instanceof AgentApiError && error.status === 409) {\n",
+        "      if (error instanceof AgentApiError && error.status === 409) {\n"
+        "        if (messageId === null) {\n"
+        "          conversationStore.dropAsk(askId)\n"
+        "          return\n"
+        "        }\n")
+
+
+def conversation_drop_ask(s):
+    s = replace_once(
+        s,
+        "    function ingest(event: AgentChatEvent): void {\n",
+        "    function dropAsk(askId: string): void {\n"
+        "      for (const message of messages.value) {\n"
+        "        if (\n"
+        "          message.parts.some(\n"
+        "            (part) => part.type === 'runApproval' && part.askId === askId\n"
+        "          )\n"
+        "        )\n"
+        "          message.parts = message.parts.filter(\n"
+        "            (part) => part.type !== 'runApproval' || part.askId !== askId\n"
+        "          )\n"
+        "      }\n"
+        "    }\n\n"
+        "    function ingest(event: AgentChatEvent): void {\n"
+        "      if (event.type === 'agent_ask_resolved') dropAsk(event.data.ask_id)\n")
+    return replace_once(s, "      abortActiveTurn,\n", "      abortActiveTurn,\n      dropAsk,\n")
+
+
+def tool_names(s):
+    s = replace_once(s, "import { upperFirst } from 'es-toolkit'\n",
+                     "import { comfyToolLabel } from '@/comfytv/toolNames'\n")
+    return replace_once(s, "  return upperFirst(name.replaceAll('_', ' '))\n",
+                        "  return comfyToolLabel(name)\n")
+
+
+def attach_docx(s):
+    s = replace_once(s, "new Set(['glb', 'md', 'txt'])", "new Set(['glb', 'md', 'txt', 'docx'])")
+    return replace_once(s, ".glb,.md,.txt,.json", ".glb,.md,.txt,.docx,.json")
+
+
 rw("AgentPanelRoot.vue", panel_root)
 rw("components/agent/AgentPanel.vue", agent_panel)
 rw("components/agent/Composer.vue", composer)
@@ -311,6 +387,10 @@ rw("components/agent/PanelHeader.vue", panel_header)
 rw("components/agent/composer/RunModePopover.vue", run_mode_popover)
 rw("components/agent/composer/WorkflowSelectorChip.vue", workflow_chip)
 rw("composables/agent/useAgentWorkflowSelection.ts", workflow_selection)
+rw("composables/agent/useAgentSession.ts", session_answer_ask)
+rw("stores/agent/agentConversationStore.ts", conversation_drop_ask)
+rw("services/agent/agentToolGlyph.ts", tool_names)
+rw("utils/attachableFiles.ts", attach_docx)
 
 for r, _, fs in os.walk(OVERRIDES):
     for f in fs:

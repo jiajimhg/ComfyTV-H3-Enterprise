@@ -67,9 +67,39 @@ export interface InstallGlobalRunBridgeDeps {
   t: (key: string, params?: Record<string, unknown>) => string
 }
 
+function stageCardRun(app: any, output: Record<string, any>, id: string): (() => unknown) | null {
+  const ct = String(output[id]?.class_type ?? '')
+  if (!isComfyTVClass(ct) || isOutBridgeClass(ct)) return null
+  const node = app.graph?.getNodeById?.(Number(id)) ?? app.graph?.getNodeById?.(id)
+  const api = node?.__comfytvStageApi
+  if (typeof api?.onRunRequest !== 'function' || api.variant === 'loader') return null
+  return api.onRunRequest
+}
+
+function upstreamIds(output: Record<string, any>, ids: string[]): Set<string> {
+  const seen = new Set<string>()
+  const stack = [...ids]
+  while (stack.length) {
+    for (const val of Object.values(output[stack.pop()!]?.inputs ?? {})) {
+      if (!Array.isArray(val) || val.length !== 2) continue
+      const src = String(val[0])
+      if (seen.has(src) || !(src in output)) continue
+      seen.add(src)
+      stack.push(src)
+    }
+  }
+  return seen
+}
+
 export function installGlobalRunBridge(app: any, deps: InstallGlobalRunBridgeDeps): boolean {
   if (app.__comfytvQueuePatched || typeof app.api?.queuePrompt !== 'function') return false
   app.__comfytvQueuePatched = true
+
+  const cardRuns = new Map<string, Promise<unknown>>()
+  const runCard = (id: string, run: () => unknown) => {
+    if (cardRuns.has(id)) return
+    cardRuns.set(id, Promise.resolve(run()).finally(() => cardRuns.delete(id)).catch(() => {}))
+  }
 
   const origQueue = app.api.queuePrompt.bind(app.api)
   app.api.queuePrompt = async (number: number, data: any, options: any = {}) => {
@@ -77,7 +107,22 @@ export function installGlobalRunBridge(app: any, deps: InstallGlobalRunBridgeDep
       if (data && typeof data === 'object') delete data.__comfytvOwnRun
       return origQueue(number, data, options)
     }
-    const isGlobalRun = !options?.partialExecutionTargets?.length
+    const targets: string[] = (options?.partialExecutionTargets ?? []).map(String)
+    if (targets.length && data?.output) {
+      const cards = new Map<string, () => unknown>()
+      for (const id of targets) {
+        const run = stageCardRun(app, data.output, id)
+        if (run) cards.set(id, run)
+      }
+      const upstream = upstreamIds(data.output, targets)
+      if (cards.size && !targets.some(id => upstream.has(id))) {
+        for (const [id, run] of cards) runCard(id, run)
+        const rest = targets.filter(id => !cards.has(id))
+        if (!rest.length) return { prompt_id: '', number, node_errors: {} }
+        options = { ...options, partialExecutionTargets: rest }
+      }
+    }
+    const isGlobalRun = !targets.length
     if (isGlobalRun && data?.output) {
       const store = deps.resolveStore()
       const getSnapshot = (originId: string, slot: number) => {

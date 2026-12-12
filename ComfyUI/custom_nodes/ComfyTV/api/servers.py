@@ -15,6 +15,7 @@ from server import PromptServer
 
 from .. import storage
 from ..runners import WORKFLOW_KINDS, refresh_registry, workflow_db
+from ..runners.exec_errors import CodedError
 from ..runners.remote_comfy import CURRENT_JOB, JobCancelled, RemoteJobHandle
 from ._common import routes, spawn
 
@@ -394,7 +395,8 @@ def _inject_server(kwargs: dict, server_id: int) -> None:
 
 
 def _broadcast_job(job_id: str, node_id: str, project_id: str, status: str,
-                   *, ui: dict | None = None, error: str = "") -> None:
+                   *, ui: dict | None = None, error: str = "",
+                   coded: dict | None = None) -> None:
     try:
         PromptServer.instance.send_sync("comfytv-remote-job", {
             "job_id": job_id,
@@ -403,20 +405,26 @@ def _broadcast_job(job_id: str, node_id: str, project_id: str, status: str,
             "status": status,
             "ui": ui or {},
             "error": error,
+            **(coded or {}),
         })
     except Exception:
         _log.exception("[ComfyTV/servers] job broadcast failed")
 
 
 async def _run_job(job_id: str, handle: RemoteJobHandle, stage_cls, kwargs: dict,
-                   node_id: str, project_id: str) -> None:
+                   node_id: str, project_id: str, stage_uid: str | None) -> None:
     from comfy_api.latest._io import Hidden, HiddenHolder
 
     token = CURRENT_JOB.set(handle)
     storage.update_remote_job(job_id, status="running")
     try:
         clone = stage_cls.PREPARE_CLASS_CLONE(None)
-        clone.hidden = HiddenHolder.from_dict({Hidden.unique_id: str(node_id)})
+        clone.hidden = HiddenHolder.from_dict({
+            Hidden.unique_id: str(node_id),
+            Hidden.extra_pnginfo: {"workflow": {"nodes": [
+                {"id": str(node_id), "properties": {"comfytv_stage_uid": stage_uid}},
+            ]}},
+        })
         output = await clone.EXECUTE_NORMALIZED_ASYNC(**kwargs)
         ui = dict(getattr(output, "ui", None) or {})
         output_id = None
@@ -443,7 +451,8 @@ async def _run_job(job_id: str, handle: RemoteJobHandle, stage_cls, kwargs: dict
             remote_prompt_id=handle.remote_prompt_id,
             error_text=str(e),
         )
-        _broadcast_job(job_id, node_id, project_id, "error", error=str(e))
+        _broadcast_job(job_id, node_id, project_id, "error", error=str(e),
+                       coded=e.payload() if isinstance(e, CodedError) else None)
     finally:
         CURRENT_JOB.reset(token)
         ACTIVE_JOBS.pop(job_id, None)
@@ -469,7 +478,7 @@ async def remote_run(request: web.Request) -> web.Response:
     prompt = body.get("prompt") or {}
     target = str(body.get("target_node_id") or "")
     project_id = str(body.get("project_id") or "")
-    stage_uid = body.get("stage_uid")
+    stage_uid = str(body.get("stage_uid") or "") or None
     entry = prompt.get(target)
     if not isinstance(entry, dict):
         return web.json_response(
@@ -508,11 +517,11 @@ async def remote_run(request: web.Request) -> web.Response:
         server_label=server["label"],
         project_id=project_id,
         stage_node_id=target,
-        stage_uid=str(stage_uid) if stage_uid else None,
+        stage_uid=stage_uid,
     )
     ACTIVE_JOBS[job_id] = handle
     spawn(
-        _run_job(job_id, handle, stage_cls, kwargs, target, project_id),
+        _run_job(job_id, handle, stage_cls, kwargs, target, project_id, stage_uid),
         name=f"comfytv-remote-{job_id[:8]}",
     )
     _log.info("[ComfyTV/servers] remote job %s: %s node %s -> %s",
