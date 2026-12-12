@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-12 14:20:39",
+  "updated_at": "2026-12-12 14:40:26",
   "comfytv_version": "1.18.9",
   "needs_frontend_build": true,
-  "any_skipped": true,
+  "any_skipped": false,
   "patches": {
     "append_pool": {
       "enabled": true,
@@ -15,12 +15,12 @@
     },
     "adaptive_768p": {
       "enabled": true,
-      "applied": false,
-      "skipped": true,
-      "edits_applied": 0,
+      "applied": true,
+      "skipped": false,
+      "edits_applied": 25,
       "edits_already_present": 0,
-      "touches_frontend": false,
-      "error": "src/v2/shellChrome.ts 锚点匹配数=0（期望 1），项：shellChrome use bindAdaptiveCardHeight + skipMeta option"
+      "touches_frontend": true,
+      "error": ""
     }
   }
 }

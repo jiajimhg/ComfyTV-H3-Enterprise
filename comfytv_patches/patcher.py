@@ -1051,7 +1051,7 @@ PATCH_ADAPTIVE_768P = PatchSpec(
                 "  stopNativeAutoGrow(node)\n"
                 "  if (opts.manageHeight) {\n"
                 "    anyNode.__comfytvSyncHeight = bindCardHeight(node, {\n"
-                "      scope, card, flexible: socketAnchor, min: opts.manageHeight.min,\n"
+                "      scope, card, flexible: socketAnchor, min: opts.manageHeight.min, state: opts.state,\n"
                 "    })\n"
                 "  }"
             ),
@@ -1154,10 +1154,10 @@ PATCH_ADAPTIVE_768P = PatchSpec(
                 "  }"
             ),
         ),
-        # 7. shellCss.ts: exact fit cover & 92px floor
+        # 7. shellCssPreview.ts: exact fit cover & 92px floor (moved out of shellCss.ts in v1.18.9)
         AnchorEdit(
-            rel_path="src/v2/shellCss.ts",
-            desc="shellCss allow 92px floor and data-fit=exact cover",
+            rel_path="src/v2/shellCssPreview.ts",
+            desc="shellCssPreview allow 92px floor and data-fit=exact cover",
             marker='[data-fit="exact"]',
             old=(
                 ".v2-card[data-v2-height] .v2-preview { min-height: 0; }\n"

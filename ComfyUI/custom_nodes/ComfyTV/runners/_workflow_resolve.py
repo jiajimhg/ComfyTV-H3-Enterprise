@@ -39,7 +39,7 @@ def _aspect_ratio_value(s: str) -> float:
 
 
 _SHORT_SIDE_BY_TIER = {
-    "480P": 480, "720P": 720, "1K": 1024, "1080P": 1080,
+    "480P": 480, "720P": 720, "768P": 768, "1K": 1024, "1080P": 1080,
     "1440P": 1440, "2K": 2048, "2160P": 2160, "4K": 4096,
 }
 
@@ -150,7 +150,10 @@ class _Resolver:
 
     def _wh_cached(self) -> tuple[int, int]:
         if self._wh is None:
-            self._wh = _resolve_wh(self.sizing, self.ctx.options)
+            from ._patch_adaptive_768p import resolve_wh_adaptive, upstream_first_image_ar
+            raw_ar = str(self.ctx.options.get('aspect_ratio') or '').strip()
+            up_ar = upstream_first_image_ar(self.ctx, _view_url_to_annotated) if (not raw_ar or raw_ar.lower() == 'auto') else None
+            self._wh = resolve_wh_adaptive(self.sizing, self.ctx.options, up_ar, _aspect_ratio_value, _SHORT_SIDE_BY_TIER)
         return self._wh
 
     def _length_cached(self) -> int:

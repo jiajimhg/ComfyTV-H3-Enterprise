@@ -95,6 +95,24 @@ def lines(*args: str) -> list[str]:
     return [x for x in git(*args, check=False).stdout.splitlines() if x.strip()]
 
 
+def _restore_win_console() -> None:
+    """Restore Windows console ENABLE_PROCESSED_OUTPUT after git/ssh/npm subprocesses
+    so subsequent newlines never render as '♪○'."""
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+
+        k32 = ctypes.windll.kernel32
+        for handle_id in (-11, -12):  # STD_OUTPUT_HANDLE, STD_ERROR_HANDLE
+            h = k32.GetStdHandle(handle_id)
+            mode = ctypes.c_uint32()
+            if h and k32.GetConsoleMode(h, ctypes.byref(mode)):
+                k32.SetConsoleMode(h, mode.value | 0x0001 | 0x0002 | 0x0004)
+    except Exception:
+        pass
+
+
 def net_git(*args: str) -> None:
     """Run a network git command, falling back through local proxies."""
     for proxy in PROXIES:
@@ -102,6 +120,7 @@ def net_git(*args: str) -> None:
         label = "直连" if not proxy else f"代理 {proxy.rsplit(':', 1)[-1]}"
         print(f"   → {label}：git {' '.join(args)}")
         proc = subprocess.run([GIT, "-C", str(ROOT), *cfg, *args])
+        _restore_win_console()
         if proc.returncode == 0:
             return
     raise SyncError("连接 GitHub 失败：直连与 10808 / 7890 代理均不可用，请确认代理已开启后重试。")
@@ -161,7 +180,9 @@ def build_frontend() -> None:
     if assets_dir.is_dir():
         _rmtree_force(assets_dir)
     if subprocess.run([npm, "run", "build"], cwd=tv_dir).returncode != 0:
+        _restore_win_console()
         raise SyncError("前端编译失败，已中止。请修复上方 TypeScript 报错后重试。")
+    _restore_win_console()
     print("✅ 前端 js/ 已重新编译。")
 
 
