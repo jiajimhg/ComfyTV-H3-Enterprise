@@ -51,15 +51,6 @@ ENTERPRISE_REPO_URL = "https://github.com/jiajimhg/ComfyTV-H3-Enterprise.git"
 ENTERPRISE_BRANCH = "main"
 COMFYUI_REPO_URL = "https://github.com/comfyanonymous/ComfyUI.git"
 
-# ComfyUI v0.48+ 后端自带的 comfyui-frontend-package>=1.61 将 io.Autogrow.Input 从 NodeSlots 移进了 WidgetGrid，
-# 会导致 ComfyTV v1.18.9 及更早版本左侧 `+` 插槽消失、连线错位。
-# 上游 ComfyTV v1.18.10（2026-12-14，commits 471f6b8c / a502bb99）已正式修复前端 1.61+ 兼容。
-# 启动时会自动检测实际安装的 ComfyTV 版本：
-#   - ComfyTV < 1.18.10：自动锁定前端包为 1.59.15（后端仍完整保留 ComfyUI v0.48+ 降显存与加速）；
-#   - ComfyTV >= 1.18.10：自动解除锁定并对齐 ComfyUI 官方 requirements.txt 推荐前端版本。
-COMFYTV_SAFE_FRONTEND_VERSION: str | None = "1.59.15"
-COMFYTV_FRONTEND_161_FIXED_MIN_VERSION: tuple[int, int, int] = (1, 18, 10)
-
 # 跨 cell 重载共享的进程级状态（确保重跑步骤 3 或执行步骤 4 时能准确停止旧守护线程并复用同步锁）
 _STATE: dict[str, Any] = sys.__dict__.setdefault(
     "_comfytv_colab_state",
@@ -1798,22 +1789,6 @@ def _stop_comfy_processes(wait_sec: float = 5.0) -> None:
     time.sleep(0.3)
 
 
-def _detect_comfytv_version(run_comfy_dir: str) -> tuple[int, int, int] | None:
-    if not run_comfy_dir:
-        return None
-    tv_dir = os.path.join(run_comfy_dir, "custom_nodes", "ComfyTV")
-    for fn, pattern in (
-        ("pyproject.toml", r'(?m)^\s*version\s*=\s*"(\d+)\.(\d+)\.(\d+)"'),
-        ("package.json", r'"version"\s*:\s*"(\d+)\.(\d+)\.(\d+)"'),
-    ):
-        txt = _read_text_stripped(os.path.join(tv_dir, fn))
-        if txt:
-            m = re.search(pattern, txt)
-            if m:
-                return (int(m.group(1)), int(m.group(2)), int(m.group(3)))
-    return None
-
-
 def _align_frontend_to_comfyui_reqs(run_comfy_dir: str) -> None:
     if not run_comfy_dir:
         return
@@ -1840,39 +1815,6 @@ def _align_frontend_to_comfyui_reqs(run_comfy_dir: str) -> None:
                 subprocess.run([sys.executable, "-m", "pip", "install", "-q", pkg], check=True)
     except Exception:
         pass
-
-
-def _ensure_comfytv_safe_frontend(
-    install_comfytv: bool,
-    run_comfy_dir: str = "",
-    comfytv_ver: tuple[int, int, int] | None = None,
-) -> None:
-    if not install_comfytv or not COMFYTV_SAFE_FRONTEND_VERSION:
-        _align_frontend_to_comfyui_reqs(run_comfy_dir)
-        return
-    ver = comfytv_ver if comfytv_ver is not None else _detect_comfytv_version(run_comfy_dir)
-    if ver is not None and ver >= COMFYTV_FRONTEND_161_FIXED_MIN_VERSION:
-        ver_str = ".".join(str(x) for x in ver)
-        print(f"✅ [ComfyTV 界面兼容] 检测到 ComfyTV v{ver_str}（已原生支持前端 1.61+），自动解除 1.59.15 锁定！")
-        _align_frontend_to_comfyui_reqs(run_comfy_dir)
-        return
-    try:
-        import importlib.metadata as im
-
-        cur_fe = im.version("comfyui-frontend-package")
-    except Exception:
-        cur_fe = ""
-    if cur_fe == COMFYTV_SAFE_FRONTEND_VERSION:
-        return
-    ver_note = f"ComfyTV v{'.'.join(str(x) for x in ver)}" if ver else "当前 ComfyTV"
-    print(
-        f"🛡️ [ComfyTV 界面兼容锁定] 检测到 {ver_note} (< 1.18.10)，正在将前端包校准为 comfyui-frontend-package=={COMFYTV_SAFE_FRONTEND_VERSION}"
-        f"（当前 {cur_fe or '未安装'}；保留 ComfyUI v0.48+ 后端降显存与加速，升级到 ComfyTV v1.18.10+ 后将自动解锁）..."
-    )
-    pkg = f"comfyui-frontend-package=={COMFYTV_SAFE_FRONTEND_VERSION}"
-    ret = subprocess.run(["uv", "pip", "install", "--system", "-q", pkg])
-    if ret.returncode != 0:
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q", pkg], check=True)
 
 
 def run_step1(
@@ -1920,7 +1862,6 @@ def run_step1(
     if os.path.exists(manager_dir):
         shutil.rmtree(manager_dir, ignore_errors=True)
 
-    comfytv_ver: tuple[int, int, int] | None = None
     if install_comfytv:
         target_run_dir = "/content/ComfyUI_local" if os.path.isdir("/content/ComfyUI_local") else "/content/_step1_enterprise_tmp"
         os.makedirs(target_run_dir, exist_ok=True)
@@ -1932,7 +1873,6 @@ def run_step1(
             update=update_comfytv,
             remote_sha=remote_sha,
         )
-        comfytv_ver = _detect_comfytv_version(target_run_dir)
         if target_run_dir == "/content/_step1_enterprise_tmp":
             shutil.rmtree(target_run_dir, ignore_errors=True)
 
@@ -1952,7 +1892,7 @@ def run_step1(
         if restore_custom_node_deps:
             for req in glob.glob(f"{comfy_dir}/custom_nodes/*/requirements.txt"):
                 subprocess.run(["uv", "pip", "install", "--system", "-q", "-r", req], check=False)
-        _ensure_comfytv_safe_frontend(install_comfytv, req_src_dir, comfytv_ver=comfytv_ver)
+        _align_frontend_to_comfyui_reqs(req_src_dir)
     else:
         print("⏭️ CPU 维护模式跳过临时 Python 依赖安装（切回 GPU 跑【步骤 3】时会自动恢复依赖）。")
 
@@ -2417,8 +2357,8 @@ def run_step3(config: dict[str, Any]) -> None:
             if ge_ret.returncode != 0:
                 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "google-genai>=3.5.0", "google-auth", "httpx", "requests"], check=True)
 
-    # 放在全部核心与第三方插件依赖安装完毕后最终校准前端版本，避免被 custom_nodes/*/requirements.txt 意外覆盖
-    _ensure_comfytv_safe_frontend(install_comfytv, run_comfy_dir)
+    # 放在全部核心与第三方插件依赖安装完毕后最终对齐 ComfyUI 官方推荐前端版本，避免被 custom_nodes/*/requirements.txt 意外覆盖
+    _align_frontend_to_comfyui_reqs(run_comfy_dir)
 
     # 5. 零落盘企业凭证加载（纯内存盘 /dev/shm，显式通过 GOOGLE_ENTERPRISE_CONFIG_PATH 注入）
     shm_sa_path = "/dev/shm/.comfytv_vertex_sa.json"
