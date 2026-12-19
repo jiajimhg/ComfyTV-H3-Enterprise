@@ -7,12 +7,12 @@ import { isPoolPickerKind, useStageStore, type StageState } from '@/stores/stage
 import { createIslandGroup } from '@/v2/islands'
 import { pickedMediaItem, type MediaSource } from '@/v2/mediaItems'
 import MediaMetaV2 from '@/v2/MediaMetaV2.vue'
-import { bindClusterHoverIntent, nudgeSlotAnchors } from '@/v2/nodeDrag'
+import { bindClusterHoverIntent } from '@/v2/nodeDrag'
 import { observeProperty } from '@/v2/observeProps'
 import { bindLodPoster, registerCull } from '@/v2/lodV2'
 import { cancelMeasure, scheduleMeasure } from '@/v2/measureBatch'
-import { el, stopNativeAutoGrow } from '@/v2/shellCommon'
-import { bindAdaptiveCardHeight, bindAdaptivePreviewAspect, isUserPointerActive, onNextPointerRelease } from '@/v2/_patch_adaptive_aspect'
+import { bindCardHeight, el, stopNativeAutoGrow } from '@/v2/shellCommon'
+import { refreshSlotAnchors, trackSlotAnchors } from '@/v2/slotAnchors'
 
 export function syncSelectionToolbar(): void {
   queueMicrotask(() => {
@@ -31,22 +31,17 @@ export function bindShellChrome(node: ComfyNode, opts: {
   socketY?: 'center' | { frac: number; cap: number }
   state?: StageState
   media?: { source: MediaSource; host?: HTMLElement }
-  skipMeta?: boolean
   lod?: boolean
   manageHeight?: { min: number }
 }) {
   const anyNode = node as any
   const { scope, card, socketAnchor } = opts
   const socketY = opts.socketY ?? 'center'
-  const resolveAnchor = () =>
-    socketAnchor.classList.contains('v2-al-host')
-      ? (socketAnchor.querySelector<HTMLElement>('.v2-al__preview') ?? socketAnchor)
-      : socketAnchor
 
   stopNativeAutoGrow(node)
   if (opts.manageHeight) {
-    anyNode.__comfytvSyncHeight = bindAdaptiveCardHeight(node, {
-      scope, card, flexible: socketAnchor, resolveFlexible: resolveAnchor, min: opts.manageHeight.min,
+    anyNode.__comfytvSyncHeight = bindCardHeight(node, {
+      scope, card, flexible: socketAnchor, min: opts.manageHeight.min, state: opts.state,
     })
   }
 
@@ -92,9 +87,8 @@ export function bindShellChrome(node: ComfyNode, opts: {
         { immediate: true },
       )
     })
-    if (!opts.skipMeta) bindMediaMeta(state, opts.media, socketAnchor, scope)
+    bindMediaMeta(state, opts.media, socketAnchor, scope)
     if (opts.lod && opts.media) bindLodPoster(card, socketAnchor, state, opts.media.source, scope)
-    if (opts.manageHeight && opts.media) bindAdaptivePreviewAspect(node, state, opts.media.source, socketAnchor, resolveAnchor, scope)
   }
 
   const titleEl = card.querySelector<HTMLElement>('.v2-handle span')
@@ -176,16 +170,15 @@ export function bindShellChrome(node: ComfyNode, opts: {
 
   let root: HTMLElement | null = null
   let unregisterCull: (() => void) | null = null
-  let nudgedY = Number.NEGATIVE_INFINITY
+  let untrackAnchors: (() => void) | null = null
 
-  let nudgeDeferred = false
   const syncSocketY = () => {
     if (!root) return
     scheduleMeasure(card, () => {
       const r = root
       if (!r || !card.isConnected) return null
       const rootBox = r.getBoundingClientRect()
-      const box = resolveAnchor().getBoundingClientRect()
+      const box = socketAnchor.getBoundingClientRect()
       if (!(rootBox.height > 0 && box.height > 0)) return null
       const scale = rootBox.height / (r.offsetHeight || rootBox.height)
       const mid = socketY === 'center'
@@ -194,20 +187,7 @@ export function bindShellChrome(node: ComfyNode, opts: {
       const y = Math.round((box.top + mid - rootBox.top) / (scale || 1))
       return () => {
         r.style.setProperty('--v2-socket-y', `${y}px`)
-        if (Math.abs(y - nudgedY) >= 2) {
-          if (isUserPointerActive()) {
-            if (!nudgeDeferred) {
-              nudgeDeferred = true
-              onNextPointerRelease(() => {
-                nudgeDeferred = false
-                if (r.isConnected) { nudgedY = y; nudgeSlotAnchors(r) }
-              })
-            }
-          } else {
-            nudgedY = y
-            nudgeSlotAnchors(r)
-          }
-        }
+        refreshSlotAnchors(r)
       }
     })
   }
@@ -221,8 +201,11 @@ export function bindShellChrome(node: ComfyNode, opts: {
       bindClusterHoverIntent(root, scope)
       unregisterCull?.()
       unregisterCull = registerCull(node, root)
+      untrackAnchors?.()
+      untrackAnchors = trackSlotAnchors(node, root)
     }
     if (!root.hasAttribute('data-v2-shell')) root.setAttribute('data-v2-shell', '')
+    refreshSlotAnchors(root)
     syncSelected()
     syncTitle()
     syncId()
@@ -238,13 +221,18 @@ export function bindShellChrome(node: ComfyNode, opts: {
   const disposers = [
     observeProperty(anyNode, 'selected', syncSelected),
     observeProperty(anyNode, 'title', syncTitle),
-    observeProperty(anyNode, 'id', syncId),
+    observeProperty(anyNode, 'id', () => {
+      syncId()
+      if (root) refreshSlotAnchors(root)
+    }),
     observeProperty(anyNode, '_comfytvSlotWarnings', () => { if (root) syncWarnings(root) }),
   ]
   scope.run(() => {
     onScopeDispose(() => {
       cancelMeasure(card)
       unregisterCull?.()
+      untrackAnchors?.()
+      root?.removeAttribute('data-v2-shell')
       for (const d of disposers) d()
     })
   })

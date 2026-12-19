@@ -273,7 +273,6 @@ function makePlainLoader(cfg: PlainLoaderCfg) {
 
     bindShellChrome(node, {
       scope, card, socketAnchor: preview, state: stageState, media: { source: 'batch' },
-      manageHeight: cfg.kind === 'audio' ? undefined : { min: 92 },
     })
     return stageApi
   }
@@ -336,13 +335,7 @@ function attachAssetLoader(node: ComfyNode, kind: StageKind, variant: StageVaria
     prevRemoved?.apply(this, args)
   }
 
-  const adaptiveVisual = mediaKind === 'image' || mediaKind === 'video'
-  bindShellChrome(node, {
-    scope, card, socketAnchor: embedAnchor, state: stageState,
-    skipMeta: true,
-    media: adaptiveVisual ? { source: 'batch' } : undefined,
-    manageHeight: adaptiveVisual ? { min: 92 } : undefined,
-  })
+  bindShellChrome(node, { scope, card, socketAnchor: embedAnchor, state: stageState })
   return stageApi
 }
 
