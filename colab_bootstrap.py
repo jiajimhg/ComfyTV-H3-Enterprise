@@ -52,10 +52,13 @@ ENTERPRISE_BRANCH = "main"
 COMFYUI_REPO_URL = "https://github.com/comfyanonymous/ComfyUI.git"
 
 # ComfyUI v0.48+ 后端自带的 comfyui-frontend-package>=1.61 将 io.Autogrow.Input 从 NodeSlots 移进了 WidgetGrid，
-# 会导致 ComfyTV v1.18.x 左侧 `+` 插槽消失、顶栏漂浮 ComfyTV 徽章、四角缩放句柄错位。
-# 仅锁定前端包为 1.59.15（后端仍完整保留 ComfyUI v0.48+ 的 MiniMax-H3 降显存、comfy-aimdo 0.6.2 与 PromptRun）。
-# 未来 ComfyTV 原作者正式适配 1.61+ 后，改为 None 即可自动解除。
+# 会导致 ComfyTV v1.18.9 及更早版本左侧 `+` 插槽消失、连线错位。
+# 上游 ComfyTV v1.18.10（2026-12-14，commits 471f6b8c / a502bb99）已正式修复前端 1.61+ 兼容。
+# 启动时会自动检测实际安装的 ComfyTV 版本：
+#   - ComfyTV < 1.18.10：自动锁定前端包为 1.59.15（后端仍完整保留 ComfyUI v0.48+ 降显存与加速）；
+#   - ComfyTV >= 1.18.10：自动解除锁定并对齐 ComfyUI 官方 requirements.txt 推荐前端版本。
 COMFYTV_SAFE_FRONTEND_VERSION: str | None = "1.59.15"
+COMFYTV_FRONTEND_161_FIXED_MIN_VERSION: tuple[int, int, int] = (1, 18, 10)
 
 # 跨 cell 重载共享的进程级状态（确保重跑步骤 3 或执行步骤 4 时能准确停止旧守护线程并复用同步锁）
 _STATE: dict[str, Any] = sys.__dict__.setdefault(
@@ -695,6 +698,15 @@ def _load_tts_setup_module(run_comfy_dir: str):
         return None
 
 
+def _filter_tts_tar_member(ti: tarfile.TarInfo) -> tarfile.TarInfo | None:
+    parts = ti.name.split("/")
+    if "__pycache__" in parts or ".git" in parts:
+        return None
+    if ti.name.endswith((".pyc", ".pyo")):
+        return None
+    return ti
+
+
 def _apply_tts_overlay_for_plugin(run_comfy_dir: str, plugin_name: str, drive_tar: str) -> bool:
     """用 setup_tts_suite.py 的 17 项官方验证补丁加固指定 TTS 插件，并按哈希决定是否更新云盘缓存包。"""
     run_cn = os.path.join(run_comfy_dir, "custom_nodes")
@@ -721,7 +733,7 @@ def _apply_tts_overlay_for_plugin(run_comfy_dir: str, plugin_name: str, drive_ta
         if os.path.exists(tmp_tar):
             os.remove(tmp_tar)
         with tarfile.open(tmp_tar, "w") as tf:
-            tf.add(plugin_dir, arcname=plugin_name)
+            tf.add(plugin_dir, arcname=plugin_name, filter=_filter_tts_tar_member)
         _atomic_copy_to_drive(tmp_tar, drive_tar)
     except Exception:
         pass
@@ -800,7 +812,7 @@ def _ensure_tts_plugin_ready(
             tmp_tar = f"/tmp/{cache_tar_name}"
             try:
                 with tarfile.open(tmp_tar, "w") as tf:
-                    tf.add(local_dir, arcname=plugin_name)
+                    tf.add(local_dir, arcname=plugin_name, filter=_filter_tts_tar_member)
                 _atomic_copy_to_drive(tmp_tar, drive_tar)
             except Exception:
                 pass
@@ -824,6 +836,21 @@ def _ensure_aria2() -> bool:
     except Exception:
         pass
     return shutil.which("aria2c") is not None
+
+
+def _is_tts_model_file_ready(path: str, min_binary_bytes: int = 1024) -> bool:
+    """校验模型/配置文件是否已完整落地（兼容 76 字节小型 JSON 配置，同时拦住断链 .aria2/.tmp 残包）。"""
+    if not os.path.isfile(path):
+        return False
+    if os.path.exists(path + ".aria2") or os.path.exists(path + ".tmp"):
+        return False
+    base = os.path.basename(path)
+    is_small_meta = base == "Modelfile" or base.lower().endswith((".json", ".yaml", ".yml", ".jinja", ".txt"))
+    min_sz = 2 if is_small_meta else min_binary_bytes
+    try:
+        return os.path.getsize(path) >= min_sz
+    except OSError:
+        return False
 
 
 def _ensure_indextts25_models_on_drive(comfy_dir: str) -> None:
@@ -856,19 +883,25 @@ def _ensure_indextts25_models_on_drive(comfy_dir: str) -> None:
         ("qwen0.6bemo4-merge/vocab.json", "https://huggingface.co/IndexTeam/IndexTTS-2.5/resolve/main/qwen0.6bemo4-merge/vocab.json"),
         ("qwen0.6bemo4-merge/model.safetensors", "https://huggingface.co/IndexTeam/IndexTTS-2.5/resolve/main/qwen0.6bemo4-merge/model.safetensors"),
     ]
-    missing = [it for it in items if not (os.path.isfile(os.path.join(m_root, it[0])) and os.path.getsize(os.path.join(m_root, it[0])) > 100)]
+    missing = [it for it in items if not _is_tts_model_file_ready(os.path.join(m_root, it[0]))]
     if not missing:
         return
     use_aria = _ensure_aria2()
     print(f"🎙️ 首次启用 IndexTTS-2.5：正在通过谷歌机房万兆带宽自动补齐 {len(missing)} 个配音模型文件至云盘（仅首次下载一次）...")
+    failed: list[str] = []
     for rel, url in missing:
         dst = os.path.join(m_root, rel)
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         if use_aria:
-            subprocess.run(["aria2c", "--console-log-level=warn", "--auto-file-renaming=false", "--allow-overwrite=true", "-c", "-x", "16", "-s", "16", "-k", "1M", "-d", os.path.dirname(dst), "-o", os.path.basename(dst), url], check=False)
+            ret = subprocess.run(["aria2c", "--console-log-level=warn", "--auto-file-renaming=false", "--allow-overwrite=true", "-c", "-x", "16", "-s", "16", "-k", "1M", "-d", os.path.dirname(dst), "-o", os.path.basename(dst), url], check=False)
         else:
-            subprocess.run(["wget", "-q", "-c", "-O", dst, url], check=False)
-    print("✅ IndexTTS-2.5 云盘模型套件已全部就绪！")
+            ret = subprocess.run(["wget", "-q", "-c", "-O", dst, url], check=False)
+        if ret.returncode != 0 or not _is_tts_model_file_ready(dst):
+            failed.append(rel)
+    if failed:
+        print(f"⚠️ IndexTTS-2.5 有 {len(failed)} 个文件未完整下载（下次启动会自动断点续传）：{', '.join(failed[:5])}")
+    else:
+        print("✅ IndexTTS-2.5 云盘模型套件已全部就绪！")
 
 
 def _ensure_qwen3_tts_models_on_drive(comfy_dir: str) -> None:
@@ -889,36 +922,44 @@ def _ensure_qwen3_tts_models_on_drive(comfy_dir: str) -> None:
     for r in repos:
         for rel in common_files:
             dst = os.path.join(q_root, r, rel)
-            if not (os.path.isfile(dst) and os.path.getsize(dst) > 100):
-                tasks.append((dst, f"https://huggingface.co/Qwen/{r}/resolve/main/{rel}"))
+            if not _is_tts_model_file_ready(dst):
+                tasks.append((f"{r}/{rel}", dst, f"https://huggingface.co/Qwen/{r}/resolve/main/{rel}"))
     tok_weights = [os.path.join(q_root, r, "speech_tokenizer", "model.safetensors") for r in repos]
-    have_tok = next((p for p in tok_weights if os.path.isfile(p) and os.path.getsize(p) > 100_000_000), None)
-    if not tasks and all(os.path.isfile(p) and os.path.getsize(p) > 100_000_000 for p in tok_weights):
+    have_tok = next((p for p in tok_weights if _is_tts_model_file_ready(p, min_binary_bytes=100_000_000)), None)
+    if not tasks and all(_is_tts_model_file_ready(p, min_binary_bytes=100_000_000) for p in tok_weights):
         return
     use_aria = _ensure_aria2()
     print("✨ 首次启用 Qwen3-TTS (许愿捏音色 + 零样本克隆 + 9大音色方言)：正在通过谷歌机房高速带宽补齐云盘模型（仅首次下载一次）...")
+    failed: list[str] = []
     if have_tok is None:
         first_tok = tok_weights[0]
         os.makedirs(os.path.dirname(first_tok), exist_ok=True)
         tok_url = "https://huggingface.co/Qwen/Qwen3-TTS-Tokenizer-12Hz/resolve/main/model.safetensors"
         if use_aria:
-            subprocess.run(["aria2c", "--console-log-level=warn", "--auto-file-renaming=false", "--allow-overwrite=true", "-c", "-x", "16", "-s", "16", "-k", "1M", "-d", os.path.dirname(first_tok), "-o", "model.safetensors", tok_url], check=False)
+            ret = subprocess.run(["aria2c", "--console-log-level=warn", "--auto-file-renaming=false", "--allow-overwrite=true", "-c", "-x", "16", "-s", "16", "-k", "1M", "-d", os.path.dirname(first_tok), "-o", "model.safetensors", tok_url], check=False)
         else:
-            subprocess.run(["wget", "-q", "-c", "-O", first_tok, tok_url], check=False)
-        if os.path.isfile(first_tok) and os.path.getsize(first_tok) > 100_000_000:
+            ret = subprocess.run(["wget", "-q", "-c", "-O", first_tok, tok_url], check=False)
+        if ret.returncode == 0 and _is_tts_model_file_ready(first_tok, min_binary_bytes=100_000_000):
             have_tok = first_tok
+        else:
+            failed.append("Qwen3-TTS-Tokenizer-12Hz/model.safetensors")
     if have_tok:
         for p in tok_weights:
-            if not (os.path.isfile(p) and os.path.getsize(p) > 100_000_000):
+            if not _is_tts_model_file_ready(p, min_binary_bytes=100_000_000):
                 os.makedirs(os.path.dirname(p), exist_ok=True)
-                shutil.copy2(have_tok, p)
-    for dst, url in tasks:
+                _atomic_copy_to_drive(have_tok, p)
+    for label, dst, url in tasks:
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         if use_aria:
-            subprocess.run(["aria2c", "--console-log-level=warn", "--auto-file-renaming=false", "--allow-overwrite=true", "-c", "-x", "16", "-s", "16", "-k", "1M", "-d", os.path.dirname(dst), "-o", os.path.basename(dst), url], check=False)
+            ret = subprocess.run(["aria2c", "--console-log-level=warn", "--auto-file-renaming=false", "--allow-overwrite=true", "-c", "-x", "16", "-s", "16", "-k", "1M", "-d", os.path.dirname(dst), "-o", os.path.basename(dst), url], check=False)
         else:
-            subprocess.run(["wget", "-q", "-c", "-O", dst, url], check=False)
-    print("✅ Qwen3-TTS 1.7B 全系列云盘模型已就绪！")
+            ret = subprocess.run(["wget", "-q", "-c", "-O", dst, url], check=False)
+        if ret.returncode != 0 or not _is_tts_model_file_ready(dst):
+            failed.append(label)
+    if failed:
+        print(f"⚠️ Qwen3-TTS 有 {len(failed)} 个文件未完整下载（下次启动会自动断点续传）：{', '.join(failed[:5])}")
+    else:
+        print("✅ Qwen3-TTS 1.7B 全系列云盘模型已就绪！")
 
 
 # ---------------------------------------------------------------------------
@@ -1217,7 +1258,13 @@ def _adapt_hybrid_b30_49_for_hardware(
             del node["widgets_values_named"]
         if model_meta is not None:
             props = node.setdefault("properties", {})
-            props["models"] = [dict(model_meta)]
+            meta = dict(model_meta)
+            if not meta.get("url"):
+                prev_models = props.get("models")
+                if isinstance(prev_models, list) and prev_models and isinstance(prev_models[0], dict):
+                    if prev_models[0].get("name") == meta.get("name") and prev_models[0].get("url"):
+                        meta["url"] = prev_models[0]["url"]
+            props["models"] = [meta]
 
     def _patch_wf(wf_path: str, is_full: bool = False) -> bool:
         if not os.path.isfile(wf_path):
@@ -1372,7 +1419,7 @@ def _install_ssd_cache(fp_mod):
             rel = os.path.relpath(drive_path, "/content/drive")
             ssd_path = os.path.join(_CACHE_ROOT, rel)
             with _LOCK:
-                if os.path.isfile(ssd_path) and os.path.getsize(ssd_path) == file_size:
+                if os.path.isfile(ssd_path) and abs(os.path.getsize(ssd_path) - file_size) < 1024:
                     os.utime(ssd_path, None)
                     print(f"⚡ [SSD 极速缓存命中] {os.path.basename(drive_path)} -> 本地高速盘秒加载", flush=True)
                     return ssd_path
@@ -1735,8 +1782,79 @@ runpy.run_path(main_py, run_name="__main__")
 # ---------------------------------------------------------------------------
 # 7. Step 1 / Step 3 / Step 4 统一入口
 # ---------------------------------------------------------------------------
-def _ensure_comfytv_safe_frontend(install_comfytv: bool) -> None:
+def _stop_comfy_processes(wait_sec: float = 5.0) -> None:
+    """优雅终止残留的 ComfyUI 启动进程并等待其真正退出，避免端口冲突或写盘竞态。"""
+    subprocess.run("pkill -f 'launch_comfy_ssd.py' || true", shell=True)
+    deadline = time.time() + max(0.0, wait_sec)
+    while time.time() < deadline:
+        chk = subprocess.run(
+            "pgrep -f 'launch_comfy_ssd.py'",
+            shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        if chk.returncode != 0:
+            return
+        time.sleep(0.25)
+    subprocess.run("pkill -9 -f 'launch_comfy_ssd.py' || true", shell=True)
+    time.sleep(0.3)
+
+
+def _detect_comfytv_version(run_comfy_dir: str) -> tuple[int, int, int] | None:
+    if not run_comfy_dir:
+        return None
+    tv_dir = os.path.join(run_comfy_dir, "custom_nodes", "ComfyTV")
+    for fn, pattern in (
+        ("pyproject.toml", r'(?m)^\s*version\s*=\s*"(\d+)\.(\d+)\.(\d+)"'),
+        ("package.json", r'"version"\s*:\s*"(\d+)\.(\d+)\.(\d+)"'),
+    ):
+        txt = _read_text_stripped(os.path.join(tv_dir, fn))
+        if txt:
+            m = re.search(pattern, txt)
+            if m:
+                return (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    return None
+
+
+def _align_frontend_to_comfyui_reqs(run_comfy_dir: str) -> None:
+    if not run_comfy_dir:
+        return
+    req_path = os.path.join(run_comfy_dir, "requirements.txt")
+    if not os.path.isfile(req_path):
+        return
+    try:
+        import importlib.metadata as im
+
+        cur_fe = im.version("comfyui-frontend-package")
+    except Exception:
+        cur_fe = ""
+    try:
+        req_fe_m = re.search(
+            r"comfyui-frontend-package==([0-9.]+)",
+            open(req_path, encoding="utf-8", errors="ignore").read(),
+        )
+        if req_fe_m and cur_fe != req_fe_m.group(1):
+            want_fe = req_fe_m.group(1)
+            print(f"🔄 正在对齐 ComfyUI 官方推荐前端包: {cur_fe or '未安装'} -> {want_fe}...")
+            pkg = f"comfyui-frontend-package=={want_fe}"
+            r_align = subprocess.run(["uv", "pip", "install", "--system", "-q", pkg])
+            if r_align.returncode != 0:
+                subprocess.run([sys.executable, "-m", "pip", "install", "-q", pkg], check=True)
+    except Exception:
+        pass
+
+
+def _ensure_comfytv_safe_frontend(
+    install_comfytv: bool,
+    run_comfy_dir: str = "",
+    comfytv_ver: tuple[int, int, int] | None = None,
+) -> None:
     if not install_comfytv or not COMFYTV_SAFE_FRONTEND_VERSION:
+        _align_frontend_to_comfyui_reqs(run_comfy_dir)
+        return
+    ver = comfytv_ver if comfytv_ver is not None else _detect_comfytv_version(run_comfy_dir)
+    if ver is not None and ver >= COMFYTV_FRONTEND_161_FIXED_MIN_VERSION:
+        ver_str = ".".join(str(x) for x in ver)
+        print(f"✅ [ComfyTV 界面兼容] 检测到 ComfyTV v{ver_str}（已原生支持前端 1.61+），自动解除 1.59.15 锁定！")
+        _align_frontend_to_comfyui_reqs(run_comfy_dir)
         return
     try:
         import importlib.metadata as im
@@ -1746,9 +1864,10 @@ def _ensure_comfytv_safe_frontend(install_comfytv: bool) -> None:
         cur_fe = ""
     if cur_fe == COMFYTV_SAFE_FRONTEND_VERSION:
         return
+    ver_note = f"ComfyTV v{'.'.join(str(x) for x in ver)}" if ver else "当前 ComfyTV"
     print(
-        f"🛡️ [ComfyTV 界面兼容锁定] 正在将前端包校准为 comfyui-frontend-package=={COMFYTV_SAFE_FRONTEND_VERSION}"
-        f"（当前 {cur_fe or '未安装'}；保留 ComfyUI v0.48+ 后端降显存与加速，避免 1.61+ 左插槽消失与漂浮框）..."
+        f"🛡️ [ComfyTV 界面兼容锁定] 检测到 {ver_note} (< 1.18.10)，正在将前端包校准为 comfyui-frontend-package=={COMFYTV_SAFE_FRONTEND_VERSION}"
+        f"（当前 {cur_fe or '未安装'}；保留 ComfyUI v0.48+ 后端降显存与加速，升级到 ComfyTV v1.18.10+ 后将自动解锁）..."
     )
     pkg = f"comfyui-frontend-package=={COMFYTV_SAFE_FRONTEND_VERSION}"
     ret = subprocess.run(["uv", "pip", "install", "--system", "-q", pkg])
@@ -1801,6 +1920,7 @@ def run_step1(
     if os.path.exists(manager_dir):
         shutil.rmtree(manager_dir, ignore_errors=True)
 
+    comfytv_ver: tuple[int, int, int] | None = None
     if install_comfytv:
         target_run_dir = "/content/ComfyUI_local" if os.path.isdir("/content/ComfyUI_local") else "/content/_step1_enterprise_tmp"
         os.makedirs(target_run_dir, exist_ok=True)
@@ -1812,6 +1932,7 @@ def run_step1(
             update=update_comfytv,
             remote_sha=remote_sha,
         )
+        comfytv_ver = _detect_comfytv_version(target_run_dir)
         if target_run_dir == "/content/_step1_enterprise_tmp":
             shutil.rmtree(target_run_dir, ignore_errors=True)
 
@@ -1826,12 +1947,12 @@ def run_step1(
         ret = subprocess.run(["uv", "pip", "install", "--system", "-q", *req_args])
         if ret.returncode != 0:
             subprocess.run([sys.executable, "-m", "pip", "install", "-q", *req_args], check=True)
-        _ensure_comfytv_safe_frontend(install_comfytv)
         subprocess.run(["uv", "pip", "install", "--system", "-q", "-U", "google-genai>=3.5.0", "google-auth", "httpx", "requests"], check=False)
 
         if restore_custom_node_deps:
             for req in glob.glob(f"{comfy_dir}/custom_nodes/*/requirements.txt"):
                 subprocess.run(["uv", "pip", "install", "--system", "-q", "-r", req], check=False)
+        _ensure_comfytv_safe_frontend(install_comfytv, req_src_dir, comfytv_ver=comfytv_ver)
     else:
         print("⏭️ CPU 维护模式跳过临时 Python 依赖安装（切回 GPU 跑【步骤 3】时会自动恢复依赖）。")
 
@@ -2268,26 +2389,6 @@ def run_step3(config: dict[str, Any]) -> None:
         ret = subprocess.run(["uv", "pip", "install", "--system", "-q", *core_reqs])
         if ret.returncode != 0:
             subprocess.run([sys.executable, "-m", "pip", "install", "-q", *core_reqs], check=True)
-        _ensure_comfytv_safe_frontend(install_comfytv)
-    else:
-        if install_comfytv and COMFYTV_SAFE_FRONTEND_VERSION:
-            _ensure_comfytv_safe_frontend(True)
-        else:
-            try:
-                import importlib.metadata as im
-
-                cur_fe = im.version("comfyui-frontend-package")
-                req_fe_m = re.search(
-                    r"comfyui-frontend-package==([0-9.]+)",
-                    open(f"{run_comfy_dir}/requirements.txt", encoding="utf-8", errors="ignore").read(),
-                )
-                if req_fe_m and cur_fe != req_fe_m.group(1):
-                    print(f"🔄 正在对齐前端包版本: {cur_fe} -> {req_fe_m.group(1)}...")
-                    r_align = subprocess.run(["uv", "pip", "install", "--system", "-q", "-r", f"{run_comfy_dir}/requirements.txt"])
-                    if r_align.returncode != 0:
-                        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", f"{run_comfy_dir}/requirements.txt"], check=True)
-            except Exception:
-                pass
 
     if install_indextts and auto_dl_indextts and has_cuda:
         _ensure_indextts25_models_on_drive(comfy_dir)
@@ -2315,6 +2416,9 @@ def run_step3(config: dict[str, Any]) -> None:
             ge_ret = subprocess.run(["uv", "pip", "install", "--system", "-q", "-U", "google-genai>=3.5.0", "google-auth", "httpx", "requests"])
             if ge_ret.returncode != 0:
                 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "google-genai>=3.5.0", "google-auth", "httpx", "requests"], check=True)
+
+    # 放在全部核心与第三方插件依赖安装完毕后最终校准前端版本，避免被 custom_nodes/*/requirements.txt 意外覆盖
+    _ensure_comfytv_safe_frontend(install_comfytv, run_comfy_dir)
 
     # 5. 零落盘企业凭证加载（纯内存盘 /dev/shm，显式通过 GOOGLE_ENTERPRISE_CONFIG_PATH 注入）
     shm_sa_path = "/dev/shm/.comfytv_vertex_sa.json"
@@ -2429,7 +2533,8 @@ def run_step3(config: dict[str, Any]) -> None:
         extra_args, cli_text, has_cuda, cc_major, vram_gb, rec_cache_act, rec_cache_inact
     )
 
-    # 7. 准备隧道组件
+    # 7. 准备隧道组件（同时清理可能残留的旧 ComfyUI 启动进程防止 8188 端口冲突）
+    _stop_comfy_processes(wait_sec=5.0)
     subprocess.run("pkill -f 'cloudflared tunnel' || true", shell=True)
     subprocess.run("pkill -f 'pinggy.io' || true", shell=True)
     subprocess.run("pkill -f 'localhost.run' || true", shell=True)
@@ -2470,6 +2575,9 @@ def run_step3(config: dict[str, Any]) -> None:
         def _auto_shutdown_timer(minutes: int, token: float):
             time.sleep(minutes * 60)
             if _STATE.get("active_shutdown_token") == token:
+                _STATE["active_run_token"] = None
+                _STATE["active_shutdown_token"] = None
+                _stop_comfy_processes(wait_sec=5.0)
                 _purge_ephemeral_creds()
                 if smart_ssd_cache:
                     sync_user_state_to_drive(f"{run_comfy_dir}/user", f"{comfy_dir}/user", force=True)
@@ -2790,6 +2898,7 @@ def run_step3(config: dict[str, Any]) -> None:
         print("\n🛑 已收到手动停止指令，正在安全关闭 ComfyUI 并同步画布数据到云盘...", flush=True)
     finally:
         _STATE["active_run_token"] = None
+        _STATE["active_shutdown_token"] = None
         _cleanup_proc(comfy_proc)
         _purge_ephemeral_creds()
         subprocess.run("pkill -f 'cloudflared tunnel' || true", shell=True)
@@ -2803,7 +2912,10 @@ def run_step3(config: dict[str, Any]) -> None:
 def run_step4(drive_folder_name: str = "ComfyUI_Ultra") -> None:
     _STATE["active_run_token"] = None
     _STATE["active_shutdown_token"] = None
-    subprocess.run("pkill -f 'launch_comfy_ssd.py' || true", shell=True)
+    _stop_comfy_processes(wait_sec=5.0)
+    subprocess.run("pkill -f 'cloudflared tunnel' || true", shell=True)
+    subprocess.run("pkill -f 'pinggy.io' || true", shell=True)
+    subprocess.run("pkill -f 'localhost.run' || true", shell=True)
     for tmp_cred in ("/dev/shm/.comfytv_vertex_sa.json", "/content/google_enterprise_config.json"):
         if os.path.exists(tmp_cred):
             try:
