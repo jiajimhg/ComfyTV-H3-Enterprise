@@ -2,63 +2,65 @@ import { useEventListener, useTimeoutFn } from '@vueuse/core'
 import { effectScope, type EffectScope } from 'vue'
 
 import { app, type ComfyNode } from '@/lib/comfyApp'
-
-const nudgeScope = effectScope(true)
-const nudgePending = new Set<HTMLElement>()
-let nudged: HTMLElement[] = []
-const poke = (roots: HTMLElement[], on: boolean) => {
-  for (const root of roots) {
-    const grid = root.querySelector<HTMLElement>('[data-widgets-grid-node-id]')
-    const card = root.querySelector<HTMLElement>('.v2-card')
-    if (!grid || !card) continue
-    grid.style.paddingBottom = on ? '1px' : ''
-    card.style.marginBottom = on ? '-1px' : ''
-  }
-}
-const nudgeRevert = nudgeScope.run(() => useTimeoutFn(() => {
-  poke(nudged, false)
-  nudged = []
-}, 40, { immediate: false }))!
-const nudgeTimer = nudgeScope.run(() => useTimeoutFn(() => {
-  if (nudged.length) { nudgeTimer.start(); return }
-  const roots = [...nudgePending].filter((r) => r.isConnected)
-  nudgePending.clear()
-  if (!roots.length) return
-  nudged = roots
-  poke(roots, true)
-  nudgeRevert.start()
-}, 60, { immediate: false }))!
-export function nudgeSlotAnchors(root: HTMLElement) {
-  nudgePending.add(root)
-  nudgeTimer.start()
-}
+import { refreshSlotAnchors } from '@/v2/slotAnchors'
 
 const CLUSTER = '[data-testid^="node-body-"] > div:first-child > div'
+const SOCKET_ROW = '[data-part="socket-row"]'
+const ROWS_CLUSTER = '[data-testid="node-widgets"]'
 
-export function bindClusterHoverIntent(root: HTMLElement, scope: EffectScope) {
-  const clusters = root.querySelectorAll<HTMLElement>(CLUSTER)
-  for (const c of clusters) {
-    if (c.dataset.v2Hover) continue
-    c.dataset.v2Hover = '1'
-    const leave = scope.run(() => useTimeoutFn(() => {
-      c.classList.remove('v2-open')
-      nudgeSlotAnchors(root)
-    }, 220, { immediate: false }))
-    if (!leave) continue
-    c.addEventListener('pointerenter', () => {
+function openCluster(cluster: HTMLElement) {
+  cluster.setAttribute('data-v2-open', '')
+  if (!cluster.matches(ROWS_CLUSTER)) return
+  const rows = cluster.querySelectorAll<HTMLElement>(`:scope > ${SOCKET_ROW}`)
+  rows.forEach((row, i) => row.style.setProperty('--v2-i', String(i)))
+  cluster.style.setProperty('--v2-n', String(rows.length))
+}
+
+function hoverIntent(root: HTMLElement, scope: EffectScope, cluster: () => HTMLElement | null) {
+  const leave = scope.run(() => useTimeoutFn(() => {
+    cluster()?.removeAttribute('data-v2-open')
+    refreshSlotAnchors(root)
+  }, 220, { immediate: false }))
+  if (!leave) return null
+  return {
+    enter() {
       leave.stop()
       document.body.toggleAttribute('data-v2-slot-hover', true)
-      if (!c.classList.contains('v2-open')) {
-        c.classList.add('v2-open')
-        nudgeSlotAnchors(root)
+      const c = cluster()
+      if (c && !c.hasAttribute('data-v2-open')) {
+        openCluster(c)
+        refreshSlotAnchors(root)
       }
-    })
-    c.addEventListener('pointerleave', () => {
+    },
+    leave() {
       leave.stop()
       leave.start()
       document.body.toggleAttribute('data-v2-slot-hover', false)
-    })
+    },
   }
+}
+
+const inSocketRow = (t: EventTarget | null) => t instanceof Element && !!t.closest(SOCKET_ROW)
+
+export function bindClusterHoverIntent(root: HTMLElement, scope: EffectScope) {
+  for (const c of root.querySelectorAll<HTMLElement>(CLUSTER)) {
+    if (c.dataset.v2Hover) continue
+    c.dataset.v2Hover = '1'
+    const intent = hoverIntent(root, scope, () => c)
+    if (!intent) continue
+    c.addEventListener('pointerenter', intent.enter)
+    c.addEventListener('pointerleave', intent.leave)
+  }
+  if (root.dataset.v2RowHover) return
+  const rows = hoverIntent(root, scope, () => root.querySelector<HTMLElement>(ROWS_CLUSTER))
+  if (!rows) return
+  root.dataset.v2RowHover = '1'
+  root.addEventListener('pointerover', (e) => {
+    if (inSocketRow(e.target)) rows.enter()
+  })
+  root.addEventListener('pointerout', (e) => {
+    if (inSocketRow(e.target) && !inSocketRow(e.relatedTarget)) rows.leave()
+  })
 }
 
 function draggedItems(node: ComfyNode, canvas: any, e: PointerEvent): Iterable<any> {
@@ -135,16 +137,26 @@ function setLinkHover(node: HTMLElement | null, cluster: HTMLElement | null): vo
     linkHoverNode?.removeAttribute('data-v2-link-hover')
     node?.setAttribute('data-v2-link-hover', '')
   }
-  if (cluster !== linkHoverCluster && linkHoverCluster && !linkHoverCluster.matches(':hover')) {
-    linkHoverCluster.classList.remove('v2-open')
-    if (linkHoverNode) nudgeSlotAnchors(linkHoverNode)
+  if (cluster !== linkHoverCluster && linkHoverCluster && !isHovered(linkHoverCluster)) {
+    linkHoverCluster.removeAttribute('data-v2-open')
+    if (linkHoverNode) refreshSlotAnchors(linkHoverNode)
   }
   if (cluster && cluster !== linkHoverCluster && node) {
-    cluster.classList.add('v2-open')
-    nudgeSlotAnchors(node)
+    openCluster(cluster)
+    refreshSlotAnchors(node)
   }
   linkHoverNode = node
   linkHoverCluster = cluster
+}
+
+function isHovered(cluster: HTMLElement): boolean {
+  return cluster.matches(ROWS_CLUSTER) ? !!cluster.querySelector(`${SOCKET_ROW}:hover`) : cluster.matches(':hover')
+}
+
+function targetCluster(hit: Element, node: HTMLElement, side: string): HTMLElement | null {
+  const cluster = hit.closest<HTMLElement>(CLUSTER)
+  if (cluster) return cluster.classList.contains('ml-auto') === (side === 'output') ? cluster : null
+  return side === 'input' && hit.closest(SOCKET_ROW) ? node.querySelector<HTMLElement>(ROWS_CLUSTER) : null
 }
 
 function trackLinkDragHover(e: PointerEvent): void {
@@ -156,8 +168,7 @@ function trackLinkDragHover(e: PointerEvent): void {
   }
   const hit = document.elementFromPoint(e.clientX, e.clientY)
   const node = hit?.closest<HTMLElement>('[data-node-id][data-v2-shell]') ?? null
-  const cluster = node ? hit!.closest<HTMLElement>(CLUSTER) : null
-  setLinkHover(node, cluster && cluster.classList.contains('ml-auto') === (side === 'output') ? cluster : null)
+  setLinkHover(node, node ? targetCluster(hit!, node, side) : null)
 }
 
 function dropCanvasLinkOnV2Slot(e: PointerEvent): void {

@@ -41655,17 +41655,17 @@ class EllipseCurve extends Curve {
     const point = optionalTarget;
     const twoPi = Math.PI * 2;
     let deltaAngle = this.aEndAngle - this.aStartAngle;
-    const samePoints = Math.abs(deltaAngle) < Number.EPSILON;
+    const samePoints2 = Math.abs(deltaAngle) < Number.EPSILON;
     while (deltaAngle < 0) deltaAngle += twoPi;
     while (deltaAngle > twoPi) deltaAngle -= twoPi;
     if (deltaAngle < Number.EPSILON) {
-      if (samePoints) {
+      if (samePoints2) {
         deltaAngle = 0;
       } else {
         deltaAngle = twoPi;
       }
     }
-    if (this.aClockwise === true && !samePoints) {
+    if (this.aClockwise === true && !samePoints2) {
       if (deltaAngle === twoPi) {
         deltaAngle = -twoPi;
       } else {
@@ -68136,7 +68136,7 @@ class ArrayStream {
 }
 let sparkPromise = null;
 function loadSpark() {
-  return sparkPromise ?? (sparkPromise = import("./spark.module-Dtqda7PG.mjs"));
+  return sparkPromise ?? (sparkPromise = import("./spark.module-BdM9pnyn.mjs"));
 }
 const MESH_MODEL_EXTENSIONS = [".glb", ".gltf", ".fbx", ".obj", ".stl", ".dae"];
 const SPLAT_MODEL_EXTENSIONS = [".spz", ".splat", ".ksplat"];
@@ -74085,9 +74085,12 @@ function writeMediaTable(node, table2) {
 function tablesEqual(a2, b) {
   return MEDIA_TYPES.every((t2) => a2[t2].length === b[t2].length && a2[t2].every((e, i) => e.key === b[t2][i].key));
 }
+function isPlainAudioInput(inp) {
+  return (inp == null ? void 0 : inp.name) === "audio" && inp.type !== "COMFY_AUTOGROW_V3";
+}
 function hasPlainAudioInput(node) {
   var _a2;
-  return !!((_a2 = node == null ? void 0 : node.inputs) == null ? void 0 : _a2.some((i) => (i == null ? void 0 : i.name) === "audio"));
+  return !!((_a2 = node == null ? void 0 : node.inputs) == null ? void 0 : _a2.some(isPlainAudioInput));
 }
 function nodeAcceptsMedia(node, type) {
   const inputs = node == null ? void 0 : node.inputs;
@@ -95829,7 +95832,7 @@ const _sfc_main$4D = /* @__PURE__ */ defineComponent({
       }
     });
     const AgentPanelRoot = /* @__PURE__ */ defineAsyncComponent({
-      loader: () => import("./AgentPanelRoot-Cig-_Ril.mjs"),
+      loader: () => import("./AgentPanelRoot-Caxj2U-R.mjs"),
       errorComponent: AgentPanelLoadError,
       onError: (error2, _retry, fail) => {
         reportError(error2, { errorType: "agent_panel_load_failure" });
@@ -99531,7 +99534,7 @@ const useStageParamStore = /* @__PURE__ */ defineStore("stageParams", () => {
   function forKind(kind) {
     return params2.value.filter((p2) => p2.kind === kind).sort((a2, b) => a2.order - b.order || a2.id - b.id);
   }
-  function byKey(kind, key) {
+  function byKey2(kind, key) {
     return params2.value.find((p2) => p2.kind === kind && p2.key === key);
   }
   async function create2(opts) {
@@ -99578,7 +99581,7 @@ const useStageParamStore = /* @__PURE__ */ defineStore("stageParams", () => {
     hydrate,
     refresh,
     forKind,
-    byKey,
+    byKey: byKey2,
     create: create2,
     update,
     remove: remove2,
@@ -100963,7 +100966,7 @@ function relinkPastedMedia(node) {
       const src = lookupLink(graph2, e.link);
       if (!src || String(src.target_id) === String(node.id)) continue;
       const origin = (_a2 = graph2.getNodeById) == null ? void 0 : _a2.call(graph2, src.origin_id);
-      const slot = (node.inputs ?? []).findIndex((i) => (i == null ? void 0 : i.link) == null && typeof (i == null ? void 0 : i.name) === "string" && (AUTOGROW_KEY_RE[type].test(i.name) || type === "audio" && i.name === "audio"));
+      const slot = (node.inputs ?? []).findIndex((i) => (i == null ? void 0 : i.link) == null && typeof (i == null ? void 0 : i.name) === "string" && (AUTOGROW_KEY_RE[type].test(i.name) || type === "audio" && isPlainAudioInput(i)));
       if (!origin || slot < 0) continue;
       node.__comfytvRelinking = true;
       const link2 = origin.connect(src.origin_slot, node, slot);
@@ -113049,7 +113052,7 @@ class EditorView {
   }
   updateStateInner(state2, prevProps) {
     var _a2;
-    let prev = this.state, redraw = false, updateSel = false;
+    let prev = this.state, redraw2 = false, updateSel = false;
     if (state2.storedMarks && this.composing) {
       clearComposition(this);
       updateSel = true;
@@ -113060,7 +113063,7 @@ class EditorView {
       let nodeViews = buildNodeViews(this);
       if (changedNodeViews(nodeViews, this.nodeViews)) {
         this.nodeViews = nodeViews;
-        redraw = true;
+        redraw2 = true;
       }
     }
     if (pluginsChanged || prevProps.handleDOMEvents != this._props.handleDOMEvents) {
@@ -113070,7 +113073,7 @@ class EditorView {
     updateCursorWrapper(this);
     let innerDeco = viewDecorations(this), outerDeco = computeDocDeco(this);
     let scroll = prev.plugins != state2.plugins && !prev.doc.eq(state2.doc) ? "reset" : state2.scrollToSelection > prev.scrollToSelection ? "to selection" : "preserve";
-    let updateDoc = redraw || !this.docView.matchesNode(state2.doc, outerDeco, innerDeco);
+    let updateDoc = redraw2 || !this.docView.matchesNode(state2.doc, outerDeco, innerDeco);
     if (updateDoc || !state2.selection.eq(prev.selection))
       updateSel = true;
     let oldScrollPos = scroll == "preserve" && updateSel && this.dom.style.overflowAnchor == null && storeScrollPos(this);
@@ -113081,7 +113084,7 @@ class EditorView {
         let chromeKludge = chrome ? this.trackWrites = this.domSelectionRange().focusNode : null;
         if (this.composing)
           this.input.compositionNode = findCompositionNode(this);
-        if (redraw || !this.docView.update(state2.doc, outerDeco, innerDeco, this)) {
+        if (redraw2 || !this.docView.update(state2.doc, outerDeco, innerDeco, this)) {
           this.docView.updateOuterDeco(outerDeco);
           this.docView.destroy();
           this.docView = docViewDesc(state2.doc, outerDeco, innerDeco, this.dom, this);
@@ -147517,7 +147520,7 @@ function useTransformPipeline(options) {
     requestRecompute
   };
 }
-const WIDGETS = {
+const WIDGETS$1 = {
   x: "crop_x",
   y: "crop_y",
   width: "crop_w",
@@ -147562,10 +147565,10 @@ function useCropStage(node, state2) {
   const sourceImageUrl = computed(() => pickSourceImageUrl(state2.inputs));
   function readBounds(fallback) {
     return {
-      x: readWidgetNum(node, WIDGETS.x, fallback.x),
-      y: readWidgetNum(node, WIDGETS.y, fallback.y),
-      width: readWidgetNum(node, WIDGETS.width, fallback.width),
-      height: readWidgetNum(node, WIDGETS.height, fallback.height)
+      x: readWidgetNum(node, WIDGETS$1.x, fallback.x),
+      y: readWidgetNum(node, WIDGETS$1.y, fallback.y),
+      width: readWidgetNum(node, WIDGETS$1.width, fallback.width),
+      height: readWidgetNum(node, WIDGETS$1.height, fallback.height)
     };
   }
   const bounds2 = /* @__PURE__ */ ref(readBounds({ x: 0, y: 0, width: 0, height: 0 }));
@@ -147582,14 +147585,14 @@ function useCropStage(node, state2) {
     compute: (img) => cropToCanvas(img, bounds2.value)
   });
   watch(bounds2, (v) => {
-    writeWidget(node, WIDGETS.x, v.x);
-    writeWidget(node, WIDGETS.y, v.y);
-    writeWidget(node, WIDGETS.width, v.width);
-    writeWidget(node, WIDGETS.height, v.height);
+    writeWidget(node, WIDGETS$1.x, v.x);
+    writeWidget(node, WIDGETS$1.y, v.y);
+    writeWidget(node, WIDGETS$1.width, v.width);
+    writeWidget(node, WIDGETS$1.height, v.height);
     requestRecompute();
   }, { deep: true });
-  for (const key of Object.keys(WIDGETS)) {
-    bindWidgetCallback(node, WIDGETS[key], (value) => {
+  for (const key of Object.keys(WIDGETS$1)) {
+    bindWidgetCallback(node, WIDGETS$1[key], (value) => {
       const v = Number(value);
       if (v !== bounds2.value[key]) bounds2.value = { ...bounds2.value, [key]: v };
     });
@@ -149102,8 +149105,8 @@ function useClipReorder(node, opts) {
     if (restored.join() !== order2.value.join()) order2.value = restored;
   });
   const orderedClips = computed(() => {
-    const byKey = new Map(clips.value.map((c2) => [c2.key, c2]));
-    return order2.value.map((k2) => byKey.get(k2)).filter((c2) => !!c2);
+    const byKey2 = new Map(clips.value.map((c2) => [c2.key, c2]));
+    return order2.value.map((k2) => byKey2.get(k2)).filter((c2) => !!c2);
   });
   const dragKey = /* @__PURE__ */ ref(null);
   const dragClip = computed(() => orderedClips.value.find((c2) => c2.key === dragKey.value) ?? null);
@@ -185755,7 +185758,7 @@ function groundHeight(f2, x, z2) {
 const SPLAT_FORMATS = ["ply", "splat", "spz", "ksplat"];
 const useSplat = create(() => ({ loading: false, failed: false, ground: "idle" }));
 const MAX_CENTERS = 3e5;
-const spark = () => import("./spark.module-Dtqda7PG.mjs");
+const spark = () => import("./spark.module-BdM9pnyn.mjs");
 class SplatSpace {
   constructor(scene2, root, renderer2, changed2) {
     __publicField(this, "group", new Group());
@@ -190888,7 +190891,7 @@ class SceneSync {
     });
     this.reconcile(this.cameras, c2.cameras, (e) => e.label, (e, key) => this.makeCamera(e, key), (entry2, e) => this.updateCamera(entry2, e));
   }
-  reconcile(map2, list, keyOf, make, update) {
+  reconcile(map2, list, keyOf2, make, update) {
     const live = new Set(list.map((e) => e.id));
     for (const [id, entry2] of map2) {
       if (live.has(id)) continue;
@@ -190896,7 +190899,7 @@ class SceneSync {
       map2.delete(id);
     }
     for (const e of list) {
-      const key = keyOf(e);
+      const key = keyOf2(e);
       let entry2 = map2.get(e.id);
       if (entry2 && entry2.key !== key) {
         this.drop(entry2);
@@ -192402,7 +192405,7 @@ const _sfc_main$2$ = /* @__PURE__ */ defineComponent({
 const _sfc_main$2_ = /* @__PURE__ */ defineComponent({
   __name: "Host",
   setup(__props) {
-    const Editor3 = /* @__PURE__ */ defineAsyncComponent(() => import("./Editor-DpXTRxj3.mjs"));
+    const Editor3 = /* @__PURE__ */ defineAsyncComponent(() => import("./Editor-OT0jKzC-.mjs"));
     const nodeId = useDirector((s2) => s2.nodeId);
     const close2 = () => useDirector.getState().close();
     return (_ctx, _cache2) => {
@@ -219820,7 +219823,7 @@ const SIZE_PRESETS = [
   { key: "sizePresetWide", w: 1920, h: 1080 },
   { key: "sizePresetPoster", w: 1240, h: 1860 }
 ];
-const HANDLE = 7;
+const HANDLE$2 = 7;
 const MIN_WH = 0.02;
 const SNAP_PX = 6;
 function parseLayout(raw) {
@@ -220865,7 +220868,7 @@ function drawElements(ctx, cv2, ps, imgDragHint) {
       ctx.fillStyle = "#46b4e6";
       if (!rot2) {
         for (const [hx, hy] of handlePtsPx(r2)) {
-          ctx.fillRect(hx - HANDLE / 2, hy - HANDLE / 2, HANDLE, HANDLE);
+          ctx.fillRect(hx - HANDLE$2 / 2, hy - HANDLE$2 / 2, HANDLE$2, HANDLE$2);
         }
       }
       const tpx = elTransformPx(ps, cv2, el2);
@@ -220878,7 +220881,7 @@ function drawElements(ctx, cv2, ps, imgDragHint) {
       ctx.lineTo(rp.x, rp.y);
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(rp.x, rp.y, HANDLE / 2 + 1, 0, Math.PI * 2);
+      ctx.arc(rp.x, rp.y, HANDLE$2 / 2 + 1, 0, Math.PI * 2);
       ctx.fill();
     }
   });
@@ -221150,7 +221153,7 @@ function usePosterPointer({ ps, overlay, stageWrap, frontFrame, drawOverlay, edi
     if (ps.selectedIds.value.length === 1 && ps.activeElement.value) {
       const t2 = elTransformPx(ps, cv2, ps.activeElement.value);
       const rp = handlePos(t2, "rotate");
-      if (Math.hypot(px2 - rp.x, py2 - rp.y) <= HANDLE + 2) {
+      if (Math.hypot(px2 - rp.x, py2 - rp.y) <= HANDLE$2 + 2) {
         e.preventDefault();
         cv2.setPointerCapture(e.pointerId);
         rotDrag.value = {
@@ -221161,7 +221164,7 @@ function usePosterPointer({ ps, overlay, stageWrap, frontFrame, drawOverlay, edi
         return;
       }
     }
-    const hit = hitTest(px2, py2, rectsPx(), singleActiveIdx(), HANDLE);
+    const hit = hitTest(px2, py2, rectsPx(), singleActiveIdx(), HANDLE$2);
     if (!hit) {
       ps.imgEditId.value = null;
       const gi = guideHitIndex(px2, py2);
@@ -221239,7 +221242,7 @@ function usePosterPointer({ ps, overlay, stageWrap, frontFrame, drawOverlay, edi
         cv2.style.cursor = "grab";
         return;
       }
-      cv2.style.cursor = cursorFor(hitTest(px2, py2, rectsPx(), singleActiveIdx(), HANDLE));
+      cv2.style.cursor = cursorFor(hitTest(px2, py2, rectsPx(), singleActiveIdx(), HANDLE$2));
       return;
     }
     const rects = ps.moveDrag(
@@ -221304,7 +221307,7 @@ function usePosterPointer({ ps, overlay, stageWrap, frontFrame, drawOverlay, edi
   function onDblClick(e) {
     const cv2 = overlay.value;
     const [px2, py2] = evXY(e);
-    const hit = hitTest(px2, py2, rectsPx(), ps.activeIdx.value, HANDLE);
+    const hit = hitTest(px2, py2, rectsPx(), ps.activeIdx.value, HANDLE$2);
     if (!hit) return;
     const el2 = ps.elements.value[hit.idx];
     if (!el2) return;
@@ -234752,7 +234755,7 @@ function useMotionTrackEditor(opts) {
   const viewport2 = useVideoViewport({
     videoEl,
     overlayEl,
-    onResize: () => redraw()
+    onResize: () => redraw2()
   });
   const { vw, vh } = viewport2;
   const points = computed({
@@ -234766,7 +234769,7 @@ function useMotionTrackEditor(opts) {
   const solveHint = computed(() => solveHintFor(solve.value));
   function onMeta() {
     viewport2.onLoadedMetadata();
-    redraw();
+    redraw2();
   }
   function onVideoClick(e) {
     if (!vw.value || !vh.value) return;
@@ -234793,7 +234796,7 @@ function useMotionTrackEditor(opts) {
   function clearPoints() {
     points.value = [];
   }
-  function redraw() {
+  function redraw2() {
     const ctx = viewport2.syncCanvasSize();
     if (!ctx || !vw.value || !vh.value) return;
     const f2 = viewport2.fit();
@@ -234822,7 +234825,7 @@ function useMotionTrackEditor(opts) {
       }
     });
   }
-  watch([pointsRaw, pattern, search], redraw);
+  watch([pointsRaw, pattern, search], redraw2);
   return {
     duration: viewport2.duration,
     points,
@@ -234830,7 +234833,7 @@ function useMotionTrackEditor(opts) {
     solveHint,
     pattern,
     search,
-    redraw,
+    redraw: redraw2,
     onMeta,
     onVideoClick,
     onVideoDblClick,
@@ -254765,9 +254768,9 @@ async function dispatchCommand(app2, cmd) {
     case "director_edit":
       return handleDirectorEdit(app2, cmd);
     case "director_apply":
-      return (await import("./host-DLqCz2j7.mjs")).applyDirector(cmd);
+      return (await import("./host-DL5Mv02k.mjs")).applyDirector(cmd);
     case "director_code":
-      return (await import("./plugin-BUVzuz5b.mjs")).directorCode(cmd);
+      return (await import("./plugin-bXMFLb2a.mjs")).directorCode(cmd);
     case "connect_stages":
       return handleConnectStages(app2, cmd);
     case "run_stage":
@@ -255216,63 +255219,192 @@ const _sfc_main$r = /* @__PURE__ */ defineComponent({
   }
 });
 const MediaMetaV2 = /* @__PURE__ */ _export_sfc(_sfc_main$r, [["__scopeId", "data-v-2873c4ed"]]);
-const nudgeScope = effectScope(true);
-const nudgePending = /* @__PURE__ */ new Set();
-let nudged = [];
-const poke = (roots, on) => {
-  for (const root of roots) {
-    const grid = root.querySelector("[data-widgets-grid-node-id]");
-    const card = root.querySelector(".v2-card");
-    if (!grid || !card) continue;
-    grid.style.paddingBottom = on ? "1px" : "";
-    card.style.marginBottom = on ? "-1px" : "";
+const queue = /* @__PURE__ */ new Map();
+const scope$2 = effectScope(true);
+const raf = scope$2.run(() => useRafFn(() => {
+  const readers = [...queue.values()];
+  queue.clear();
+  const writes = [];
+  for (const read2 of readers) {
+    try {
+      const w = read2();
+      if (w) writes.push(w);
+    } catch {
+    }
   }
+  for (const w of writes) {
+    try {
+      w();
+    } catch {
+    }
+  }
+  if (!queue.size) raf.pause();
+}, { immediate: false }));
+function scheduleMeasure(key, read2) {
+  queue.set(key, read2);
+  if (!raf.isActive.value) raf.resume();
+}
+function cancelMeasure(key) {
+  queue.delete(key);
+}
+const HANDLE$1 = '[data-part="socket-row"], [data-testid^="node-body-"] > div:first-child > div';
+const SLOT_KEY = /-(in|out)-(\d+)$/;
+const shells = /* @__PURE__ */ new Map();
+const byKey = /* @__PURE__ */ new Map();
+let lookup = null;
+const keyOf = (rootGraphId, nodeId) => `${rootGraphId}:${nodeId}`;
+const isAnchorStore = (v) => !!v && typeof v === "object" && typeof v.derivedSlotAnchorOf === "function" && typeof v.setDerivedSlotAnchors === "function";
+async function findAnchorStore() {
+  const assets2 = new URL("assets/", document.baseURI).href;
+  for (const entry2 of performance.getEntriesByType("resource")) {
+    if (entry2.initiatorType !== "script" || !entry2.name.startsWith(assets2) || !entry2.name.endsWith(".js")) continue;
+    const mod = await import(
+      /* @vite-ignore */
+      entry2.name
+    ).catch(() => null);
+    const store2 = Object.values(mod ?? {}).find(isAnchorStore);
+    if (store2) return store2;
+  }
+  return null;
+}
+function patchAnchorStore(store2) {
+  const derived = store2.derivedSlotAnchorOf.bind(store2);
+  const publish = store2.setDerivedSlotAnchors.bind(store2);
+  store2.derivedSlotAnchorOf = (rootGraphId, nodeId, index2, direction) => {
+    var _a2, _b2;
+    return ((_b2 = (_a2 = byKey.get(keyOf(rootGraphId, nodeId))) == null ? void 0 : _a2.anchors) == null ? void 0 : _b2[direction].get(index2)) ?? derived(rootGraphId, nodeId, index2, direction);
+  };
+  store2.setDerivedSlotAnchors = (rootGraphId, nodeId, anchors) => {
+    publish(rootGraphId, nodeId, anchors);
+    const shell = byKey.get(keyOf(rootGraphId, nodeId));
+    if (shell) refreshSlotAnchors(shell.root);
+  };
+}
+function measureSlotAnchors(root, titleHeight) {
+  const box2 = root.getBoundingClientRect();
+  if (!(box2.width > 0) || !root.offsetWidth) return null;
+  const scale = box2.width / root.offsetWidth;
+  const anchors = { input: /* @__PURE__ */ new Map(), output: /* @__PURE__ */ new Map() };
+  for (const dot of root.querySelectorAll("[data-slot-key]")) {
+    const m = SLOT_KEY.exec(dot.getAttribute("data-slot-key") ?? "");
+    if (!m || !dot.getClientRects().length) continue;
+    const target = dot.closest("[data-v2-open]") ? dot : dot.closest(HANDLE$1) ?? dot;
+    const r2 = target.getBoundingClientRect();
+    if (!(r2.width > 0)) continue;
+    anchors[m[1] === "in" ? "input" : "output"].set(Number(m[2]), {
+      x: (r2.left + r2.width / 2 - box2.left) / scale,
+      y: (r2.top + r2.height / 2 - box2.top) / scale - titleHeight
+    });
+  }
+  return anchors;
+}
+const samePoints = (a2, b) => a2.size === b.size && [...a2].every(([i, p2]) => {
+  const q2 = b.get(i);
+  return !!q2 && Math.abs(q2.x - p2.x) < 0.25 && Math.abs(q2.y - p2.y) < 0.25;
+});
+const sameAnchors = (a2, b) => !!a2 && samePoints(a2.input, b.input) && samePoints(a2.output, b.output);
+const redraw = () => {
+  var _a2, _b2;
+  return (_b2 = (_a2 = app$1.canvas) == null ? void 0 : _a2.setDirty) == null ? void 0 : _b2.call(_a2, true, true);
 };
-const nudgeRevert = nudgeScope.run(() => useTimeoutFn(() => {
-  poke(nudged, false);
-  nudged = [];
-}, 40, { immediate: false }));
-const nudgeTimer = nudgeScope.run(() => useTimeoutFn(() => {
-  if (nudged.length) {
-    nudgeTimer.start();
-    return;
-  }
-  const roots = [...nudgePending].filter((r2) => r2.isConnected);
-  nudgePending.clear();
-  if (!roots.length) return;
-  nudged = roots;
-  poke(roots, true);
-  nudgeRevert.start();
-}, 60, { immediate: false }));
-function nudgeSlotAnchors(root) {
-  nudgePending.add(root);
-  nudgeTimer.start();
+function rekey(shell) {
+  var _a2;
+  const node = shell.node;
+  const key = node.graph ? keyOf((_a2 = node.graph.rootGraph) == null ? void 0 : _a2.id, node.id) : null;
+  if (key === shell.key) return;
+  if (shell.key && byKey.get(shell.key) === shell) byKey.delete(shell.key);
+  shell.key = key;
+  if (key) byKey.set(key, shell);
+}
+function refreshSlotAnchors(root) {
+  const shell = shells.get(root);
+  if (!shell) return;
+  scheduleMeasure(shell, () => {
+    var _a2;
+    if (!root.isConnected || ((_a2 = shell.node.flags) == null ? void 0 : _a2.collapsed)) return null;
+    const anchors = measureSlotAnchors(root, window.LiteGraph.NODE_TITLE_HEIGHT);
+    if (!anchors) return null;
+    return () => {
+      rekey(shell);
+      if (sameAnchors(shell.anchors, anchors)) return;
+      shell.anchors = anchors;
+      redraw();
+    };
+  });
+}
+function trackSlotAnchors(node, root) {
+  lookup ?? (lookup = findAnchorStore().then((store2) => store2 && patchAnchorStore(store2)));
+  const shell = { node, root, key: null, anchors: null };
+  shells.set(root, shell);
+  const scope2 = effectScope(true);
+  scope2.run(() => {
+    useEventListener(root, "transitionend", (e) => {
+      if (e.target instanceof Element && e.target.matches(".lg-slot")) refreshSlotAnchors(root);
+    });
+  });
+  refreshSlotAnchors(root);
+  return () => {
+    scope2.stop();
+    cancelMeasure(shell);
+    if (shells.get(root) === shell) shells.delete(root);
+    if (shell.key && byKey.get(shell.key) === shell) byKey.delete(shell.key);
+    redraw();
+  };
 }
 const CLUSTER = '[data-testid^="node-body-"] > div:first-child > div';
-function bindClusterHoverIntent(root, scope2) {
-  const clusters = root.querySelectorAll(CLUSTER);
-  for (const c2 of clusters) {
-    if (c2.dataset.v2Hover) continue;
-    c2.dataset.v2Hover = "1";
-    const leave = scope2.run(() => useTimeoutFn(() => {
-      c2.classList.remove("v2-open");
-      nudgeSlotAnchors(root);
-    }, 220, { immediate: false }));
-    if (!leave) continue;
-    c2.addEventListener("pointerenter", () => {
+const SOCKET_ROW = '[data-part="socket-row"]';
+const ROWS_CLUSTER = '[data-testid="node-widgets"]';
+function openCluster(cluster) {
+  cluster.setAttribute("data-v2-open", "");
+  if (!cluster.matches(ROWS_CLUSTER)) return;
+  const rows = cluster.querySelectorAll(`:scope > ${SOCKET_ROW}`);
+  rows.forEach((row, i) => row.style.setProperty("--v2-i", String(i)));
+  cluster.style.setProperty("--v2-n", String(rows.length));
+}
+function hoverIntent(root, scope2, cluster) {
+  const leave = scope2.run(() => useTimeoutFn(() => {
+    var _a2;
+    (_a2 = cluster()) == null ? void 0 : _a2.removeAttribute("data-v2-open");
+    refreshSlotAnchors(root);
+  }, 220, { immediate: false }));
+  if (!leave) return null;
+  return {
+    enter() {
       leave.stop();
       document.body.toggleAttribute("data-v2-slot-hover", true);
-      if (!c2.classList.contains("v2-open")) {
-        c2.classList.add("v2-open");
-        nudgeSlotAnchors(root);
+      const c2 = cluster();
+      if (c2 && !c2.hasAttribute("data-v2-open")) {
+        openCluster(c2);
+        refreshSlotAnchors(root);
       }
-    });
-    c2.addEventListener("pointerleave", () => {
+    },
+    leave() {
       leave.stop();
       leave.start();
       document.body.toggleAttribute("data-v2-slot-hover", false);
-    });
+    }
+  };
+}
+const inSocketRow = (t2) => t2 instanceof Element && !!t2.closest(SOCKET_ROW);
+function bindClusterHoverIntent(root, scope2) {
+  for (const c2 of root.querySelectorAll(CLUSTER)) {
+    if (c2.dataset.v2Hover) continue;
+    c2.dataset.v2Hover = "1";
+    const intent = hoverIntent(root, scope2, () => c2);
+    if (!intent) continue;
+    c2.addEventListener("pointerenter", intent.enter);
+    c2.addEventListener("pointerleave", intent.leave);
   }
+  if (root.dataset.v2RowHover) return;
+  const rows = hoverIntent(root, scope2, () => root.querySelector(ROWS_CLUSTER));
+  if (!rows) return;
+  root.dataset.v2RowHover = "1";
+  root.addEventListener("pointerover", (e) => {
+    if (inSocketRow(e.target)) rows.enter();
+  });
+  root.addEventListener("pointerout", (e) => {
+    if (inSocketRow(e.target) && !inSocketRow(e.relatedTarget)) rows.leave();
+  });
 }
 function draggedItems(node, canvas, e) {
   const selected = canvas == null ? void 0 : canvas.selectedItems;
@@ -255347,16 +255479,24 @@ function setLinkHover(node, cluster) {
     linkHoverNode == null ? void 0 : linkHoverNode.removeAttribute("data-v2-link-hover");
     node == null ? void 0 : node.setAttribute("data-v2-link-hover", "");
   }
-  if (cluster !== linkHoverCluster && linkHoverCluster && !linkHoverCluster.matches(":hover")) {
-    linkHoverCluster.classList.remove("v2-open");
-    if (linkHoverNode) nudgeSlotAnchors(linkHoverNode);
+  if (cluster !== linkHoverCluster && linkHoverCluster && !isHovered(linkHoverCluster)) {
+    linkHoverCluster.removeAttribute("data-v2-open");
+    if (linkHoverNode) refreshSlotAnchors(linkHoverNode);
   }
   if (cluster && cluster !== linkHoverCluster && node) {
-    cluster.classList.add("v2-open");
-    nudgeSlotAnchors(node);
+    openCluster(cluster);
+    refreshSlotAnchors(node);
   }
   linkHoverNode = node;
   linkHoverCluster = cluster;
+}
+function isHovered(cluster) {
+  return cluster.matches(ROWS_CLUSTER) ? !!cluster.querySelector(`${SOCKET_ROW}:hover`) : cluster.matches(":hover");
+}
+function targetCluster(hit, node, side) {
+  const cluster = hit.closest(CLUSTER);
+  if (cluster) return cluster.classList.contains("ml-auto") === (side === "output") ? cluster : null;
+  return side === "input" && hit.closest(SOCKET_ROW) ? node.querySelector(ROWS_CLUSTER) : null;
 }
 function trackLinkDragHover(e) {
   var _a2, _b2;
@@ -255368,8 +255508,7 @@ function trackLinkDragHover(e) {
   }
   const hit = document.elementFromPoint(e.clientX, e.clientY);
   const node = (hit == null ? void 0 : hit.closest("[data-node-id][data-v2-shell]")) ?? null;
-  const cluster = node ? hit.closest(CLUSTER) : null;
-  setLinkHover(node, cluster && cluster.classList.contains("ml-auto") === (side === "output") ? cluster : null);
+  setLinkHover(node, node ? targetCluster(hit, node, side) : null);
 }
 function dropCanvasLinkOnV2Slot(e) {
   var _a2, _b2;
@@ -255449,34 +255588,6 @@ function observeProperty(obj, key, listener) {
   return () => {
     entry2.listeners.delete(listener);
   };
-}
-const queue = /* @__PURE__ */ new Map();
-const scope$2 = effectScope(true);
-const raf = scope$2.run(() => useRafFn(() => {
-  const readers = [...queue.values()];
-  queue.clear();
-  const writes = [];
-  for (const read2 of readers) {
-    try {
-      const w = read2();
-      if (w) writes.push(w);
-    } catch {
-    }
-  }
-  for (const w of writes) {
-    try {
-      w();
-    } catch {
-    }
-  }
-  if (!queue.size) raf.pause();
-}, { immediate: false }));
-function scheduleMeasure(key, read2) {
-  queue.set(key, read2);
-  if (!raf.isActive.value) raf.resume();
-}
-function cancelMeasure(key) {
-  queue.delete(key);
 }
 const RING_FADE_MS = 400;
 const CARD_MIN_WIDTH = 210;
@@ -255843,7 +255954,7 @@ function bindShellChrome(node, opts) {
   };
   let root = null;
   let unregisterCull = null;
-  let nudgedY = Number.NEGATIVE_INFINITY;
+  let untrackAnchors = null;
   const syncSocketY = () => {
     if (!root) return;
     scheduleMeasure(card, () => {
@@ -255857,10 +255968,7 @@ function bindShellChrome(node, opts) {
       const y = Math.round((box2.top + mid - rootBox.top) / (scale || 1));
       return () => {
         r2.style.setProperty("--v2-socket-y", `${y}px`);
-        if (Math.abs(y - nudgedY) >= 2) {
-          nudgedY = y;
-          nudgeSlotAnchors(r2);
-        }
+        refreshSlotAnchors(r2);
       };
     });
   };
@@ -255873,8 +255981,11 @@ function bindShellChrome(node, opts) {
       bindClusterHoverIntent(root, scope2);
       unregisterCull == null ? void 0 : unregisterCull();
       unregisterCull = registerCull(node, root);
+      untrackAnchors == null ? void 0 : untrackAnchors();
+      untrackAnchors = trackSlotAnchors(node, root);
     }
     if (!root.hasAttribute("data-v2-shell")) root.setAttribute("data-v2-shell", "");
+    refreshSlotAnchors(root);
     syncSelected();
     syncTitle();
     syncId();
@@ -255888,7 +255999,10 @@ function bindShellChrome(node, opts) {
   const disposers = [
     observeProperty(anyNode, "selected", syncSelected),
     observeProperty(anyNode, "title", syncTitle),
-    observeProperty(anyNode, "id", syncId),
+    observeProperty(anyNode, "id", () => {
+      syncId();
+      if (root) refreshSlotAnchors(root);
+    }),
     observeProperty(anyNode, "_comfytvSlotWarnings", () => {
       if (root) syncWarnings(root);
     })
@@ -255897,6 +256011,8 @@ function bindShellChrome(node, opts) {
     onScopeDispose(() => {
       cancelMeasure(card);
       unregisterCull == null ? void 0 : unregisterCull();
+      untrackAnchors == null ? void 0 : untrackAnchors();
+      root == null ? void 0 : root.removeAttribute("data-v2-shell");
       for (const d of disposers) d();
     });
   });
@@ -257658,7 +257774,8 @@ const V2_CSS_PANELS = `
   word-break: break-word;
 }
 .v2-warn__row::before { content: '⚠'; flex: none; }
-.lg-node[data-v2-warn] [data-testid^="node-body-"] > div:first-child > div:not(.ml-auto) {
+.lg-node[data-v2-warn] [data-testid^="node-body-"] > div:first-child > div:not(.ml-auto),
+.lg-node[data-v2-warn] [data-testid="node-widgets"]:has(> [data-part="socket-row"])::before {
   border-color: #f59e0b;
   box-shadow: 0 2px 8px rgba(0,0,0,.55), 0 0 0 2px rgba(245,158,11,.25);
 }
@@ -257821,8 +257938,12 @@ const V2_CSS_PREVIEW = `
   gap: 10px;
   background: rgba(16,16,20,.6);
   border-radius: 12px;
+  container-type: size;
 }
 .v2-preview__busy[data-show="1"] { display: flex; }
+@container (max-height: 96px) {
+  .v2-preview__busy[data-show="1"] > * { display: none; }
+}
 .v2-preview__live {
   position: absolute;
   inset: 0;
@@ -257838,9 +257959,11 @@ const V2_CSS_PREVIEW = `
 .v2-preview__busy[data-live="1"] {
   align-items: flex-start;
   justify-content: flex-end;
-  padding: 10px 12px;
+  gap: 0;
+  padding: 0 12px;
   background: linear-gradient(to top, rgba(16,16,20,.55), transparent 40%);
 }
+.v2-preview__busy[data-live="1"] > * { margin-bottom: 10px; }
 .v2-preview__busy[data-live="1"] .v2-preview__spinner { display: none; }
 .v2-preview__busy[data-live="1"] .v2-preview__busytext { align-items: flex-start; }
 .v2-preview__note {
@@ -257869,6 +257992,7 @@ const V2_CSS_PREVIEW = `
 .v2-preview__spinner {
   width: 28px;
   height: 28px;
+  flex-shrink: 0;
   border-radius: 999px;
   border: 3px solid rgba(255,255,255,.25);
   border-top-color: #fff;
@@ -257920,6 +258044,170 @@ const V2_CSS_PREVIEW = `
   .v2-preview[data-multi="1"] .v2-nav { opacity: 1; }
 }
 .v2-nav:hover { background: rgba(20,20,24,.9); }
+`;
+const SHELL = ".lg-node[data-v2-shell]";
+const COL_IN = '[data-testid^="node-body-"] > div:first-child > div';
+const COL = `${SHELL} ${COL_IN}`;
+const HANDLE_IN = '[data-testid="node-widgets"]:has(> [data-part="socket-row"])::before';
+const HANDLE = `${SHELL} ${HANDLE_IN}`;
+const WIDGETS = `${SHELL} [data-testid="node-widgets"]`;
+const ROW = `${WIDGETS} > [data-part="socket-row"]`;
+const ROW_OPEN = `${WIDGETS}[data-v2-open] > [data-part="socket-row"]`;
+const OPEN_HANDLE = `${WIDGETS}[data-v2-open]:has(> [data-part="socket-row"])::before`;
+const V2_CSS_SOCKETS = `
+${SHELL} [data-testid^="node-body-"] > div:first-child {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  z-index: 30;
+}
+${COL},
+${HANDLE} {
+  position: absolute;
+  top: var(--v2-socket-y, 150px);
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--v2-socket-bg);
+  border: 1.5px solid var(--v2-socket-border);
+  box-shadow: 0 2px 8px rgba(0,0,0,.55);
+  opacity: 0;
+  transition: opacity .15s ease;
+}
+${COL} > .lg-slot {
+  grid-area: 1 / 1;
+}
+${SHELL}:hover ${COL_IN},
+${SHELL}:hover ${HANDLE_IN},
+${SHELL}[data-v2-selected] ${COL_IN},
+${SHELL}[data-v2-selected] ${HANDLE_IN},
+${SHELL}[data-v2-link-hover] ${COL_IN},
+${SHELL}[data-v2-link-hover] ${HANDLE_IN} {
+  opacity: 1;
+}
+${COL}:not(.ml-auto),
+${HANDLE} { left: -11px; }
+${COL}.ml-auto { right: -11px; left: auto; }
+${COL}::after,
+${HANDLE} {
+  content: '+';
+  font: 400 15px/1 system-ui, sans-serif;
+  color: var(--v2-text-mid);
+}
+${COL}::after {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+${SHELL}:has([data-part="node-slots"] > div:not(.ml-auto)) { --v2-rows-dy: 26px; }
+${HANDLE} {
+  top: calc(var(--v2-socket-y, 150px) + var(--v2-rows-dy, 0px));
+  pointer-events: none;
+  z-index: 30;
+}
+${SHELL} .lg-slot--input,
+${SHELL} .lg-slot--output {
+  height: 6px;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  transition: height .12s ease;
+}
+${SHELL} .lg-slot span { display: none; }
+${SHELL} .lg-slot [class*="translate-x"] { transform: none; }
+
+${ROW} {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: relative;
+  z-index: 30;
+  left: -11px;
+  top: calc(var(--v2-socket-y, 150px) + var(--v2-rows-dy, 0px));
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px !important;
+  margin: 0;
+  padding: 0;
+  pointer-events: auto;
+}
+${ROW_OPEN} {
+  left: -3.5px;
+  top: calc(var(--v2-socket-y, 150px) + var(--v2-rows-dy, 0px) + (var(--v2-i, 0) - (var(--v2-n, 1) - 1) / 2) * 21px);
+  display: flex;
+  align-items: center;
+  width: auto;
+  height: 21px !important;
+}
+${OPEN_HANDLE} {
+  content: '';
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: start;
+  left: -3.5px;
+  margin: 0 -7.5px;
+  min-width: 0;
+  height: calc(var(--v2-n, 1) * 21px + 10px);
+  border-radius: 12px;
+}
+
+${COL}[data-v2-open] {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 12px;
+}
+${COL}.ml-auto[data-v2-open] { align-items: flex-end; }
+${COL}:not(.ml-auto)[data-v2-open] { align-items: flex-start; }
+${COL}[data-v2-open] > .lg-slot {
+  grid-area: auto;
+}
+${COL}[data-v2-open]::after {
+  content: '';
+}
+${COL}[data-v2-open] .lg-slot,
+${ROW_OPEN} .lg-slot {
+  height: 16px;
+  opacity: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+}
+${COL}[data-v2-open] .lg-slot span,
+${ROW_OPEN} .lg-slot span {
+  display: inline-block;
+  font: 500 10px/1 system-ui, sans-serif;
+  color: var(--v2-text-mid);
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--v2-hover-bg);
+  white-space: nowrap;
+}
+${COL}[data-v2-open] [data-slot-key],
+${ROW_OPEN} [data-slot-key] {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  flex: none;
+  background: none;
+  box-shadow: 0 0 0 2px var(--v2-slot-halo);
+}
+${SHELL} [data-v2-open] [data-slot-key] circle,
+${SHELL} [data-v2-open] [data-slot-key] g { clip-path: none; }
+body[data-v2-slot-hover] .p-tooltip { display: none !important; }
 `;
 const V2_CSS_CHROME = `
 .lg-node[data-v2-shell],
@@ -258040,115 +258328,14 @@ body[data-v2-toolbar] [data-testid="selection-toolbox"] { display: none; }
   box-shadow: none;
 }
 .lg-node[data-v2-shell] [data-testid^="node-body-"] {
-  padding: 0;
-  gap: 0;
+  padding: 0 !important;
+  gap: 0 !important;
   background: transparent;
 }
 
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  pointer-events: none;
-  z-index: 30;
-}
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child > div {
-  position: absolute;
-  top: var(--v2-socket-y, 150px);
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
-  pointer-events: auto;
-  min-width: 22px;
-  min-height: 22px;
-  padding: 2px;
-  border-radius: 999px;
-  background: var(--v2-socket-bg);
-  border: 1.5px solid var(--v2-socket-border);
-  box-shadow: 0 2px 8px rgba(0,0,0,.55);
-  opacity: 0;
-  transition: opacity .15s ease;
-}
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child > div > .lg-slot {
-  grid-area: 1 / 1;
-}
-.lg-node[data-v2-shell]:hover [data-testid^="node-body-"] > div:first-child > div,
-.lg-node[data-v2-shell][data-v2-selected] [data-testid^="node-body-"] > div:first-child > div,
-.lg-node[data-v2-shell][data-v2-link-hover] [data-testid^="node-body-"] > div:first-child > div {
-  opacity: 1;
-}
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child > div:not(.ml-auto) { left: -11px; }
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child > div.ml-auto { right: -11px; left: auto; }
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child > div::after {
-  content: '+';
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font: 400 15px/1 system-ui, sans-serif;
-  color: var(--v2-text-mid);
-  pointer-events: none;
-}
-.lg-node[data-v2-shell] .lg-slot--input,
-.lg-node[data-v2-shell] .lg-slot--output {
-  height: 6px;
-  padding: 0;
-  margin: 0;
-  opacity: 0;
-  transition: height .12s ease;
-}
-.lg-node[data-v2-shell] .lg-slot span { display: none; }
-.lg-node[data-v2-shell] .lg-slot [class*="translate-x"] { transform: none; }
-
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child > div.v2-open {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 6px;
-  border-radius: 12px;
-}
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child > div.ml-auto.v2-open { align-items: flex-end; }
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child > div:not(.ml-auto).v2-open { align-items: flex-start; }
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child > div.v2-open > .lg-slot {
-  grid-area: auto;
-}
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child > div.v2-open::after {
-  content: '';
-}
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child > div.v2-open .lg-slot {
-  height: 16px;
-  opacity: 1;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 5px;
-}
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child > div.v2-open .lg-slot span {
-  display: inline-block;
-  font: 500 10px/1 system-ui, sans-serif;
-  color: var(--v2-text-mid);
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: var(--v2-hover-bg);
-  white-space: nowrap;
-}
-.lg-node[data-v2-shell] [data-testid^="node-body-"] > div:first-child > div.v2-open [data-slot-key] {
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  flex: none;
-  background: none;
-  box-shadow: 0 0 0 2px var(--v2-slot-halo);
-}
-.lg-node[data-v2-shell] div.v2-open [data-slot-key] circle,
-.lg-node[data-v2-shell] div.v2-open [data-slot-key] g { clip-path: none; }
-body[data-v2-slot-hover] .p-tooltip { display: none !important; }
-
 .lg-node[data-v2-shell] [data-testid="node-widgets"] {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template: minmax(0, 1fr) / max-content minmax(0, 1fr);
   padding: 0;
   flex: 1;
   min-height: 0;
@@ -258156,11 +258343,13 @@ body[data-v2-slot-hover] .p-tooltip { display: none !important; }
 .lg-node[data-v2-shell] [data-testid="node-widgets"] > :has(.v2-card) {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  grid-area: 1 / 1 / 2 / -1;
+  height: auto !important;
+  margin: 0;
   min-height: 0;
 }
 .lg-node[data-v2-shell] .lg-node-widget { display: flex; padding: 0; }
-.lg-node[data-v2-shell] .lg-node-widget:has(.v2-card) { flex: 1; min-height: 0; }
+.lg-node[data-v2-shell] .lg-node-widget:has(.v2-card) { flex: 1; margin: 0; min-height: 0; }
 .lg-node[data-v2-shell] .lg-node-widget > div:first-child { display: none; }
 .lg-node[data-v2-shell] .lg-node-widget > :has(.v2-card),
 .lg-node[data-v2-shell] .lg-node-widget :has(> .v2-card) { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
@@ -258294,7 +258483,7 @@ function installV2ShellCss() {
   if (cssInstalled$3) return;
   cssInstalled$3 = true;
   const style2 = document.createElement("style");
-  style2.textContent = V2_CSS_CHROME + V2_CSS_PREVIEW + V2_CSS_PANELS;
+  style2.textContent = V2_CSS_CHROME + V2_CSS_SOCKETS + V2_CSS_PREVIEW + V2_CSS_PANELS;
   document.head.appendChild(style2);
 }
 const TEXT_REF_RE = /^texts\.text\d+$/;
@@ -264306,7 +264495,7 @@ const _sfc_main$1 = /* @__PURE__ */ defineComponent({
       const e = mediaEntryOf(it2);
       return !!e && e.src !== "link";
     }
-    const byKey = computed(() => new Map(items.value.map((it2) => [it2.key, it2.value])));
+    const byKey2 = computed(() => new Map(items.value.map((it2) => [it2.key, it2.value])));
     const mediaInputs = computed(() => props.io.inputs.filter((it2) => isMediaKind(it2.kind)));
     const editorInputs = computed(() => props.io.inputs.filter((it2) => !isMediaKind(it2.kind) && !(it2.kind === "text" && it2.prompt)));
     function mediaStatus(it2) {
@@ -264314,7 +264503,7 @@ const _sfc_main$1 = /* @__PURE__ */ defineComponent({
     }
     function val(it2) {
       const key = it2.key ?? "";
-      return byKey.value.has(key) ? byKey.value.get(key) : it2.default;
+      return byKey2.value.has(key) ? byKey2.value.get(key) : it2.default;
     }
     function strVal(it2) {
       const v = val(it2);
@@ -266064,4 +266253,4 @@ export {
   DoubleSide as y,
   DropdownMenuContent_default as z
 };
-//# sourceMappingURL=main-glvh8f3C.mjs.map
+//# sourceMappingURL=main-wuP5_gDl.mjs.map
