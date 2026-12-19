@@ -394,6 +394,7 @@ function makePoolPicker(previewKind: 'image' | 'video' | 'audio') {
     bindNodeDrag(node, preview)
     bindShellChrome(node, {
       scope, card, socketAnchor: preview, state: stageState, media: { source: 'pool' }, lod: true,
+      manageHeight: previewKind === 'audio' ? undefined : { min: 92 },
     })
 
     const prevRemoved = anyNode.onRemoved

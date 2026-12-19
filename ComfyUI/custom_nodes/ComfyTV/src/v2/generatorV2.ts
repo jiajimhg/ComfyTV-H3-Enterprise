@@ -198,7 +198,7 @@ function makeGeneratorShell(config: GeneratorConfig) {
       scope, card, socketAnchor: preview, state: stageState,
       media: config.preview === 'text' ? undefined : { source: 'batch' },
       lod: true,
-      manageHeight: { min: 170 },
+      manageHeight: { min: config.preview === 'text' ? 170 : 92 },
     })
     bindPanelCollapse(node, {
       scope, panel, footer, run,

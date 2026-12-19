@@ -1,12 +1,19 @@
 export const V2_CSS_PREVIEW = `
-.v2-card[data-v2-height] .v2-preview { min-height: 0; }
+.v2-card[data-v2-height] .v2-preview { min-height: 92px; }
 .v2-preview {
   position: relative;
   flex: 1 1 auto;
-  min-height: 170px;
+  min-height: 92px;
   border-radius: 12px;
   overflow: visible;
   cursor: grab;
+}
+.v2-preview[data-fit="exact"] .v2-preview__img,
+.v2-preview[data-fit="exact"] .v2-mp__img,
+.v2-preview[data-fit="exact"] .v2-mp video,
+.v2-al__preview[data-fit="exact"] .v2-mp__img,
+.v2-al__preview[data-fit="exact"] .v2-mp video {
+  object-fit: cover;
 }
 .v2-preview::before,
 .v2-preview::after {

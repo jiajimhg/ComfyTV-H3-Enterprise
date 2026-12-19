@@ -284,7 +284,7 @@ function makeImageBatchShell(shellCfg: ImageBatchShellConfig = {}) {
 
   bindShellChrome(node, {
     scope, card, socketAnchor: preview, state: stageState, media: { source: 'batch' }, lod: true,
-    manageHeight: { min: 170 },
+    manageHeight: { min: 92 },
   })
   bindPanelCollapse(node, {
     scope, panel, footer, run,

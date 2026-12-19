@@ -1033,7 +1033,7 @@ PATCH_ADAPTIVE_768P = PatchSpec(
             old="import { bindCardHeight, el, stopNativeAutoGrow } from '@/v2/shellCommon'",
             new=(
                 "import { el, stopNativeAutoGrow } from '@/v2/shellCommon'\n"
-                "import { bindAdaptiveCardHeight, bindAdaptivePreviewAspect, isUserPointerActive, onNextPointerRelease } from '@/v2/_patch_adaptive_aspect'"
+                "import { bindAdaptiveCardHeight, bindAdaptivePreviewAspect } from '@/v2/_patch_adaptive_aspect'"
             ),
         ),
         AnchorEdit(
@@ -1092,8 +1092,8 @@ PATCH_ADAPTIVE_768P = PatchSpec(
         ),
         AnchorEdit(
             rel_path="src/v2/shellChrome.ts",
-            desc="shellChrome resolveAnchor + defer slot nudge during pointer drag",
-            marker="nudgeDeferred",
+            desc="shellChrome resolveAnchor for syncSocketY (v1.18.10+ refreshSlotAnchors)",
+            marker="const box = resolveAnchor().getBoundingClientRect()",
             old=(
                 "  const syncSocketY = () => {\n"
                 "    if (!root) return\n"
@@ -1110,16 +1110,12 @@ PATCH_ADAPTIVE_768P = PatchSpec(
                 "      const y = Math.round((box.top + mid - rootBox.top) / (scale || 1))\n"
                 "      return () => {\n"
                 "        r.style.setProperty('--v2-socket-y', `${y}px`)\n"
-                "        if (Math.abs(y - nudgedY) >= 2) {\n"
-                "          nudgedY = y\n"
-                "          nudgeSlotAnchors(r)\n"
-                "        }\n"
+                "        refreshSlotAnchors(r)\n"
                 "      }\n"
                 "    })\n"
                 "  }"
             ),
             new=(
-                "  let nudgeDeferred = false\n"
                 "  const syncSocketY = () => {\n"
                 "    if (!root) return\n"
                 "    scheduleMeasure(card, () => {\n"
@@ -1135,20 +1131,7 @@ PATCH_ADAPTIVE_768P = PatchSpec(
                 "      const y = Math.round((box.top + mid - rootBox.top) / (scale || 1))\n"
                 "      return () => {\n"
                 "        r.style.setProperty('--v2-socket-y', `${y}px`)\n"
-                "        if (Math.abs(y - nudgedY) >= 2) {\n"
-                "          if (isUserPointerActive()) {\n"
-                "            if (!nudgeDeferred) {\n"
-                "              nudgeDeferred = true\n"
-                "              onNextPointerRelease(() => {\n"
-                "                nudgeDeferred = false\n"
-                "                if (r.isConnected) { nudgedY = y; nudgeSlotAnchors(r) }\n"
-                "              })\n"
-                "            }\n"
-                "          } else {\n"
-                "            nudgedY = y\n"
-                "            nudgeSlotAnchors(r)\n"
-                "          }\n"
-                "        }\n"
+                "        refreshSlotAnchors(r)\n"
                 "      }\n"
                 "    })\n"
                 "  }"

@@ -1,5 +1,5 @@
 export const RESOLUTIONS = [
-  '480P', '720P', '1K', '1080P', '1440P', '2K', '2160P', '4K',
+  '480P', '720P', '768P', '1K', '1080P', '1440P', '2K', '2160P', '4K',
 ] as const
 
 export const ASPECT_RATIOS = [
@@ -9,6 +9,7 @@ export const ASPECT_RATIOS = [
 export const SHORT_SIDE_BY_TIER: Record<string, number> = {
   '480P': 480,
   '720P': 720,
+  '768P': 768,
   '1K': 1024,
   '1080P': 1080,
   '1440P': 1440,

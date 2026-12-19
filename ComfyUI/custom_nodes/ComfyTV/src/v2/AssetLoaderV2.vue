@@ -9,7 +9,14 @@
         @dragleave="fileDrop.onDragLeave"
         @drop="fileDrop.onDrop"
       >
-        <div class="v2-al__preview" @pointerdown.stop @click="mediaType !== 'model' && (open = true)">
+        <div
+          class="v2-al__preview"
+          :data-has-media="previewUrl ? '1' : undefined"
+          :data-media-w="selectedAsset?.width || undefined"
+          :data-media-h="selectedAsset?.height || undefined"
+          @pointerdown.stop
+          @click="mediaType !== 'model' && (open = true)"
+        >
           <MediaPreviewV2
             :kind="mediaType"
             :url="previewUrl"
