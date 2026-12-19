@@ -1,0 +1,635 @@
+{
+  "id": "e8200010-9a4f-4c22-b810-000000000010",
+  "revision": 0,
+  "last_node_id": 12,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 10,
+      "type": "MarkdownNote",
+      "title": "📖 谷歌赠金直连 · Gemini Omni 1.2 Flash 全能力指南",
+      "pos": [
+        -535,
+        -35
+      ],
+      "size": [
+        455,
+        720
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## 🎬 Gemini Omni 1.2 Flash 全能力动态视频工作台\n\n### 🔑 谷歌赠金 / API 配置方式\n- 默认直接读取根目录 `google_enterprise_config.json`（支持 **Google Cloud Vertex AI 赠金服务账号 / Express Key** 与 **Gemini Developer API Key**）。\n- 如需临时切换密钥、区域或代理，直接在右侧 `🔑 Google 赠金 / API 配置` 节点填入即可覆盖，**留空则走根目录配置**。\n- 推荐 `vertex_location` 填 `global`，`proxy_url` 填 `auto`（自动继承本地代理）。\n\n### ✨ 5 大动态模式（在主节点 `mode` 下拉框一键切换）\n1. **全能自由模式 (Auto / T2V / R2V)** *(默认启用)*\n   - 纯文生视频 **3–15 秒**，原生同步音画（对白/环境声/配乐）。\n   - 拖入参考图（最多 **6 张**）或参考视频（自动长出下一槽位），用自然语言绑定角色、场景、镜头运动与动作。\n2. **首尾帧生视频 (I2V / FL2V / 循环)**\n   - 接 `first_frame` 单图生视频（3–15s），再接 `last_frame` 精准首尾帧插值（自动限 **3–10s**）。\n   - 勾选 `loop_video = true` 且不接尾帧，自动复用首帧实现 **一键无缝循环视频**，还可加接最多 4 张额外参考图。\n3. **视频编辑 / 风格化 / 局部替换 (Video Edit)**\n   - 接入 `source_video`（≤15s）+ 最多 6 张 `ref_images`，支持换装、换背景、风格迁移、物体替换。\n   - **核心绝活 `strip_audio`**：开启后自动调用 `ffmpeg` 剥离原视频音轨，让 Omni 1.2 根据新画面**从零重新生成全新同步音效与配乐**；关闭则保留原视频原声。\n4. **视频续写 (Video Extend 3-10s / 累计30s)**\n   - 接入 `source_video`（最长 25s，模型自动取最后 10s 作为上下文）续写 **3–10 秒**，累计最高可达 **30 秒**；可接最多 6 张 `ref_images` 引入新角色/新道具。\n5. **多轮对话续改 / 续写 (Previous Interaction ID)**\n   - 直接承接上一轮的 `interaction_id`，无需重新上传视频，用一句话继续精修光影、镜头、剧情或续写（3–10s）。"
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 12,
+      "type": "MarkdownNote",
+      "title": "⚠️ 时长/素材上限与区域避坑速查卡",
+      "pos": [
+        -535,
+        715
+      ],
+      "size": [
+        455,
+        520
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## 📌 硬性规格与参数防坑清单\n\n| 模式 / 场景 | 时长上限 | 参考图上限 | 参考视频上限 |\n|---|---|---|---|\n| **T2V / 单首帧 I2V / R2V** | `3–15s` | 最多 **6 张** | `3–10s` 最多 **3 段**；`11–15s` 限 **1 段** |\n| **首尾帧 FL2V / 一键循环** | `3–10s` *(自动钳位)* | 首尾帧 + 最多 **4 张** 额外参考 | — |\n| **视频编辑 Video Edit** | 跟随源视频（≤15s） | 最多 **6 张** | 1 段源视频 |\n| **视频续写 Video Extend** | `3–10s`（累计≤30s） | 最多 **6 张** | 1 段源视频（≤25s） |\n| **多轮续改 Interaction ID** | `3–10s` | 最多 **6 张** | 复用上轮会话 |\n\n### 💡 导演进阶技巧\n- **一镜到底防切镜**：勾选 `single_unbroken_shot = true`，自动注入单镜头自然语言约束，避免 Omni 自动切镜。\n- **纯画面静音输出**：将 `audio_mode` 改为 `silent_no_audio`。\n- **时间节点卡点**：生成 10–15s 视频建议在提示词中使用 `[0-5s]...[5-10s]...[10-15s]...` 分段写清动作节奏。\n- **多轮接力用法**：主流程跑出满意首段后，框选右下角 **【多轮对话续改 / 续写接力区】** 按 `Ctrl + M` 解除静音，即可自动读取主节点的 `interaction_id` 发起第 2 轮精修/续写！\n\n### 🌐 区域限制与超时提醒\n- `1080p / 4k` 或 `15s` 生成耗较长，默认 `timeout_seconds = 900`（高级参数可调至 `1800s`）。\n- 若返回空视频或 `FAILED`，常见原因为 **IP/账号区域限制（如 EEA/UK/CH/部分受限区）** 或触发安全策略，请切换美区/支持区域代理并重试。"
+      ],
+      "color": "#322",
+      "bgcolor": "#433"
+    },
+    {
+      "id": 1,
+      "type": "GoogleEnterpriseConfig",
+      "title": "🔑 Google 赠金 / API 配置（留空读根目录配置）",
+      "pos": [
+        10,
+        0
+      ],
+      "size": [
+        360,
+        260
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "config_override",
+          "type": "GOOGLE_ENT_CONFIG",
+          "links": [
+            1,
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GoogleEnterpriseConfig"
+      },
+      "widgets_values": [
+        "auto",
+        "",
+        "",
+        "global",
+        "",
+        "auto",
+        ""
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 2,
+      "type": "GoogleEnterpriseOmniVideo",
+      "title": "🎬 Google 直连 Gemini Omni 1.2 视频 · 主流程（切 mode 动态解锁 5 大模式）",
+      "pos": [
+        430,
+        -20
+      ],
+      "size": [
+        540,
+        660
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mode.images.image_1",
+          "label": "image_1",
+          "type": "IMAGE",
+          "shape": 7,
+          "link": null
+        },
+        {
+          "name": "mode.videos.video_1",
+          "label": "video_1",
+          "type": "VIDEO",
+          "shape": 7,
+          "link": null
+        },
+        {
+          "name": "config_override",
+          "type": "GOOGLE_ENT_CONFIG",
+          "shape": 7,
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "interaction_id",
+          "type": "STRING",
+          "links": [
+            4,
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GoogleEnterpriseOmniVideo"
+      },
+      "widgets_values": [
+        "gemini-omni-1.2-flash",
+        "全能自由模式 (Auto / T2V / R2V)",
+        "电影级实拍广角推进，雨夜赛博霓虹东京窄巷，湿润路面反射暖橙与青蓝光影。[0-5s]镜头低机位穿过雨幕缓推建立氛围；[5-10s]中近景锁定撑透明雨伞的红衣女子回眸微笑，发丝随微风轻拂。逼真立体声细雨拍打伞面、脚步踩水与远处电车低鸣。",
+        10,
+        "16:9",
+        "720p",
+        "auto",
+        "default_with_audio",
+        false,
+        42,
+        "randomize",
+        900
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 3,
+      "type": "SaveVideo",
+      "title": "💾 保存视频 (Omni 1.2 主输出)",
+      "pos": [
+        1030,
+        -20
+      ],
+      "size": [
+        490,
+        410
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "video/Google_Omni12_Main",
+        "auto",
+        "auto",
+        "auto"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "PreviewAny",
+      "title": "📝 模型返回文本说明 (Text)",
+      "pos": [
+        1030,
+        420
+      ],
+      "size": [
+        490,
+        120
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 5,
+      "type": "PreviewAny",
+      "title": "🔗 本轮会话 ID (interaction_id · 已直连下方第2轮续改节点)",
+      "pos": [
+        1030,
+        570
+      ],
+      "size": [
+        490,
+        110
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 6,
+      "type": "LoadImage",
+      "title": "🖼️ 参考图 / 首尾帧素材（按 Ctrl+M 启用，拖线连 image_1 即自动长出 image_2）",
+      "pos": [
+        10,
+        820
+      ],
+      "size": [
+        360,
+        300
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 2,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ]
+    },
+    {
+      "id": 7,
+      "type": "LoadVideo",
+      "title": "🎞️ 参考视频 / 编辑或续写源视频（按 Ctrl+M 启用并上传 MP4 拖线接入）",
+      "pos": [
+        10,
+        1150
+      ],
+      "size": [
+        360,
+        290
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 2,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadVideo"
+      },
+      "widgets_values": [
+        "",
+        "image"
+      ]
+    },
+    {
+      "id": 8,
+      "type": "GoogleEnterpriseOmniVideo",
+      "title": "🔁 多轮对话续改 / 续写接力（框选本组按 Ctrl+M 启用 · 已连上轮 interaction_id）",
+      "pos": [
+        440,
+        820
+      ],
+      "size": [
+        540,
+        620
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "mode.previous_interaction_id",
+          "type": "STRING",
+          "widget": {
+            "name": "mode.previous_interaction_id"
+          },
+          "link": 6
+        },
+        {
+          "name": "mode.ref_images.ref_image_1",
+          "label": "ref_image_1",
+          "type": "IMAGE",
+          "shape": 7,
+          "link": null
+        },
+        {
+          "name": "config_override",
+          "type": "GOOGLE_ENT_CONFIG",
+          "shape": 7,
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "interaction_id",
+          "type": "STRING",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GoogleEnterpriseOmniVideo"
+      },
+      "widgets_values": [
+        "gemini-omni-1.2-flash",
+        "多轮对话续改 / 续写 (Previous Interaction ID)",
+        "",
+        "Extend this video smoothly: the camera gently cranes upward above the glowing neon alley into a rainy cyberpunk skyline while keeping the exact same character, lighting mood, and continuous rainfall soundscape.",
+        8,
+        "720p",
+        "default_with_audio",
+        false,
+        43,
+        "randomize",
+        900
+      ],
+      "color": "#323",
+      "bgcolor": "#535"
+    },
+    {
+      "id": 9,
+      "type": "SaveVideo",
+      "title": "💾 保存视频 (第 2 轮多轮续改 / 续写输出)",
+      "pos": [
+        1030,
+        820
+      ],
+      "size": [
+        490,
+        430
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "video/Google_Omni12_Turn2",
+        "auto",
+        "auto",
+        "auto"
+      ]
+    },
+    {
+      "id": 11,
+      "type": "PreviewAny",
+      "title": "🔗 第 2 轮会话 ID (可继续链式接力第 3 轮)",
+      "pos": [
+        1030,
+        1290
+      ],
+      "size": [
+        490,
+        140
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      2,
+      "GOOGLE_ENT_CONFIG"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "VIDEO"
+    ],
+    [
+      3,
+      2,
+      1,
+      4,
+      0,
+      "STRING"
+    ],
+    [
+      4,
+      2,
+      2,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      1,
+      0,
+      8,
+      2,
+      "GOOGLE_ENT_CONFIG"
+    ],
+    [
+      6,
+      2,
+      2,
+      8,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      8,
+      0,
+      9,
+      0,
+      "VIDEO"
+    ],
+    [
+      8,
+      8,
+      2,
+      11,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 4,
+      "title": "📖 谷歌赠金配置与 Omni 1.2 全能力玩法说明",
+      "bounding": [
+        -560,
+        -100,
+        505,
+        1360
+      ],
+      "color": "#3f789e",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 1,
+      "title": "🎬 主流程：Gemini Omni 1.2 全能动态视频生成（默认启用 · 一键运行）",
+      "bounding": [
+        -20,
+        -100,
+        1570,
+        810
+      ],
+      "color": "#3b6e4c",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "📥 素材接入区（默认静音 · Ctrl+M 启用后拖线即自动新增下一槽位）",
+      "bounding": [
+        -20,
+        750,
+        420,
+        720
+      ],
+      "color": "#8a5a36",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "🔁 多轮对话续改 / 续写接力示例（默认静音 · 框选按 Ctrl+M 启用）",
+      "bounding": [
+        420,
+        750,
+        1130,
+        720
+      ],
+      "color": "#593975",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.65,
+      "offset": [
+        610,
+        160
+      ]
+    },
+    "frontendVersion": "1.61.21"
+  },
+  "version": 0.4
+}

@@ -1,0 +1,956 @@
+{
+  "id": "e8200009-9a4f-4c22-b809-000000000009",
+  "revision": 0,
+  "last_node_id": 19,
+  "last_link_id": 14,
+  "nodes": [
+    {
+      "id": 14,
+      "type": "MarkdownNote",
+      "title": "📖 谷歌赠金直连 · Nano Banana 3 全能力使用指南",
+      "pos": [
+        -535,
+        -35
+      ],
+      "size": [
+        455,
+        860
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## 🍌 Nano Banana 3 全能力动态生图工作台\n\n### 🔑 谷歌赠金 / API 配置方式\n- 默认直接读取根目录 `google_enterprise_config.json`（自动兼容 **Google Cloud Vertex AI 赠金服务账号 / Express Key** 与 **Gemini Developer API Key**）。\n- 如需临时覆盖密钥、区域或代理，直接在右侧 `🔑 Google 赠金 / API 配置` 节点填写即可，**留空则走根目录配置**。\n- 建议 `vertex_location` 保持 `global`，`proxy_url` 保持 `auto`。\n\n### ✨ 8 大核心能力一图解锁\n1. **动态分辨率与自定义像素 (`resolution`)**\n   - 预设 `1K / 2K / 4K / 8K` 自动展开 15 种专业画幅（含 `21:9`、`1:4`、`4:1`、`1:8`、`8:1`）。\n   - 切换为 `custom` 动态展开 `width / height`（`512–5632`，步进 `32`），精准直出目标像素尺寸。\n2. **动态 1–14 张参考图自增插槽 (`images`)**\n   - 左侧 `LoadImage` 默认绕过（`mode: 4`，不干扰一键文生图）；选中它按 `Ctrl + B` 即可启用参考图。\n   - 每向 `image_1` 拖入一条线，节点会自动长出 `image_2` … 最多 **14 张** 参考图融合！\n3. **硬蒙版局部精准编辑 (`mask`)**\n   - 选中 `LoadImage` ➔ 按 `Ctrl + B` 启用 ➔ 右键 `Open in MaskEditor` 将要修改的区域**涂白**（保留区保持黑色）➔ 从 `MASK` 拖线连至主节点的 `mask`。\n   - 节点会自动按 512–2048 瓦片范围对齐底图与无损二值 PNG 蒙版，并自动跳过冲突项（`system_prompt`/搜索/分辨率）。\n4. **原生透明通道 RGBA 抠图 & 图层拆解 (`background`)**\n   - 将 `background` 设为 `transparent` 即输出 4 通道透明 PNG（自动强制 `image/png`），右侧同步提取独立 `alpha_mask` 预览供后期合成。\n   - 在提示词中要求分层拆解（如背景/主体/前景独立图层），可一次性输出多张严格对齐的完整画布透明图层序列！\n5. **Google 实时搜索与识图增强 (`google_search` / `image_search`)**\n   - 开启 `google_search` 联网检索最新资讯、真实地标、品牌与天气；开启 `image_search` 叠加视觉搜图参考。\n6. **多轮对话连续改图 (`previous_interaction_id`)**\n   - 每次生成后右侧会显示 `interaction_id`，复制粘贴进 `previous_interaction_id`（或拖线连入），即可在同一上下文中连续微调光影、构图与细节！"
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 15,
+      "type": "MarkdownNote",
+      "title": "🧩 可选模块启用说明与参数防坑卡",
+      "pos": [
+        -535,
+        855
+      ],
+      "size": [
+        455,
+        620
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## 💤 按需启用的 2 大专属模块（默认静音省额度）\n点击右上角运行默认**只跑最上方主流程**，不会消耗下方超分或 SVG 额度！\n\n### 🔍 模块 2：纯图超分 (2K / 4K / 8K)\n- **启用方式**：框选下方 **【可选超分模块】** 所有节点，按 `Ctrl + M` 解除静音，并在左侧 `LoadImage` 上传需放大的图片（也可直接从上方 `SaveImage` 或主节点 `images` 拖线接入）。\n- **技术特性**：走 Nano Banana 3 官方纯图超分通道（`task=\"upscale\"`），不传文本提示词与画幅参数，忠实还原并精细锐化至 `2K / 4K / 8K`。\n\n### 📐 模块 3：分层矢量 SVG 生成\n- **启用方式**：框选最下方 **【可选分层矢量 SVG 模块】** 所有节点，按 `Ctrl + M` 解除静音。\n- **输出三件套**：\n  1. `SaveSVGNode`：直接输出可导入 Illustrator / Figma 二次编辑的分层 `.svg` 矢量文件；\n  2. `SaveImage`：同步保存扁平化 PNG 渲染预览图；\n  3. `PreviewAny`：实时查看完整 SVG 源代码。\n- 可选拖入左侧参考图，实现**位图转分层矢量重绘**！\n\n### ⚠️ 避坑提醒\n- `thinking_level` 仅支持 `minimal / medium / high`（`medium` 为画质与速度最佳平衡）。\n- `4K / 8K`、多层 RGBA 拆解或复杂 SVG 推理较慢，节点内置 `360s` 充裕超时。\n- 部分 `v1beta` 专属特性（如 `8K`、`custom` 像素或 `svg_layering`）在特定 Vertex 区域受限时，节点会自动回退或给出明确中文排查提示。"
+      ],
+      "color": "#322",
+      "bgcolor": "#433"
+    },
+    {
+      "id": 16,
+      "type": "MarkdownNote",
+      "title": "📏 画幅比例 & Custom 像素速查",
+      "pos": [
+        -535,
+        1505
+      ],
+      "size": [
+        455,
+        345
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "## 🎯 影视与设计常用尺寸推荐\n- **电影宽银幕**：`2K` / `4K` + `21:9`（无缝对接 MiniMax H3 `1792×768`）\n- **常规横屏**：`2K` / `4K` + `16:9`（无缝对接 H3 `1344×768` / Omni `16:9`）\n- **短视频竖屏**：`2K` + `9:16`（无缝对接 Omni `9:16`）\n- **角色定妆卡**：`2K` + `3:4`（纯灰底平光单人定妆，防 Ref2VA 克隆）\n- **电商长横幅 / 卷轴**：`4:1`、`8:1`、`1:4`、`1:8`\n- **精准像素 (`custom`)**：宽/高均需为 `32` 的倍数（`512–5632`），例如 `1792×768`、`1344×768`、`1536×1024`。"
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 1,
+      "type": "GoogleEnterpriseConfig",
+      "title": "🔑 Google 赠金 / API 配置（留空读根目录配置）",
+      "pos": [
+        10,
+        0
+      ],
+      "size": [
+        360,
+        260
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "config_override",
+          "type": "GOOGLE_ENT_CONFIG",
+          "links": [
+            1,
+            8,
+            11
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GoogleEnterpriseConfig"
+      },
+      "widgets_values": [
+        "auto",
+        "",
+        "",
+        "global",
+        "",
+        "auto",
+        ""
+      ],
+      "color": "#232",
+      "bgcolor": "#353"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "title": "🖼️ 参考图 / 蒙版接入位（默认绕过 · 按 Ctrl+B 启用；硬编辑时右键 MaskEditor 涂白再连 MASK→mask）",
+      "pos": [
+        10,
+        310
+      ],
+      "size": [
+        360,
+        460
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 4,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "GoogleEnterpriseNanoBanana3",
+      "title": "🍌 Google 直连 Nano Banana 3 (全能力动态版 · 默认启用)",
+      "pos": [
+        430,
+        -20
+      ],
+      "size": [
+        540,
+        790
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images.image_1",
+          "label": "image_1",
+          "type": "IMAGE",
+          "shape": 7,
+          "link": 2
+        },
+        {
+          "name": "images.image_2",
+          "label": "image_2",
+          "type": "IMAGE",
+          "shape": 7,
+          "link": null
+        },
+        {
+          "name": "config_override",
+          "type": "GOOGLE_ENT_CONFIG",
+          "shape": 7,
+          "link": 1
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "shape": 7,
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "shape": 6,
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "alpha_mask",
+          "type": "MASK",
+          "shape": 6,
+          "links": [
+            4
+          ]
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "links": [
+            6
+          ]
+        },
+        {
+          "name": "interaction_id",
+          "type": "STRING",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GoogleEnterpriseNanoBanana3"
+      },
+      "widgets_values": [
+        "gemini-nano-banana-3",
+        "电影级实拍画面，暮色蓝调时刻的东方古寺石阶，薄雾轻绕古松，暖色纸灯笼微光透过细雨折射出柔和体积光，极致石材与雨滴纹理细节，全画幅无黑边无文字",
+        "2K",
+        "16:9",
+        "auto",
+        "image/png",
+        "medium",
+        false,
+        false,
+        1,
+        42,
+        "randomize",
+        "",
+        "auto",
+        "IMAGE+TEXT",
+        ""
+      ],
+      "color": "#223",
+      "bgcolor": "#335"
+    },
+    {
+      "id": 4,
+      "type": "SaveImage",
+      "title": "💾 保存主图（支持 RGBA 透明通道 PNG 与多图层序列）",
+      "pos": [
+        1030,
+        -20
+      ],
+      "size": [
+        540,
+        355
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "GoogleEnterprise/NanoBanana3_Main"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "MaskToImage",
+      "title": "🎭 Alpha 蒙版转图",
+      "pos": [
+        1030,
+        365
+      ],
+      "size": [
+        230,
+        80
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MaskToImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 6,
+      "type": "PreviewImage",
+      "title": "👁️ 透明通道预览 (transparent 时显示抠图 Alpha 蒙版)",
+      "pos": [
+        1290,
+        365
+      ],
+      "size": [
+        280,
+        190
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 7,
+      "type": "PreviewAny",
+      "title": "📝 模型文本回复 / Google 搜索引用说明 (Text)",
+      "pos": [
+        1030,
+        580
+      ],
+      "size": [
+        540,
+        95
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 8,
+      "type": "PreviewAny",
+      "title": "🔗 本轮会话 ID (interaction_id · 填回 previous_interaction_id 连续多轮改图)",
+      "pos": [
+        1030,
+        695
+      ],
+      "size": [
+        540,
+        90
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 9,
+      "type": "LoadImage",
+      "title": "🖼️ 待超分原图（连 image_1 自动增 image_2，最多 14 张批量超分）",
+      "pos": [
+        10,
+        920
+      ],
+      "size": [
+        360,
+        340
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 2,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ]
+    },
+    {
+      "id": 10,
+      "type": "GoogleEnterpriseNanoBanana3Upscale",
+      "title": "🔍 Nano Banana 3 纯图超分 (2K / 4K / 8K · 框选本组按 Ctrl+M 启用)",
+      "pos": [
+        430,
+        920
+      ],
+      "size": [
+        540,
+        260
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "images.image_1",
+          "label": "image_1",
+          "type": "IMAGE",
+          "link": 9
+        },
+        {
+          "name": "images.image_2",
+          "label": "image_2",
+          "type": "IMAGE",
+          "shape": 7,
+          "link": null
+        },
+        {
+          "name": "config_override",
+          "type": "GOOGLE_ENT_CONFIG",
+          "shape": 7,
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "shape": 6,
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GoogleEnterpriseNanoBanana3Upscale"
+      },
+      "widgets_values": [
+        "4K",
+        "image/png",
+        42,
+        "randomize"
+      ],
+      "color": "#332",
+      "bgcolor": "#553"
+    },
+    {
+      "id": 11,
+      "type": "SaveImage",
+      "title": "💾 保存超分大图 (4K / 8K)",
+      "pos": [
+        1030,
+        920
+      ],
+      "size": [
+        540,
+        340
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "GoogleEnterprise/NanoBanana3_Upscale"
+      ]
+    },
+    {
+      "id": 19,
+      "type": "LoadImage",
+      "title": "🖼️ SVG 可选参考图（位图转矢量 / 风格重绘时拖线连 image_1）",
+      "pos": [
+        10,
+        1400
+      ],
+      "size": [
+        360,
+        340
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 2,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": null
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "example.png",
+        "image"
+      ]
+    },
+    {
+      "id": 12,
+      "type": "GoogleEnterpriseNanoBanana3SVG",
+      "title": "📐 Nano Banana 3 分层矢量 SVG（框选本组按 Ctrl+M 启用）",
+      "pos": [
+        430,
+        1400
+      ],
+      "size": [
+        540,
+        420
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "images.image_1",
+          "label": "image_1",
+          "type": "IMAGE",
+          "shape": 7,
+          "link": null
+        },
+        {
+          "name": "config_override",
+          "type": "GOOGLE_ENT_CONFIG",
+          "shape": 7,
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg",
+          "type": "SVG",
+          "links": [
+            12
+          ]
+        },
+        {
+          "name": "preview_image",
+          "type": "IMAGE",
+          "shape": 6,
+          "links": [
+            13
+          ]
+        },
+        {
+          "name": "svg_code",
+          "type": "STRING",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GoogleEnterpriseNanoBanana3SVG"
+      },
+      "widgets_values": [
+        "现代极简中世纪海报设计，几何山峰与金色落日，干净可编辑分层矢量图形与精致排版",
+        "2K",
+        "3:4",
+        "medium",
+        42,
+        "randomize",
+        ""
+      ],
+      "color": "#323",
+      "bgcolor": "#535"
+    },
+    {
+      "id": 13,
+      "type": "SaveSVGNode",
+      "title": "📐 保存分层可编辑矢量文件 (.svg)",
+      "pos": [
+        1030,
+        1400
+      ],
+      "size": [
+        540,
+        100
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "svg",
+          "type": "SVG",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "svg",
+          "type": "SVG",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveSVGNode"
+      },
+      "widgets_values": [
+        "svg/GoogleEnterprise_NB3"
+      ]
+    },
+    {
+      "id": 17,
+      "type": "SaveImage",
+      "title": "💾 保存 SVG 渲染预览图",
+      "pos": [
+        1030,
+        1525
+      ],
+      "size": [
+        260,
+        295
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "GoogleEnterprise/NB3_SVG_Preview"
+      ]
+    },
+    {
+      "id": 18,
+      "type": "PreviewAny",
+      "title": "💻 SVG 源代码预览 (svg_code)",
+      "pos": [
+        1310,
+        1525
+      ],
+      "size": [
+        260,
+        295
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 2,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": []
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      3,
+      2,
+      "GOOGLE_ENT_CONFIG"
+    ],
+    [
+      2,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      3,
+      1,
+      5,
+      0,
+      "MASK"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      6,
+      3,
+      2,
+      7,
+      0,
+      "STRING"
+    ],
+    [
+      7,
+      3,
+      3,
+      8,
+      0,
+      "STRING"
+    ],
+    [
+      8,
+      1,
+      0,
+      10,
+      2,
+      "GOOGLE_ENT_CONFIG"
+    ],
+    [
+      9,
+      9,
+      0,
+      10,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      10,
+      0,
+      11,
+      0,
+      "IMAGE"
+    ],
+    [
+      11,
+      1,
+      0,
+      12,
+      1,
+      "GOOGLE_ENT_CONFIG"
+    ],
+    [
+      12,
+      12,
+      0,
+      13,
+      0,
+      "SVG"
+    ],
+    [
+      13,
+      12,
+      1,
+      17,
+      0,
+      "IMAGE"
+    ],
+    [
+      14,
+      12,
+      2,
+      18,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 4,
+      "title": "📖 谷歌赠金配置与 Nano Banana 3 全能力说明",
+      "bounding": [
+        -560,
+        -100,
+        505,
+        1980
+      ],
+      "color": "#3f789e",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 1,
+      "title": "🍌 主流程：Nano Banana 3 全能生图 / 14图融合 / 蒙版硬编辑 / RGBA透明抠图 / 搜索增强（默认启用 · 一键运行）",
+      "bounding": [
+        -20,
+        -100,
+        1620,
+        910
+      ],
+      "color": "#3b6e4c",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "🔍 可选超分模块：2K / 4K / 8K 纯图无损超分（默认静音 · 框选按 Ctrl+M 启用）",
+      "bounding": [
+        -20,
+        850,
+        1620,
+        440
+      ],
+      "color": "#8a5a36",
+      "font_size": 22,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "📐 可选分层矢量 SVG 模块：直接导出可编辑 .svg + 预览图（默认静音 · 框选按 Ctrl+M 启用）",
+      "bounding": [
+        -20,
+        1330,
+        1620,
+        550
+      ],
+      "color": "#593975",
+      "font_size": 22,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6,
+      "offset": [
+        610,
+        150
+      ]
+    },
+    "frontendVersion": "1.61.21"
+  },
+  "version": 0.4
+}

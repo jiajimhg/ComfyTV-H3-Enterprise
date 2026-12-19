@@ -97,6 +97,10 @@ _ENTERPRISE_REQUIRED_STAGE_FILES = (
     ("ComfyUI", "custom_nodes", "ComfyUI-Director-Studio", "api_routes.py"),
     ("ComfyUI", "custom_nodes", "ComfyUI-Director-Studio", "workflow_sync.py"),
     ("ComfyUI", "custom_nodes", "ComfyUI-Google-Enterprise", "__init__.py"),
+    ("ComfyUI", "custom_nodes", "ComfyUI-Google-Enterprise", "core.py"),
+    ("ComfyUI", "custom_nodes", "ComfyUI-Google-Enterprise", "legacy_nodes.py"),
+    ("ComfyUI", "custom_nodes", "ComfyUI-Google-Enterprise", "node_nano_banana3.py"),
+    ("ComfyUI", "custom_nodes", "ComfyUI-Google-Enterprise", "node_omni_video.py"),
 )
 
 _ENTERPRISE_REQUIRED_LOCAL_FILES = (
@@ -108,6 +112,10 @@ _ENTERPRISE_REQUIRED_LOCAL_FILES = (
     ("custom_nodes", "ComfyUI-Director-Studio", "api_routes.py"),
     ("custom_nodes", "ComfyUI-Director-Studio", "workflow_sync.py"),
     ("custom_nodes", "ComfyUI-Google-Enterprise", "__init__.py"),
+    ("custom_nodes", "ComfyUI-Google-Enterprise", "core.py"),
+    ("custom_nodes", "ComfyUI-Google-Enterprise", "legacy_nodes.py"),
+    ("custom_nodes", "ComfyUI-Google-Enterprise", "node_nano_banana3.py"),
+    ("custom_nodes", "ComfyUI-Google-Enterprise", "node_omni_video.py"),
 )
 
 
@@ -1887,7 +1895,7 @@ def run_step1(
         ret = subprocess.run(["uv", "pip", "install", "--system", "-q", *req_args])
         if ret.returncode != 0:
             subprocess.run([sys.executable, "-m", "pip", "install", "-q", *req_args], check=True)
-        subprocess.run(["uv", "pip", "install", "--system", "-q", "-U", "google-genai>=3.5.0", "google-auth", "httpx", "requests"], check=False)
+        subprocess.run(["uv", "pip", "install", "--system", "-q", "-U", "google-genai>=3.8.0", "google-auth", "httpx", "requests"], check=False)
 
         if restore_custom_node_deps:
             for req in glob.glob(f"{comfy_dir}/custom_nodes/*/requirements.txt"):
@@ -2347,15 +2355,15 @@ def run_step3(config: dict[str, Any]) -> None:
             import httpx  # noqa: F401
 
             gv = [int(x) for x in re.findall(r"\d+", getattr(gg_mod, "__version__", "0.0"))[:2]]
-            if (gv + [0, 0])[:2] < [3, 5]:
+            if (gv + [0, 0])[:2] < [3, 8]:
                 need_genai = True
         except Exception:
             need_genai = True
         if need_genai:
-            print("☁️ 正在安装新版 Google Enterprise SDK (google-genai>=3.5.0)...")
-            ge_ret = subprocess.run(["uv", "pip", "install", "--system", "-q", "-U", "google-genai>=3.5.0", "google-auth", "httpx", "requests"])
+            print("☁️ 正在安装新版 Google Enterprise SDK (google-genai>=3.8.0)...")
+            ge_ret = subprocess.run(["uv", "pip", "install", "--system", "-q", "-U", "google-genai>=3.8.0", "google-auth", "httpx", "requests"])
             if ge_ret.returncode != 0:
-                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "google-genai>=3.5.0", "google-auth", "httpx", "requests"], check=True)
+                subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "google-genai>=3.8.0", "google-auth", "httpx", "requests"], check=True)
 
     # 放在全部核心与第三方插件依赖安装完毕后最终对齐 ComfyUI 官方推荐前端版本，避免被 custom_nodes/*/requirements.txt 意外覆盖
     _align_frontend_to_comfyui_reqs(run_comfy_dir)
