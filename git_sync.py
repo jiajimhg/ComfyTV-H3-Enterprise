@@ -11,18 +11,20 @@ ComfyTV-H3-Enterprise 双机 / Colab 同步助手（由两个 .bat 调用）
 - ComfyTV/js 是 npm 编译产物，两台电脑各自编译必然内容不同。遇到冲突一律以远端为准，
   若本机还有未推送的前端源码改动，则合并后自动重新编译，绝不留下冲突标记。
 - 真正的源码冲突（src / Python / 工作流 等）会中止并明确列出文件，绝不假装成功。
-- 网络操作依次尝试：直连 -> v2rayN 10808 -> Clash 7890。
+- 网络操作依次尝试：直连（含 TUN 模式）-> 自动探测系统代理及 10808 / 7890 / 7897 / 10809（同时兼容 HTTPS 与 SSH）。
 """
 
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import socket
 import subprocess
 import sys
 import time
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent
 TV_DIR_REL = "ComfyUI/custom_nodes/ComfyTV"
@@ -36,7 +38,6 @@ SRC_RELS = [
     f"{TV_DIR_REL}/tsconfig.json",
 ]
 BRANCH = "main"
-PROXIES = [None, "socks5h://127.0.0.1:10808", "socks5h://127.0.0.1:7890"]
 DEFAULT_NAME = "jiajimhg"
 DEFAULT_EMAIL = "jiajimhg@users.noreply.github.com"
 
@@ -113,17 +114,173 @@ def _restore_win_console() -> None:
         pass
 
 
+def _is_port_open(host: str, port: int) -> bool:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(0.6)
+        return sock.connect_ex((host, port)) == 0
+
+
+def _win_system_proxy() -> str | None:
+    """Detect enabled Windows system proxy (if pointing to a listening endpoint)."""
+    if os.name != "nt":
+        return None
+    try:
+        import winreg
+
+        with winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows\CurrentVersion\Internet Settings",
+        ) as key:
+            enabled, _ = winreg.QueryValueEx(key, "ProxyEnable")
+            if not enabled:
+                return None
+            server, _ = winreg.QueryValueEx(key, "ProxyServer")
+    except Exception:
+        return None
+
+    raw = str(server or "").strip()
+    if not raw:
+        return None
+
+    picked = raw
+    scheme = "http"
+    if "=" in raw:
+        mapping: dict[str, str] = {}
+        for part in raw.split(";"):
+            if "=" in part:
+                k, v = part.split("=", 1)
+                mapping[k.strip().lower()] = v.strip()
+        if "socks" in mapping:
+            picked = mapping["socks"]
+            scheme = "socks5h"
+        elif "https" in mapping:
+            picked = mapping["https"]
+        elif "http" in mapping:
+            picked = mapping["http"]
+        else:
+            return None
+
+    url = picked if "://" in picked else f"{scheme}://{picked}"
+    parsed = urlparse(url)
+    host = parsed.hostname or "127.0.0.1"
+    port = parsed.port
+    if not port or not _is_port_open(host, port):
+        return None
+    out_scheme = "socks5h" if parsed.scheme.startswith("socks") else "http"
+    return f"{out_scheme}://{host}:{port}"
+
+
+def _active_git_proxies() -> list[str | None]:
+    """Return [None] (direct / TUN) plus only currently-listening local proxy endpoints."""
+    result: list[str | None] = [None]
+    seen_endpoints: set[tuple[str, int]] = set()
+
+    sys_proxy = _win_system_proxy()
+    if sys_proxy:
+        p = urlparse(sys_proxy)
+        if p.hostname and p.port:
+            seen_endpoints.add((p.hostname, p.port))
+            result.append(sys_proxy)
+
+    candidates = [
+        ("socks5h://127.0.0.1:10808", "127.0.0.1", 10808),
+        ("socks5h://127.0.0.1:7890", "127.0.0.1", 7890),
+        ("socks5h://127.0.0.1:7897", "127.0.0.1", 7897),
+        ("http://127.0.0.1:10809", "127.0.0.1", 10809),
+    ]
+    for proxy_url, host, port in candidates:
+        if (host, port) in seen_endpoints:
+            continue
+        if _is_port_open(host, port):
+            seen_endpoints.add((host, port))
+            result.append(proxy_url)
+    return result
+
+
+def _find_git_connect() -> str | None:
+    """Locate Git for Windows' connect.exe for SSH proxy tunneling."""
+    cands: list[str] = []
+    try:
+        git_root = Path(GIT).resolve().parent.parent
+        cands.extend([
+            str(git_root / "mingw64" / "bin" / "connect.exe"),
+            str(git_root / "usr" / "bin" / "connect.exe"),
+        ])
+    except Exception:
+        pass
+    cands.extend([
+        r"C:\Program Files\Git\mingw64\bin\connect.exe",
+        r"C:\Program Files (x86)\Git\mingw64\bin\connect.exe",
+        os.path.expandvars(r"%LOCALAPPDATA%\Programs\Git\mingw64\bin\connect.exe"),
+    ])
+    for cand in cands:
+        if os.path.isfile(cand):
+            return cand.replace("\\", "/")
+    found = shutil.which("connect")
+    return found.replace("\\", "/") if found else None
+
+
+def _strip_ssh_proxy_command(ssh_cmd: str) -> str:
+    """Remove any hardcoded -o ProxyCommand=... from core.sshCommand."""
+    return re.sub(
+        r"""(?:^|\s)-o\s*(?:"ProxyCommand=[^"]*"|'ProxyCommand=[^']*'|ProxyCommand=(?:"[^"]*"|'[^']*'|\S+))""",
+        "",
+        ssh_cmd,
+    ).strip()
+
+
+def _is_ssh_git_op(args: tuple[str, ...]) -> bool:
+    for arg in args:
+        if arg.startswith(("ssh://", "git@")):
+            return True
+        if arg.startswith(("http://", "https://")):
+            return False
+    origin_url = git("config", "--get", "remote.origin.url", check=False).stdout.strip()
+    return origin_url.startswith(("ssh://", "git@"))
+
+
+def _build_ssh_override(proxy: str | None) -> list[str]:
+    base_ssh = git("config", "--get", "core.sshCommand", check=False).stdout.strip()
+    clean = _strip_ssh_proxy_command(base_ssh) if base_ssh else "ssh"
+    if "connecttimeout" not in clean.lower():
+        clean = f"{clean} -o ConnectTimeout=15"
+    if not proxy:
+        return ["-c", f"core.sshCommand={clean} -o ProxyCommand=none"]
+    connect_exe = _find_git_connect()
+    if not connect_exe:
+        return ["-c", f"core.sshCommand={clean}"]
+    parsed = urlparse(proxy)
+    host = parsed.hostname or "127.0.0.1"
+    port = parsed.port
+    if not port:
+        return ["-c", f"core.sshCommand={clean}"]
+    flag = "-S" if parsed.scheme.startswith("socks") else "-H"
+    return [
+        "-c",
+        f"core.sshCommand={clean} -o ProxyCommand=\"'{connect_exe}' {flag} {host}:{port} %h %p\"",
+    ]
+
+
 def net_git(*args: str) -> None:
-    """Run a network git command, falling back through local proxies."""
-    for proxy in PROXIES:
-        cfg = ["-c", f"http.https://github.com.proxy={proxy}"] if proxy else []
-        label = "直连" if not proxy else f"代理 {proxy.rsplit(':', 1)[-1]}"
+    """Run a network git command, trying direct/TUN first then active local proxies (HTTP + SSH)."""
+    proxies = _active_git_proxies()
+    use_ssh = _is_ssh_git_op(args)
+    for proxy in proxies:
+        cfg = ["-c", f"http.https://github.com.proxy={proxy or ''}"]
+        if use_ssh:
+            cfg.extend(_build_ssh_override(proxy))
+        label = "直连（含 TUN）" if not proxy else f"代理 {proxy.rsplit(':', 1)[-1]}"
         print(f"   → {label}：git {' '.join(args)}")
         proc = subprocess.run([GIT, "-C", str(ROOT), *cfg, *args])
         _restore_win_console()
         if proc.returncode == 0:
             return
-    raise SyncError("连接 GitHub 失败：直连与 10808 / 7890 代理均不可用，请确认代理已开启后重试。")
+    detected = [p.rsplit(":", 1)[-1] for p in proxies if p]
+    if detected:
+        detail = f"直连与已检测到的本地代理（{' / '.join(detected)}）均不可用"
+    else:
+        detail = "直连失败，且未检测到本地代理端口（10808 / 7890 / 7897 / 10809）在监听"
+    raise SyncError(f"连接 GitHub 失败：{detail}，请确认代理或 TUN 模式已开启后重试。")
 
 
 def ensure_repo() -> None:
@@ -614,12 +771,6 @@ PROTECTED_PIP_PKGS = {
 }
 
 
-def _is_port_open(host: str, port: int) -> bool:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        sock.settimeout(0.6)
-        return sock.connect_ex((host, port)) == 0
-
-
 def _sha256_bytes(path: Path) -> bytes:
     import hashlib
 
@@ -654,20 +805,6 @@ def _parse_safe_comfy_requirements(req_file: Path) -> list[str]:
             continue
         safe.append(line)
     return safe
-
-
-def _active_git_proxies() -> list[str | None]:
-    """Return [None] plus only currently-listening local proxy endpoints."""
-    result: list[str | None] = [None]
-    candidates = [
-        ("socks5h://127.0.0.1:10808", 10808),
-        ("socks5h://127.0.0.1:7890", 7890),
-        ("socks5h://127.0.0.1:7897", 7897),
-    ]
-    for proxy_url, port in candidates:
-        if _is_port_open("127.0.0.1", port):
-            result.append(proxy_url)
-    return result
 
 
 def _pip_install_safe(reqs: list[str]) -> None:
@@ -737,7 +874,7 @@ def _resolve_latest_comfyui_release_tag() -> str:
 
     # 1) Primary: git ls-remote --tags --refs (supports socks5h:// natively, no API rate limit)
     for proxy in _active_git_proxies():
-        cfg = ["-c", f"http.https://github.com.proxy={proxy}"] if proxy else []
+        cfg = ["-c", f"http.https://github.com.proxy={proxy or ''}"]
         try:
             proc = subprocess.run(
                 [GIT, *cfg, "ls-remote", "--tags", "--refs", COMFYUI_REPO_URL],
@@ -833,7 +970,7 @@ def cmd_comfyui() -> None:
         print(f"⬇️  正在拉取官方正式版 ComfyUI ({target_tag}) 核心文件...", flush=True)
         cloned = False
         for proxy in _active_git_proxies():
-            cfg = ["-c", f"http.https://github.com.proxy={proxy}"] if proxy else []
+            cfg = ["-c", f"http.https://github.com.proxy={proxy or ''}"]
             label = "直连" if not proxy else f"代理 {proxy.rsplit(':', 1)[-1]}"
             print(f"   → {label}：git clone ComfyUI ({target_tag})", flush=True)
             _rmtree_force(stage_dir)
